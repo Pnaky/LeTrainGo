@@ -7,7 +7,7 @@ pip install bpy opencv-python-headless pillow playwright fonttools brotli
 python boxart.py hero .5 14      # preview of the main picture; 1 36 is the final quality
 python boxart.py passenger 1 30  # station; also front, side1, side2, sidetrack, sidescene
 python parts.py p-hub 1 28       # p-hub, p-motor, p-medium, p-light
-python screens.py                # screenshots of the app for the phone
+python screens.py                # screenshots of the app for the phone and for the README
 python act.py phone 1 40
 python export.py                 # finishes the pictures and saves them to site/img
 python layers.py                 # train, track and trees of the playable part

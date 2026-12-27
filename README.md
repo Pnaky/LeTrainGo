@@ -71,7 +71,7 @@ Any model of your own with hub **88009** and motor **88011** works too. More mot
 
 1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome on Android. The guide starts by itself.
 2. Press the green button on the hub, tap **Connect a train** and pick the hub from the list.
-3. Tap the picture of the train to set its name, color and picture.
+3. Choose which train it is. The name and direction are filled in, pick a color. Tap the picture of the train to change them later.
 
 A train listens to one device at a time. Close the app on the others and keep the original remote off.
 

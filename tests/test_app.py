@@ -23,6 +23,40 @@ def fits(page):
 
 # --- driving ---
 
+def test_choosing_a_train_sets_the_direction_of_its_motor(start):
+    page = start(trains=1)
+    swapped = page.locator('#reversed')
+
+    def choose(name):
+        page.click('#choose')
+        page.locator('#sets .setrow', has_text=name).click()
+        page.click('#picked')
+
+    page.locator('input[type=range]').fill('30')
+    page.wait_for_function("fake.log.some(x => x.power === 30)")
+    page.click('.name')
+    choose('60509')
+    assert swapped.is_checked()
+    page.wait_for_timeout(150)
+    assert powers(page, 1)[-1] == 0  # a running train stops first
+    page.click('#done')
+    page.locator('input[type=range]').fill('30')
+    page.wait_for_function("fake.log.some(x => x.power === -30)")
+    page.click('.halt')
+
+    page.click('.name')
+    swapped.set_checked(False, force=True)  # built differently: tapping the same train again keeps it
+    choose('60509')
+    assert not swapped.is_checked()
+    choose('60337')
+    choose('60509')
+    assert swapped.is_checked()
+    choose('jen ikona')  # says nothing about the motor
+    assert swapped.is_checked()
+    choose('60337')
+    assert not swapped.is_checked()
+
+
 def test_speed_changes_smoothly_and_stop_is_immediate(start):
     page = start(trains=1)
     page.locator('input[type=range]').fill('60')
@@ -119,9 +153,9 @@ def test_language_follows_the_device_and_can_be_changed(start):
     assert page.inner_text('#stop') == 'STOP ALL' and names(page) == ['Train 1']
     page.click('#gear')
     page.locator('[data-pref=lang]').select_option(label='Čeština')
-    assert page.inner_text('#settings h2') == 'Nastavení' and page.inner_text('#stop') == 'STOP VŠEM'
+    assert page.inner_text('#settings h2') == 'Nastavení' and page.inner_text('#stop') == 'ZASTAVIT VŠE'
     page.reload()
-    assert page.inner_text('#stop') == 'STOP VŠEM' and page.get_attribute('html', 'lang') == 'cs'
+    assert page.inner_text('#stop') == 'ZASTAVIT VŠE' and page.get_attribute('html', 'lang') == 'cs'
 
 
 def test_every_language_fits_the_phone(start):
@@ -131,6 +165,52 @@ def test_every_language_fits_the_phone(start):
         page.locator('[data-pref=lang]').select_option(label=name)
         assert page.get_attribute('html', 'lang') == code
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#settings button, #settings label, #stop')].every((e) => e.scrollWidth <= e.clientWidth + 1)"), code
+
+
+def test_new_train_asks_which_one_it_is(start):
+    page = start()
+    shown = lambda s: page.locator(s).is_visible()
+    choose = lambda text: page.locator('#sets .setrow', has_text=text).click()
+    page.click('#add')
+    page.wait_for_selector('#picker')
+    assert not shown('#picked') and page.locator('#sets [aria-pressed=true]').count() == 0
+    page.keyboard.press('Escape')
+    assert shown('#picker')  # the answer cannot be skipped
+    choose('60509')
+    page.wait_for_selector('#edit')
+    assert not shown('#picker') and not shown('#efoot') and page.inner_text('#etitle') == 'Nový vlak'
+    assert page.input_value('#ename') == 'Přístavní' and page.locator('#reversed').is_checked() and 'obráceně' in page.inner_text('#swapnote')
+    page.click('#choose')  # a mistake, back to the list
+    choose('jen ikona')
+    assert page.input_value('#ename') == 'Vlak 1' and not page.locator('#reversed').is_checked()
+    page.click('#choose')
+    choose('60337')
+    page.locator('#colors .pick').nth(4).click()
+    page.locator('#reversed').check(force=True)  # the direction can be changed
+    page.click('#done')
+    assert page.evaluate('[trains[0].name, trains[0].set, trains[0].color, trains[0].reversed]') == ['Expres', 'expres', 4, True]
+
+    page.click('#add')  # another one of the same type
+    choose('60337')
+    assert page.input_value('#ename') == 'Expres 2'
+    assert page.locator('#colors .pick').nth(4).is_disabled()
+    page.fill('#ename', 'Rychlík')
+    page.click('#choose')
+    choose('60197')
+    assert page.input_value('#ename') == 'Rychlík'  # typed by hand
+    page.click('#done')
+    assert names(page) == ['Expres', 'Rychlík']
+
+    page.reload()  # a saved train asks nothing
+    page.evaluate('fake.pick = 1')
+    page.locator('.again').nth(0).click()
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 1")
+    page.wait_for_timeout(200)
+    assert page.locator('dialog[open]').count() == 0
+    page.locator('.name').nth(0).click()
+    assert shown('#efoot') and page.inner_text('#etitle') == 'Upravit vlak'
+    page.click('#choose')
+    assert shown('#picked')
 
 
 def test_order_can_be_changed_by_buttons_and_dragging(start):
@@ -194,8 +274,10 @@ def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
     page.wait_for_selector('#gbody .ok')
     page.click('#gnext')
     page.click('[data-act=add]')
+    page.locator('#sets .setrow', has_text='60509').click()
+    page.click('#done')
     page.wait_for_selector('#gtrains p')
-    assert page.inner_text('#gtrains') == '✓ Vlak 1'
+    assert page.inner_text('#gtrains') == '✓ Přístavní'
     page.click('[data-act=edit]')
     page.fill('#ename', 'Expres')
     page.click('#done')
@@ -253,6 +335,8 @@ def test_four_trains_fill_a_phone_and_more_are_added_in_settings(start):
         page.click('#gear')
         page.click('#addmore')
         page.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length === {count}")
+        page.locator('#sets .setrow').last.click()
+        page.click('#done')
     page.click('#gear')
     assert not page.locator('#addmore').is_visible()
 
@@ -346,4 +430,6 @@ def test_every_train_has_a_name_and_a_drawing(start):
     page = start(trains=1)
     for lang in page.evaluate('Object.keys(LANGUAGES)'):
         assert page.evaluate("(l) => SETS.every((x) => (TEXT[l]['set_' + x.id] ?? TEXT.en['set_' + x.id]) && x.art.includes('{c}'))", lang)
+    long = page.evaluate("Object.values(TEXT).flatMap((t) => SETS.map((x) => t['set_' + x.id] ?? '')).filter((name) => name.length > 10)")
+    assert long == []  # it is also the name on the card, longer ones do not fit there
     assert {'60470', '60508', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511'} == set(page.evaluate('SETS.map((x) => x.num)'))

@@ -88,8 +88,9 @@ The website loads the Google tag (`TAG` at the end of `site/index.html`) only af
 ## Add a train drawing
 
 1. In `tools/drawings.py` write a function that draws the train and add a row to `SETS`. Draw the type of train in a simple way, do not copy the look of a real product.
-2. Run `python tools/drawings.py`.
-3. Add its name as `set_<id>` to `app` in `translations/en.json` (other languages can follow) and run `python tools/languages.py`.
+2. Find the motor in the building instructions. If its cable points to the wagons, or the remote drives the train forward with the minus button, add the number to `REVERSED`. Choosing the train in the app then also sets *Swap forward and reverse*.
+3. Run `python tools/drawings.py`.
+4. Add its name, at most 10 letters so that it fits on the card, as `set_<id>` to `app` in `translations/en.json` (other languages can follow) and run `python tools/languages.py`.
 
 Never rename an existing `id`, browsers have it saved.
 

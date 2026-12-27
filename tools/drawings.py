@@ -87,7 +87,7 @@ def crocodile(c):
         return P(f'M{q(0)} 40 V22 L{q(46)} 26 L{q(62)} 31 V40 Z',c)+''.join(P(f'M{q(8+i*9)} 27 h{4*m} v9 h{-4*m} Z',d) for i in range(5))+R(min(q(0),q(66)),40,66,4,'#6b7d98',1)+R(min(q(58),q(62)),33,4,3,Y,1)+''.join(wheel(q(a),7.5) for a in (13,31,49))+S(f'M{q(13)} 46.5 H{q(49)}',L,2)+wheel(q(62),4)
     cab=P('M131 43 V18 q0 -3 3 -3 H186 q3 0 3 3 V43 Z',c)+R(127,12,66,4,'#aab6c8',1.5)+R(136,20,9,9,W,1.5)+R(175,20,9,9,W,1.5)+R(149,19,7,24,d,1)+R(164,19,7,24,d,1)+R(157.5,24,5,8,d,1)+R(128,42,64,4,K,1)
     pan=''.join(S(f'M{x-7} 12 L{x} 5 L{x+7} 12 M{x-6} -1 L{x} 5 L{x+6} -1 M{x-9} -2 H{x+9}',G,1.7) for x in (140,180))
-    return '',hood(62,-1)+hood(192,1)+pan+cab
+    return '',f'<g transform="translate(52 0)">{hood(62,-1)+hood(192,1)+pan+cab}</g>' # its front is where the other trains have theirs
 
 def vintage(c): # 44 cm: 17 + 10 + 15, a short locomotive with a tender and a wooden coach
     d=shade(c,.72); w='#b98556'
@@ -115,14 +115,18 @@ SETS = [
     ('historicky', '60511', vintage, 273),
     ('polarni', '60470', polar, 254),
     ('policejni', '60508', police, 255),
-    ('krokodyl', '10277', crocodile, 160),
+    ('krokodyl', '10277', crocodile, 212),
 ]
+
+# The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
+# the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
+REVERSED = {'60509'}
 
 COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556'}
 
 
 def loco_view(name, x):
-    return '56 -21 208 100' if name == 'krokodyl' else f'{x - 68} -9 136 66'
+    return '108 -21 208 100' if name == 'krokodyl' else f'{x - 68} -9 136 66'
 
 
 def compact(svg):
@@ -133,7 +137,7 @@ def main():
     rows = []
     for i, num, art, x in SETS:
         wagons, loco = art('{c}')
-        rows.append({'id': i, 'num': num, 'loco': loco_view(i, x), 'view': VIEW, 'wagons': compact(wagons), 'art': compact(loco)})
+        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), 'loco': loco_view(i, x), 'view': VIEW, 'wagons': compact(wagons), 'art': compact(loco)})
     block = 'const SETS = [\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in rows) + '\n];'
     html = APP.read_text(encoding='utf-8')
     new = re.sub(r'const SETS = \[\n.*?\n\];', lambda _: block, html, count=1, flags=re.S)

@@ -56,6 +56,8 @@ def start(browser, site):
         for n in range(trains):
             page.evaluate('connectTrain(null)')
             page.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length === {n + 1}")
+            page.locator('#sets .setrow').last.click()  # another train, icon only
+            page.click('#done')
         opened.append((context, page))
         return page
 

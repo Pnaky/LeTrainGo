@@ -71,7 +71,7 @@ Funguje i každý vlastní model s hubem **88009** a motorem **88011**. Seznam d
 
 1. Otevřete **[letraingo.app/play](https://letraingo.app/play/)** v Chromu na Androidu. Průvodce se spustí sám.
 2. Stiskněte zelené tlačítko na hubu, klepněte na **Připojit vlak** a vyberte hub ze seznamu.
-3. Klepnutím na obrázek vlaku nastavíte jméno, barvu a obrázek.
+3. Vyberte, který vlak to je. Jméno a směr se předvyplní, barvu si zvolíte. Později vše změníte klepnutím na obrázek vlaku.
 
 Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a původní ovladač nechte vypnutý.
 

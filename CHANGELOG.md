@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 – not released yet
+
+- A new train asks which one it is right after connecting. The choice fills in its name and direction, the color is up to you
+- Choosing 60509 Harbor Freight Train swaps forward and reverse, its motor is built in the other way round
+- Shorter names of the trains, they fit on the card
+- The Crocodile is drawn in line with the other trains
+
 ## Website – 2026-12-27
 
 - Every language has its own address, title and link preview, for example letraingo.app/cs/
