@@ -1,0 +1,78 @@
+// Counts how the app is used. Runs on Cloudflare at its own address, the app sends it short messages.
+// Only sums per day are stored: no addresses, no identifiers and no separate records of a visit or a play.
+
+const APP = 'https://letraingo.app';
+const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i;
+// Everything the app may count, see count() in site/play/index.html
+const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled',
+  'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off']);
+const MOST = { count: 1000, minutes: 600, trains: 6, size: 2000 };
+
+export default {
+  async fetch(request, env) {
+    const answer = (status) => new Response(null, { status, headers: { 'access-control-allow-origin': APP, 'cache-control': 'no-store' } });
+    if (request.method !== 'POST') return answer(405);
+    if (request.headers.get('origin') !== APP) return answer(403);
+    if (Number(request.headers.get('content-length')) > MOST.size) return answer(413);
+    if (env.LIMIT && !(await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || '' })).success) return answer(429);
+    const text = await request.text();
+    if (text.length > MOST.size) return answer(413);
+    let rows = null;
+    try {
+      const data = JSON.parse(text);
+      rows = data.opened ? opened(request, data.opened) : summary(data);
+    } catch {}
+    if (!rows) return answer(400);
+    try { if (rows.length) await add(env, rows); } catch (e) { console.error(e.message); return answer(503); } // the app sends a summary again later
+    return answer(204);
+  }
+};
+
+// The app was opened: "first" on this device, or "start" when it was there before
+function opened(request, what) {
+  if (what !== 'first' && what !== 'start') return null;
+  const agent = request.headers.get('user-agent') || '';
+  if (!agent || BOT.test(agent)) return [];
+  const country = (request.cf && request.cf.country) || '';
+  return [[what, '', 1], [what + ' country', /^[A-Z]{2}$/.test(country) ? country : 'unknown', 1], [what + ' device', device(agent), 1]];
+}
+
+function device(agent) {
+  if (/android/i.test(agent)) return 'android';
+  if (/iphone|ipad/i.test(agent)) return 'ios';
+  if (/windows/i.test(agent)) return 'windows';
+  if (/macintosh/i.test(agent)) return 'mac'; // also an iPad, it pretends to be a Mac
+  return 'other';
+}
+
+// The summary after a play, sent only by people who agreed. Takes only what it knows. Returns [what, detail, how many], or null when it is not a summary from the app.
+function summary(data) {
+  const whole = (x, max) => Number.isInteger(x) && x >= 0 ? Math.min(x, max) : 0;
+  const list = (x, ok) => (Array.isArray(x) ? x.slice(0, MOST.trains).map(String).filter((v) => ok.test(v)) : []);
+  if (!data || !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(data.version) || !/^[a-z]{2}$/.test(data.lang) || !data.counts || typeof data.counts !== 'object') return null;
+  const minutes = whole(data.minutes, MOST.minutes);
+  const rows = [['play', '', 1], ['play version', data.version, 1], ['play language', data.lang, 1], ['play from', data.icon === true ? 'icon' : 'browser', 1],
+    ['play length', minutes < 5 ? '0-4' : minutes < 15 ? '5-14' : minutes < 30 ? '15-29' : minutes < 60 ? '30-59' : '60+', 1], ['minutes', '', minutes],
+    ['play trains', String(whole(data.trains, MOST.trains)), 1], ['play moving at once', String(whole(data.moving, MOST.trains)), 1],
+    ...list(data.pictures, /^[a-z]{1,20}$/).map((x) => ['picture', x, 1]),
+    ...list(data.motors, /^\d{1,3}$/).map((x) => ['motor', x, 1])];
+  const top = whole(data.top, 100);
+  if (top) rows.push(['play top speed', top <= 40 ? '1-40' : top <= 60 ? '41-60' : top <= 80 ? '61-80' : '81-100', 1]);
+  for (const [name, n] of Object.entries(data.counts).slice(0, 30)) {
+    const many = whole(n, MOST.count);
+    const failed = /^connect failed ([A-Za-z]{1,40})$/.exec(name);
+    if (!many) continue;
+    if (failed) rows.push(['connect failed', failed[1], many]);
+    else if (COUNTS.has(name)) rows.push([name, '', many]);
+    else continue;
+    if (name === 'go' || name === 'lost') rows.push(['play with ' + name, '', 1]);
+  }
+  return rows.filter(([, , n]) => n > 0);
+}
+
+const SQL = 'INSERT INTO counts (day, what, detail, n) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (day, what, detail) DO UPDATE SET n = n + excluded.n';
+function add(env, rows) {
+  const day = new Date().toISOString().slice(0, 10);
+  const statement = env.DB.prepare(SQL);
+  return env.DB.batch(rows.map((row) => statement.bind(day, ...row)));
+}

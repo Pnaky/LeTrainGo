@@ -158,6 +158,13 @@ def test_language_follows_the_device_and_can_be_changed(start):
     assert page.inner_text('#stop') == 'ZASTAVIT VŠE' and page.get_attribute('html', 'lang') == 'cs'
 
 
+def test_website_link_looks_like_the_other_rows(start):
+    page = start()
+    page.click('#gear')
+    look = "(id) => { const s = getComputedStyle(document.getElementById(id)); return [s.color, s.textDecorationLine, s.backgroundColor, s.fontSize]; }"
+    assert page.evaluate(look, 'web') == page.evaluate(look, 'openguide')
+
+
 def test_every_language_fits_the_phone(start):
     page = start(trains=1, lang='en-US')
     page.click('#gear')

@@ -1,0 +1,53 @@
+"""Shows how the app is used, from the database of the counter (docs/development.md, "Counting").
+
+python tools/usage.py          the last 30 days
+python tools/usage.py 7        the last 7 days
+"""
+import json
+import pathlib
+import shutil
+import subprocess
+import sys
+
+COUNTER = pathlib.Path(__file__).resolve().parent.parent / 'counter'
+# Heading and the counters under it.
+PARTS = [('Opened', ['first', 'start']), ('First opened in', ['first country']), ('First opened on', ['first device']), ('Started on', ['start device']),
+         ('Plays (only people who agreed)', ['play', 'play with go', 'play with lost', 'minutes', 'install']),
+         ('Length in minutes', ['play length']), ('Trains connected', ['play trains']), ('Trains moving at once', ['play moving at once']),
+         ('Highest speed', ['play top speed']), ('Pictures', ['picture']), ('Motors', ['motor']),
+         ('Driving', ['go', 'back', 'light', 'lost', 'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off']),
+         ('Connecting', ['connect', 'connect auto', 'connect cancelled', 'connect failed']),
+         ('Started from', ['play from']), ('Language', ['play language']), ('Version', ['play version'])]
+NAMES = {'first': 'first time on a device', 'start': 'again', 'play': 'plays', 'play with go': 'plays with a moving train', 'play with lost': 'plays with a connection lost while moving',
+         'install': 'installed', 'go': 'departures', 'back': 'rides in reverse', 'light': 'light switched', 'lost': 'connection lost while moving',
+         'connect': 'by hand', 'connect auto': 'automatic', 'connect cancelled': 'nothing chosen', 'connect failed': 'failed'}
+
+
+def query(days):
+    return f"SELECT what, detail, SUM(n) AS n FROM counts WHERE day > date('now', '-{days} days') GROUP BY what, detail ORDER BY n DESC"
+
+
+def report(rows):
+    lines = []
+    for heading, counters in PARTS:
+        found = [r for what in counters for r in rows if r['what'] == what]
+        if found:
+            lines += ['', heading]
+            for r in found:
+                name = NAMES.get(r['what'], r['what']) if r['what'] in NAMES or not r['detail'] else ''
+                lines.append(f'  {" ".join(x for x in (name, r["detail"]) if x):<44}{r["n"]:>8}')
+    return '\n'.join(lines).strip() or 'Nothing counted yet'
+
+
+def main(args):
+    days = int(args[0]) if args else 30
+    npx = shutil.which('npx') or sys.exit('Install Node.js first')
+    done = subprocess.run([npx, 'wrangler', 'd1', 'execute', 'letraingo', '--remote', '--json', '--command', query(days)],
+                          cwd=COUNTER, capture_output=True, text=True, encoding='utf-8')
+    if done.returncode:
+        sys.exit(done.stderr or done.stdout)
+    print(f'Last {days} days\n\n' + report(json.loads(done.stdout)[0]['results']))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])

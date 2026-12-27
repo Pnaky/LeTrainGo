@@ -1,11 +1,13 @@
 # Changelog
 
-## 1.3.0 – not released yet
+## 1.3.0 – 2026-12-28
 
 - A new train asks which one it is right after connecting. The choice fills in its name and direction, the color is up to you
 - Choosing 60509 Harbor Freight Train swaps forward and reverse, its motor is built in the other way round
 - Shorter names of the trains, they fit on the card
 - The Crocodile is drawn in line with the other trains
+- Openings of the app are counted, only as daily sums by country, type of device and first or later opening
+- New switch *Help with development*, off by default: after a play the app sends a summary without names, photos or train addresses. It asks after the first longer ride
 
 ## Website – 2026-12-27
 

@@ -13,6 +13,8 @@
 | `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets, a test compares them |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
+| `counter/` | Cloudflare Worker that counts how the app is used, see [Counting](#counting) |
+| `tools/usage.py` | Shows the counted numbers |
 | `translations/` | Texts of the app and the website, one file per language |
 | `tools/languages.py` | Checks the texts and puts them into both pages |
 | `tools/pictures/` | Scripts that build the 3D pictures and the logo |
@@ -36,6 +38,8 @@ pip install -r tests/requirements.txt
 playwright install chromium
 pytest tests
 ```
+
+The tests of the counter also need Node.js.
 
 `tests/fake_hub.js` replaces Web Bluetooth with simulated hubs, so no train is needed. It reports which commands were sent, can turn hubs off and can "hold" a motor. It does not prove anything about a real hub: try driving, stopping and reconnecting on a train before a release.
 
@@ -83,7 +87,36 @@ Social networks and most search engines read a page without running its script. 
 
 ## Measuring visits
 
-The website loads the Google tag (`TAG` at the end of `site/index.html`) only after the visitor allows it. The choice is in `localStorage` as `web-consent` and can be changed in the footer. The event `open_app` counts taps on the Play button. The app in `/play/` measures nothing. In a copy of the project set `TAG` to an empty text, the question then disappears.
+The website loads the Google tag (`TAG` at the end of `site/index.html`) only after the visitor allows it. The choice is in `localStorage` as `web-consent` and can be changed in the footer. The event `open_app` counts taps on the Play button. Google Analytics is never loaded in the app. In a copy of the project set `TAG` to an empty text, the question then disappears.
+
+## Counting
+
+GitHub Pages shows no access logs, so the app sends short messages to a small Cloudflare Worker (`counter/worker.mjs`). It stores only sums per day in a D1 database: `day, what, detail, n`. The website, the domain and the delivery of the app do not depend on it: when the counter is off, the app works without counting.
+
+**Openings, everybody.** At a start with internet the app sends `{"opened":"first"}`, or `"start"` when it already ran on that device (`vlaky-version` is saved). The Worker adds the country and the type of device from the request. Clearing the browser data makes a device new again. A reload and a start without internet are not counted, and some ad blockers may stop the message.
+
+**Plays, only with consent.** When the page is hidden, the app sends one summary. Without internet or when the page is closing, it is saved and sent next time, it then counts for the day it arrives. The Worker takes only the values it knows (`summary` in `worker.mjs`), so a new counter has to be added in the app, in the Worker, in `tools/usage.py` and in the privacy texts. The question comes after the first ride longer than 30 seconds, so people who never manage to connect a train are missing in these numbers.
+
+The address of the counter is in `USAGE` in `site/play/index.html`. The app counts only on the address in `HOME`, the Worker accepts only messages from `APP`. A copy of the project counts nothing until both are changed.
+
+### Set it up
+
+The counter has to run before a version of the app that uses it is published. In `counter/`, with Node.js 22.19 or newer:
+
+```
+npx wrangler login
+npx wrangler d1 create letraingo      # put the printed id into wrangler.toml
+npx wrangler d1 execute letraingo --remote --file schema.sql
+npx wrangler deploy                   # also after every change of worker.mjs
+```
+
+To stop counting, delete the Worker in the Cloudflare dashboard. The app does not notice.
+
+### Read the numbers
+
+```
+python tools/usage.py 30
+```
 
 ## Add a train drawing
 
@@ -104,6 +137,8 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-foto-<mac>` | Photo of a train |
 | `vlaky-settings` | Settings |
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
+| `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
+| `vlaky-unsent` | Summaries waiting to be sent, at most 50 |
 
 ## How stopping works
 

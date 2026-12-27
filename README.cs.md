@@ -110,7 +110,11 @@ Vlaky s Power Functions (infračervené), na 9 V a DUPLO ne. Vlak na běžné ko
 
 ## Soukromí
 
-Aplikace komunikuje jen s vlaky a se serverem, ze kterého se načetla. Jména, fotky a nastavení zůstávají v prohlížeči. V aplikaci se nic neměří ani nesleduje.
+Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Jména vlaků, fotky a nastavení zůstávají v prohlížeči.
+
+Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Žádné cookies ani identifikátory.
+
+Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
 
 Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte.
 

@@ -1,6 +1,8 @@
 import functools
 import http.server
+import json
 import pathlib
+import re
 import shutil
 import threading
 
@@ -15,6 +17,13 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def do_POST(self):  # stands in for counter/worker.mjs
+        text = self.rfile.read(int(self.headers['Content-Length'])).decode()
+        (self.server.opened if 'opened' in json.loads(text) else self.server.received).append(text)
+        self.send_response(self.server.answer)
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
 
 @pytest.fixture
 def site(tmp_path):
@@ -22,8 +31,13 @@ def site(tmp_path):
     folder = tmp_path / 'app'
     shutil.copytree(ROOT.parent / 'site' / 'play', folder)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
+    server.received, server.opened, server.answer = [], [], 204
+    address = f'http://127.0.0.1:{server.server_port}/'
+    page = folder / 'index.html'
+    text = re.sub(r"const HOME = '[^']+'", f"const HOME = '{address[:-1]}'", page.read_text(encoding='utf-8'))
+    page.write_text(re.sub(r"const USAGE = '[^']+'", f"const USAGE = '{address}usage'", text), encoding='utf-8')
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield type('Site', (), {'url': f'http://127.0.0.1:{server.server_port}/index.html', 'folder': folder})
+    yield type('Site', (), {'url': address + 'index.html', 'folder': folder, 'server': server})
     server.shutdown()
 
 

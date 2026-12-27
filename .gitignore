@@ -2,6 +2,8 @@ __pycache__/
 .pytest_cache/
 .venv/
 dist/
+.wrangler/
+node_modules/
 .DS_Store
 *.code-workspace
 tools/pictures/assets/

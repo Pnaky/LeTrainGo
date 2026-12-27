@@ -1,0 +1,21 @@
+# Setup: docs/development.md, "Counting"
+name = "letraingo-counter"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true # the address in USAGE in site/play/index.html
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "letraingo"
+database_id = "54fd5199-5eaa-4341-aff3-300a81938922" # in the EU, made in the dashboard
+
+# At most 20 messages a minute from one connection. Cloudflare keeps the address only for this, it is not stored.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+# New workers log requests with the visitor's address by default. Off, nothing about single visits may be kept.
+[observability]
+enabled = false

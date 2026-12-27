@@ -1,0 +1,91 @@
+"""counter/worker.mjs runs in Node.js, its SQL in SQLite, which is what the D1 database is made of."""
+import json
+import pathlib
+import re
+import sqlite3
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+import usage  # noqa: E402
+
+PHONE = 'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile'
+PLAY = {'version': '1.3.0', 'lang': 'cs', 'icon': True, 'minutes': 22, 'trains': 2, 'moving': 1, 'top': 60, 'counts': {'go': 14, 'lost': 1, 'connect failed NetworkError': 2},
+        'motors': [2, 2], 'pictures': ['expres', 'photo']}
+RUN = """
+import worker from './counter/worker.mjs';
+const out = [];
+let SQL = null;
+for (const { method = 'POST', headers = {}, body, broken, tired } of JSON.parse(process.argv[1])) {
+  const rows = [];
+  const env = { DB: { prepare: (sql) => { SQL = sql; return { bind: (...row) => row }; }, batch: async (list) => { if (broken) throw new Error('database is off'); rows.push(...list); } } };
+  if (tired) env.LIMIT = { limit: async () => ({ success: false }) };
+  const request = new Request('https://counter.example/', { method, body });
+  Object.defineProperty(request, 'headers', { value: new Headers(headers) }); // Node.js does not allow setting some of them
+  Object.defineProperty(request, 'cf', { value: { country: 'CZ' } });
+  const answer = await worker.fetch(request, env);
+  out.push({ status: answer.status, readable: answer.headers.get('access-control-allow-origin'), rows });
+}
+console.log(JSON.stringify({ SQL, out }));
+"""
+
+
+def run(*requests):
+    done = subprocess.run(['node', '--input-type=module', '-e', RUN, json.dumps(requests)], cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+    assert done.returncode == 0, done.stderr
+    data = json.loads(done.stdout)
+    return data['SQL'], data['out']
+
+
+def send(body, agent=PHONE, **more):
+    return {'headers': {'origin': 'https://letraingo.app', 'user-agent': agent}, 'body': body if isinstance(body, str) else json.dumps(body), **more}
+
+
+def whats(answer):
+    return [row[1:] for row in answer['rows']]
+
+
+def test_openings():
+    _, out = run(send({'opened': 'first'}), send({'opened': 'start'}, agent='iPhone Safari'), send({'opened': 'start'}, agent='Googlebot/2.1'), send({'opened': 'x'}))
+    assert whats(out[0]) == [['first', '', 1], ['first country', 'CZ', 1], ['first device', 'android', 1]]
+    assert whats(out[1]) == [['start', '', 1], ['start country', 'CZ', 1], ['start device', 'ios', 1]]
+    assert [x['status'] for x in out] == [204, 204, 204, 400] and out[2]['rows'] == out[3]['rows'] == []
+
+
+def test_summaries_are_added_up_and_shown():
+    sql, out = run(send(PLAY), send({**PLAY, 'minutes': 3}))
+    assert [x['status'] for x in out] == [204, 204]
+    db = sqlite3.connect(':memory:')
+    db.row_factory = sqlite3.Row
+    db.executescript((ROOT / 'counter/schema.sql').read_text(encoding='utf-8'))
+    for answer in out:
+        db.executemany(sql, answer['rows'])
+    rows = [dict(r) for r in db.execute(usage.query(30))]
+    got = {(r['what'], r['detail']): r['n'] for r in rows}
+    assert got[('play', '')] == 2 and got[('go', '')] == 28 and got[('minutes', '')] == 25 and got[('motor', '2')] == 4 and got[('play length', '0-4')] == 1
+    assert got[('connect failed', 'NetworkError')] == 4 and got[('play with lost', '')] == 2
+    text = usage.report(rows)
+    assert re.search(r'departures +28\n', text) and re.search(r'expres +2\n', text) and usage.report([]) == 'Nothing counted yet'
+
+
+def test_foreign_and_wrong_summaries():
+    bad = {**PLAY, 'minutes': 1e9, 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
+    _, out = run(send(bad), send('nonsense'), send('null'), send({**PLAY, 'version': 'x'}), send('x' * 3000), send(PLAY, headers={'origin': 'https://example.com'}),
+                 {'method': 'GET'}, send(PLAY, broken=True), send(PLAY, tired=True))
+    assert [x['status'] for x in out] == [204, 400, 400, 400, 413, 403, 405, 503, 429]
+    rows = whats(out[0])
+    assert ['go', '', 1000] in rows and ['minutes', '', 600] in rows
+    assert not [r for r in rows if r[0] in ('picture', 'motor', 'unknown', 'back', 'connect failed', 'light')]
+    assert all(x['rows'] == [] for x in out[1:])
+    assert {x['readable'] for x in out} == {'https://letraingo.app'}  # the app needs to see whether to send again
+
+
+def test_app_counter_and_report_know_the_same_things():
+    app = (ROOT / 'site/play/index.html').read_text(encoding='utf-8')
+    worker = (ROOT / 'counter/worker.mjs').read_text(encoding='utf-8')
+    known = set(re.findall(r"'([^']+)'", re.search(r'const COUNTS = new Set\(\[(.*?)\]\)', worker, re.S)[1]))
+    counted = {x for call in re.findall(r'count\(([^;]*?)\);', app) for x in re.findall(r"'([^']+)'", call)} - {'NotFoundError', 'stop ', 'connect failed '}
+    reasons = {'stop ' + x for x in re.findall(r"(?:halt\(\w+, |stopAll\(|why = )'(\w+)'", app)}
+    assert counted | reasons == known
+    assert known <= {x for _, group in usage.PARTS for x in group}

@@ -110,7 +110,11 @@ Not those with Power Functions (infrared), 9 V or DUPLO. A train for the standar
 
 ## Privacy
 
-The app talks only to the trains and to the server it was loaded from. Names, photos and settings stay in the browser. Nothing is measured or tracked in the app.
+The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. Names of trains, photos and settings stay in the browser.
+
+When the app opens, it lets the counter know. The counter stores only sums per day: country, type of device and whether it was the first time on that device. No cookies and no identifiers.
+
+After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
 
 The website letraingo.app counts visits with Google Analytics, but only after the visitor allows it. Without consent nothing is loaded from Google.
 
