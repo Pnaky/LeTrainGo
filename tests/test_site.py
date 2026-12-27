@@ -79,6 +79,9 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page.goto(url)
     listed = {t for t in page.locator('.line b').all_inner_texts() if t.isdigit()}
     assert all(a.get_attribute('href').endswith('/' + a.inner_text()) for a in page.locator('a.num').all()) and page.locator('.line a.num').count() == len(listed)
+    notes = (SITE / 'llms.txt').read_text(encoding='utf-8')  # the summary for AI assistants knows the same sets and its links work
+    assert listed == set(re.findall(r'\b(?:60|71|10)\d{3}\b', notes))
+    assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/]*)', notes))
     page.goto(url + 'play/')
     assert listed == set(page.evaluate('SETS.map((x) => x.num)'))
     page.close()

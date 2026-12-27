@@ -4,6 +4,7 @@
 
 - Every language has its own address, title and link preview, for example letraingo.app/cs/
 - An article about how it was made: letraingo.app/story/ and in Czech letraingo.app/pribeh/
+- Summary for AI assistants: letraingo.app/llms.txt
 - Visits are counted with Google Analytics, only with consent. The app still measures nothing
 
 ## 1.2.0 – 2026-12-27

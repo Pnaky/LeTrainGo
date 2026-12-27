@@ -1,0 +1,40 @@
+# Le Train Go
+
+> Free web app that drives up to six LEGO® Powered Up trains at once from one Android phone or tablet, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
+
+Key facts:
+
+- The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows and macOS. After the first start it works offline.
+- It does not work on iPhone or iPad, because browsers there cannot use Bluetooth.
+- A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared), 9 V and DUPLO trains are not supported.
+- Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
+- Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
+- Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.
+- Tested on a real train: set 60337 with motor 88011. The other sets and motors are supported according to the protocol, and six trains at once have run only in a simulator.
+- Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, top speed limit, automatic stop when the screen turns off. It has no sounds.
+- If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
+- A hub accepts one connection at a time, so the official app and the original remote have to be off.
+- The app measures nothing. The website uses Google Analytics only with consent.
+- Languages: English, Czech, German, Spanish, French, Hungarian, Polish, Portuguese.
+- Author: Jan Pňakovič. The code was written with Claude Code.
+
+## Website
+
+- [Home page](https://letraingo.app/): features, supported sets and motors, first start, and a train to drive right on the page
+- [App](https://letraingo.app/play/): the controller itself
+- [How it was made](https://letraingo.app/story/): article with the hub messages byte by byte, a short Web Bluetooth example, detecting a stuck train from motor current, and testing
+- [Jak to vzniklo](https://letraingo.app/pribeh/): the same article in Czech
+
+## Documentation
+
+- [README](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/README.md): overview, supported trains, getting started, questions
+- [Hub protocol](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/docs/protocol.md): the LEGO Wireless Protocol 3 messages that the app uses
+- [Development](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/docs/development.md): files, tests, publishing, stuck train detection
+- [Translating](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/docs/translating.md): how to add a language
+
+## Optional
+
+- [Source code](https://github.com/Pnaky/LeTrainGo): repository on GitHub
+- [Issues](https://github.com/Pnaky/LeTrainGo/issues): bugs, ideas and missing trains
+- [Changelog](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/CHANGELOG.md): what changed in each version
+- [README in Czech](https://raw.githubusercontent.com/Pnaky/LeTrainGo/main/README.cs.md)
