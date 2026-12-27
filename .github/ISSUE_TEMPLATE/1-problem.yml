@@ -1,0 +1,20 @@
+name: Something does not work / Něco nejde
+description: Tell us what happened
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What did you do and what did the app do?" }
+    validations: { required: true }
+  - type: input
+    id: train
+    attributes: { label: Train or set number, placeholder: "60337" }
+  - type: input
+    id: device
+    attributes: { label: Phone or tablet and Android version, placeholder: "Samsung Galaxy Tab S9, Android 15" }
+  - type: input
+    id: version
+    attributes: { label: Version of the app, description: At the bottom of Settings }
+  - type: textarea
+    id: more
+    attributes: { label: Screenshot or log, description: You can drag a picture here }

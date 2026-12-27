@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Le Train Go",
+  "short_name": "Le Train Go",
+  "description": "Drive Powered Up brick trains from a phone or tablet",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f141d",
+  "theme_color": "#0f141d",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

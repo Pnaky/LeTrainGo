@@ -1,0 +1,24 @@
+# Pictures of the website
+
+Trains, tracks and scenes are built in Blender from code. All models are our own designs. Do not add real sets, minifigures or logos.
+
+```
+pip install bpy opencv-python-headless pillow playwright fonttools brotli
+python boxart.py hero .5 14      # preview of the main picture; 1 36 is the final quality
+python boxart.py passenger 1 30  # station; also front, side1, side2, sidetrack, sidescene
+python parts.py p-hub 1 28       # p-hub, p-motor, p-medium, p-light
+python screens.py                # screenshots of the app for the phone
+python act.py phone 1 40
+python export.py                 # finishes the pictures and saves them to site/img
+python layers.py                 # train, track and trees of the playable part
+python cards.py                  # share picture and README banner
+python logo.py figtree-latin-900-normal.woff2
+```
+
+Look: models completely sharp, surroundings soft and muted, long lens, the train runs diagonally towards you. No glows and no oversaturated colors.
+
+The scripts need these files, which are not part of the repository:
+
+- `assets/`: photos of surroundings from [Poly Haven](https://polyhaven.com/hdris) (CC0), names are in `real.py` and `boxart.py`
+- `figtree800.ttf`: the font Figtree ExtraBold, for the numbers on the trains
+- `figtree-latin-900-normal.woff2`: from the npm package `@fontsource/figtree`, for the logo

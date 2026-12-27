@@ -1,0 +1,114 @@
+# Development
+
+## Files
+
+| Path | Purpose |
+|---|---|
+| `site/play/index.html` | The whole app: styles, page, texts, code |
+| `site/play/sw.js` | Service worker: server first, saved copy when offline |
+| `site/play/manifest.json`, `site/play/icon.png` | Home screen icon |
+| `site/index.html`, `site/img`, `site/fonts` | The website, Czech and English in one page |
+| `tools/drawings.py` | Generates the train drawings inside `index.html` |
+| `translations/` | Texts of the app and the website, one file per language |
+| `tools/languages.py` | Checks the texts and puts them into both pages |
+| `tools/pictures/` | Scripts that build the 3D pictures and the logo |
+| `tests/` | Browser tests with simulated hubs |
+
+The app is one file on purpose. An update is then a single upload, and a phone can never run a mix of an old and a new version.
+
+## Run it
+
+```
+python -m http.server 8000 --directory site
+```
+
+Open `http://localhost:8000/play/`. Bluetooth works on `localhost` without https. A phone needs https.
+
+## Test it
+
+```
+pip install -r tests/requirements.txt
+playwright install chromium
+pytest tests
+```
+
+`tests/fake_hub.js` replaces Web Bluetooth with simulated hubs, so no train is needed. It reports which commands were sent, can turn hubs off and can "hold" a motor. It does not prove anything about a real hub: try driving, stopping and reconnecting on a train before a release.
+
+## Release
+
+1. Raise `VERSION` in `site/play/index.html`.
+2. Add the changes to `CHANGELOG.md`.
+3. Push to `main`, or upload the `site` folder to your server.
+
+Running apps read `VERSION` from the server when they open, when they return from the background and every 30 minutes. With no train connected they reload by themselves, otherwise they show an **Update** button. Without a higher number they do not notice the change until the next full start.
+
+## Publishing
+
+The workflow publishes the `site` folder with GitHub Pages: the website at `/`, the app at `/play/`.
+
+1. *Settings → Pages → Source*: **GitHub Actions**.
+2. For your own domain, enter it in *Settings → Pages → Custom domain*. Verify it first in the settings of your GitHub account.
+3. At the domain registrar, add these DNS records (for `letraingo.app`, use your own account name in the last row):
+
+| Type | Name | Value |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `pnaky.github.io` |
+
+4. When the check passes, tick **Enforce HTTPS**. Bluetooth does not work without https.
+
+To show the link to the source code on the website, change `REPO` at the end of `site/index.html`.
+
+Changing the address later means that everyone has to connect their trains again: browsers keep saved trains and Bluetooth permission per address.
+
+## Pictures
+
+The pictures and the logo are made by the scripts in [`tools/pictures`](../tools/pictures/README.md).
+
+The list of supported sets is in `READY` and `UPGRADE` at the end of `site/index.html`. A test checks that every listed set has a drawing in the app.
+
+## Languages
+
+The texts are in [`translations`](../translations), one file per language. `python tools/languages.py` checks them and puts them into `site/index.html` and `site/play/index.html`, so do not edit them there. See [Translating](translating.md).
+
+## Add a train drawing
+
+1. In `tools/drawings.py` write a function that draws the train and add a row to `SETS`. Draw the type of train in a simple way, do not copy the look of a real product.
+2. Run `python tools/drawings.py`.
+3. Add its name as `set_<id>` to `app` in `translations/en.json` (other languages can follow) and run `python tools/languages.py`.
+
+Never rename an existing `id`, browsers have it saved.
+
+## Saved data
+
+Everything is in `localStorage` of the page's origin:
+
+| Key | Content |
+|---|---|
+| `vlaky` | Trains in their order. A train is identified by the MAC address of its hub |
+| `vlaky-foto-<mac>` | Photo of a train |
+| `vlaky-settings` | Settings |
+| `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
+
+## How stopping works
+
+- Speed changes go out in steps every 50 ms. Only the latest target speed counts, older ones are never queued.
+- A stop skips the steps and is sent as the next command.
+- When the page is hidden, every train is stopped. Android may pause a hidden page, so it could not stop them later.
+- If the connection is lost while a train runs, the app can no longer stop it. Use the button on the hub.
+
+## Stop when stuck
+
+A held motor draws more current. The app learns the usual current for each speed while driving and stops the train after 0.8 s above `usual + 0.035 × speed²` mA. Measured with one set (60337, battery 94 %, lights off):
+
+| Speed | Free | Held |
+|---|---|---|
+| 10 % | 63 mA | 63 mA |
+| 20 % | 69 mA | 87 mA |
+| 30 % | 81 mA | 131 mA |
+| 40 % | 87 mA | 193 mA |
+
+Below 20 % the difference cannot be measured, so slow trains are not watched. Curves and heavy trains are not covered by these numbers, which is why the function is off by default. Logs from other trains are welcome.

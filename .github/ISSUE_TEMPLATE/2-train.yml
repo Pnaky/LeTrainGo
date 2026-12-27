@@ -1,0 +1,14 @@
+name: Add a train / Přidat vlak
+description: A set that is missing in the list
+labels: [train]
+body:
+  - type: input
+    id: set
+    attributes: { label: Set number and name }
+    validations: { required: true }
+  - type: dropdown
+    id: hub
+    attributes: { label: Hub 88009 and motor, options: [In the box, Added by me, I do not know] }
+  - type: textarea
+    id: works
+    attributes: { label: "Does it work with the app now?" }

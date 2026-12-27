@@ -1,0 +1,1328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f141d">
+<meta name="description" content="Drive up to six Powered Up brick trains from an Android phone or tablet. No install, no account.">
+<title>Le Train Go</title>
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box}
+html{overscroll-behavior:none} /* pulling down would reload the page and disconnect the trains */
+body{margin:0;background:#0f141d;color:#f4f6fa;font-family:system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:10px 12px calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:22px}
+#auto{margin:14px 0;font-size:13px;line-height:1.4;color:#c6d0e0;overflow-wrap:anywhere}
+#summary{font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px;background:#1b2432;color:#c6d0e0}
+button{font-family:inherit;color:#fff;cursor:pointer;border:0}
+button:active{transform:scale(.97)}
+.card{background:#1b2432;border:2px solid #1b2432;border-radius:18px;padding:10px}
+.card.offline{filter:grayscale(1)}
+.offline .row{opacity:.5}
+.lamp{width:44px;height:44px;padding:9px;border-radius:14px;background:#2e3a4e;color:#8494ad;flex:none}
+.lamp svg,.wait svg,#off svg,#gear svg,.key svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lamp[data-level="30"]{color:#ffe9a8}
+.lamp[data-level="100"]{background:#ffe9a8;color:#0f141d}
+.lamp[data-level="100"] svg{fill:currentColor}
+#off,#gear{width:40px;height:40px;padding:9px;border-radius:14px;background:#2e3a4e;flex:none}
+.wait{width:44px;height:44px;padding:9px;border-radius:14px;background:#2e3a4e;color:#c6d0e0;flex:none;touch-action:manipulation}
+.wait:disabled{opacity:.35}
+.wait.on{background:#9cc4ff;color:#0f141d}
+.offline .halt,.offline .wait{visibility:hidden}
+.card.moving{border-color:var(--c)}
+.row{display:flex;align-items:center;gap:10px}
+.card .row{gap:7px}
+.card .sq{width:49px}
+.badge{width:44px;height:44px;padding:7px;border-radius:14px;background:var(--c);color:#0f141d;flex:none;display:flex}
+.badge{overflow:hidden}
+.badge.art{width:62px;padding:0 3px;background:#121a27;align-items:center}
+.badge.photo{padding:0}
+.badge.art svg{width:56px;height:30px}
+.badge img,.pic img,.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.pic,.num{display:none}
+.bat{display:flex;align-items:center;gap:4px}
+.bat svg{width:20px;height:11px;flex:none}
+.bat.low{color:#ffb4a9}
+.badge:not(.art) svg,.pick svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog{width:min(360px,92vw);border:0;border-radius:24px;padding:16px 20px;background:#1b2432;color:#f4f6fa}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{margin:0 0 4px;font-size:20px}
+dialog label,.label{display:block;font-size:13px;color:#aab6c8;margin:10px 0 7px}
+#ename{width:100%;height:48px;border-radius:12px;border:1px solid #46566f;background:#0f141d;color:#fff;font:inherit;font-size:18px;padding:0 12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pick{height:42px;border-radius:14px;background:#2e3a4e;border:3px solid transparent;padding:6px}
+.pick[aria-pressed=true]{border-color:#fff}
+.pick:disabled{opacity:.2}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:16px;color:#f4f6fa}
+.switch small{display:block;font-size:12px;color:#aab6c8}
+.switch input{appearance:none;flex:none;width:52px;height:30px;margin:0;border-radius:15px;background:#46566f;position:relative}
+.switch input::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}
+.switch input:checked{background:#2f6fde}
+.switch input:checked::after{left:25px}
+.setrow{display:flex;align-items:center;gap:12px;width:100%;height:56px;margin-top:7px;padding:0 10px;border:3px solid transparent;border-radius:16px;background:#222d3e;text-align:left;font-size:15px;font-weight:700}
+.setrow[aria-pressed=true]{background:#2e3a4e;border-color:#fff}
+.setrow small{display:block;font-size:13px;font-weight:400;color:#aab6c8}
+.thumb{flex:none;display:flex;align-items:center;justify-content:center;width:146px;height:36px;border-radius:10px;background:#121a27;overflow:hidden;color:var(--c)}
+.thumb svg{width:134px;height:26px}
+.thumb svg.ico{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#choose{margin:0;height:52px}
+#iconbox{margin-top:10px}
+#choose .thumb{width:118px}
+#choose .thumb svg:not(.ico){width:108px}
+#picker{padding:16px 12px}
+#picker h2,#picker p{padding:0 8px}
+#picker h2{margin:0}
+#picker p{margin:4px 0 2px;font-size:13px;color:#aab6c8}
+.copy{display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 8px 8px 12px;border-radius:14px;background:#0f141d}
+.copy code{flex:1;min-width:0;font-size:13px;line-height:1.35;overflow-wrap:anywhere;user-select:all}
+.copy button{flex:none;height:44px;padding:0 12px;border-radius:12px;background:#2e3a4e;font-size:14px;font-weight:700}
+.primary{width:100%;height:50px;margin-top:8px;border-radius:14px;background:#2f6fde;font-size:17px;font-weight:700}
+.foot{display:flex;justify-content:space-between;margin-top:4px}
+.foot button{flex:none;white-space:nowrap;padding:12px 4px;background:none;color:#9cc4ff;font-size:14px}
+#remove{color:#ffb4a9}
+.title{flex:1;min-width:0}
+.name{display:block;width:100%;background:none;padding:0;font-size:18px;font-weight:700;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info{display:flex;align-items:center;height:18px;font-size:12px;color:#aab6c8;white-space:nowrap;font-variant-numeric:tabular-nums}
+.state{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.num{flex:none;white-space:pre}
+.speed{flex:none;font-size:13px;font-weight:800;color:#fff;margin-left:5px}
+.speed:empty{display:none}
+.stuck .state{color:#ffb4a9;font-weight:700}
+.sq{width:56px;height:44px;border-radius:14px;background:#2e3a4e;font-size:20px;flex:none}
+.halt.go{background:#d32f2f}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:0;width:100%;height:48px;margin:0;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--fill)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:19px;background:#fff;border:7px solid var(--c)}
+input:disabled{opacity:.35}
+.again{flex:1;height:48px;border-radius:14px;background:#2e3a4e;font-size:16px;font-weight:700}
+[hidden]{display:none!important}
+.step{width:56px;height:48px;flex:none;border-radius:14px;background:#2e3a4e;font-size:20px;touch-action:manipulation;user-select:none}
+.step:disabled{opacity:.35}
+.controls{display:flex;align-items:center;gap:10px;margin-top:10px}
+.offline .controls>:not(.again){display:none}
+#add{min-height:64px;border:2px dashed #46566f;border-radius:20px;background:transparent;color:#c6d0e0;font-size:17px;font-weight:700}
+#msg{position:fixed;top:6px;left:12px;right:12px;max-width:456px;margin:0 auto;padding:12px 14px;border-radius:14px;background:#5a2320;color:#fff;font-size:14px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#msg:empty{display:none}
+footer{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#0f141d}
+#stop{display:block;width:100%;max-width:448px;margin:0 auto;height:62px;border-radius:20px;background:#d32f2f;border-bottom:5px solid #8e1b1b;font-size:24px;font-weight:800;letter-spacing:2px}
+#list{display:flex;flex-direction:column;gap:8px}
+#msg.good{background:#1f4d33}
+#update{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 14px;border-radius:14px;background:#1f4d33;font-size:14px;font-weight:700}
+#update button{height:40px;padding:0 14px;border-radius:10px;background:#fff;color:#143823;font-size:14px;font-weight:700}
+/* Settings */
+dialog{max-height:calc(100dvh - 24px)}
+#settings{scroll-padding-bottom:80px} /* the bottom button covers this much */
+.link{height:auto;min-height:56px;padding:8px 14px}
+.link::after{content:'›';margin-left:auto;font-size:24px;font-weight:400;color:#aab6c8}
+.field{display:flex!important;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:10px 0 0!important;font-size:16px!important;color:#f4f6fa!important}
+.field small{display:block;font-size:12px;color:#aab6c8}
+.field select,.field button{flex:none;max-width:56%;height:44px;padding:0 12px;border:1px solid #46566f;border-radius:12px;background:#0f141d;color:#fff;font:inherit;font-size:15px}
+.field button{border:0;background:#2e3a4e;font-size:14px;font-weight:700}
+.orow{display:flex;align-items:center;gap:8px;height:52px;margin-top:6px;padding:0 6px 0 0;border-radius:14px;background:#222d3e}
+.orow.drag{background:#2e3a4e;box-shadow:0 0 0 2px #fff}
+.grip{flex:none;width:44px;height:52px;line-height:50px;text-align:center;font-size:24px;color:#aab6c8;touch-action:none;cursor:grab;user-select:none}
+.mini{flex:none;display:flex;align-items:center;justify-content:center;width:50px;height:32px;border-radius:8px;overflow:hidden;color:var(--c)}
+.mini svg{width:46px;height:26px}
+.mini .ico{width:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mini img{width:100%;height:100%;object-fit:cover}
+.oname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.orow button{flex:none;width:44px;height:44px;border-radius:12px;background:#2e3a4e;font-size:14px}
+.orow button:disabled{opacity:.3}
+.pair{display:flex;gap:10px;margin-top:10px}
+.pair button{flex:1;height:50px;border-radius:14px;background:#2e3a4e;font-size:16px;font-weight:700}
+.pair .main{background:#2f6fde}
+#checked{margin:4px 0 0;font-size:14px;color:#c6d0e0}
+#checked:empty{display:none}
+.bottom{position:sticky;bottom:-16px;margin:0 -20px -16px;padding:6px 20px 16px;background:#1b2432}
+/* Guide */
+#gbody{min-height:min(420px,60dvh)}
+#guide h2{font-size:22px;margin:4px 0 10px}
+#guide p,#guide li{margin:9px 0;font-size:16px;line-height:1.4}
+#guide ol,#guide ul{margin:0;padding-left:22px}
+#guide .ok{color:#97d163}
+#guide .no{color:#ffe9a8}
+#gmsg{padding:10px 12px;border-radius:12px;background:#5a2320}
+#gmsg.good{background:#1f4d33}
+#gmsg:empty{display:none}
+.hero{margin-bottom:14px;padding:18px 10px 0;border-radius:16px;border-bottom:4px solid #6b7d98;background:#121a27}
+.hero svg{display:block;width:100%}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.langs button{height:44px;border:3px solid transparent;border-radius:14px;background:#2e3a4e;font-size:16px;font-weight:700}
+.langs button[aria-pressed=true]{border-color:#fff}
+.action{display:block;width:100%;height:50px;margin-top:12px;border-radius:14px;background:#2e3a4e;font-size:16px;font-weight:700}
+.legend{display:flex;align-items:center;gap:12px;margin:10px 0;font-size:15px;line-height:1.35}
+.key{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:44px;border-radius:14px;background:#2e3a4e;font-size:17px;overflow:hidden}
+.key svg{width:26px;height:26px}
+.key i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-style:normal;font-weight:800;font-size:17px}
+.key .red{background:#d32f2f}
+#gdots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+#gdots i{width:8px;height:8px;border-radius:4px;background:#46566f}
+#gdots .on{width:22px;background:#9cc4ff}
+@media (max-width:379px){
+h1{font-size:18px}
+#summary{padding:5px 8px}
+.badge.art{width:44px;padding:0 1px}
+.badge.art svg{width:42px}
+.card .sq{width:44px}
+}
+/* Tablets: large cards with the whole train, two columns in landscape. The height adapts to the screen. */
+@media (min-width:600px) and (min-height:1100px),(min-width:900px) and (min-height:680px){
+main{max-width:1400px;height:100dvh;padding:14px 24px calc(112px + env(safe-area-inset-bottom));gap:12px}
+h1{font-size:30px}
+#summary{font-size:17px;padding:12px 20px;border-radius:26px}
+#off,#gear{width:52px;height:52px;padding:12px;border-radius:16px}
+#list{flex:1;min-height:0;display:grid;gap:14px;grid-template-rows:repeat(4,minmax(0,290px))}
+.card{display:flex;flex-direction:column;min-height:0;border-radius:24px;padding:12px 16px}
+.badge{display:none}
+.card .row{gap:10px}
+.name{font-size:25px}
+.info{height:26px;font-size:15px}
+.speed{font-size:20px;margin-left:12px}
+.num{display:block}
+.bat{gap:6px}
+.bat svg{width:26px;height:14px}
+.lamp,.wait{width:64px;height:56px;padding:12px 16px;border-radius:18px}
+.card .sq{width:76px;height:56px;border-radius:18px;font-size:26px}
+.pic{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;margin-top:10px;padding:0;border-radius:16px;background:#121a27;overflow:hidden;color:var(--c)}
+.pic>svg{flex:0 1 96px;min-height:0;width:96%}
+.pic>svg.ico{flex:0 1 56px;margin-bottom:10px;fill:none;stroke:currentColor;stroke-width:1.500;stroke-linecap:round;stroke-linejoin:round}
+.pic::after{content:'';flex:none;width:100%;height:12px;border-top:4px solid #6b7d98;background:repeating-linear-gradient(90deg,#46566f 0 10px,transparent 10px 26px)}
+.pic.photo::after{display:none}
+.controls{gap:16px;margin-top:10px}
+.step{width:84px;height:60px;border-radius:18px;font-size:26px}
+.again{height:60px;border-radius:18px;font-size:19px}
+input[type=range]::-webkit-slider-thumb{width:46px;height:46px;margin-top:-16px;border-radius:23px}
+#add{min-height:56px}
+footer{padding:0 24px calc(14px + env(safe-area-inset-bottom))}
+#stop{max-width:1352px;height:84px;border-radius:24px;font-size:32px}
+dialog{width:420px}
+#picker{width:560px}
+}
+@media (min-width:900px) and (min-height:680px){
+#list{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,290px))}
+}
+/* Five and more trains: three columns on wide tablets, otherwise the page scrolls */
+@media (min-width:1200px) and (min-height:680px){
+.many #list{grid-template-columns:repeat(3,1fr)}
+.many .num{display:none}
+.many .row{gap:8px}
+.many .speed{margin-left:6px}
+.many .lamp,.many .wait{width:60px;padding:12px 14px}
+}
+@media (min-width:600px) and (max-width:1199px) and (min-height:1100px),(min-width:900px) and (max-width:1199px) and (min-height:680px){
+.many{height:auto!important}
+.many #list{grid-template-rows:none;grid-auto-rows:264px}
+}
+/* Smaller tablets: the phone cards, two columns in landscape */
+@media (min-width:600px) and (min-height:680px) and (max-width:899px) and (max-height:1099px){
+main{max-width:640px}
+#stop{max-width:616px}
+}
+@media (min-width:640px) and (max-height:679px){
+main{max-width:1000px}
+#list{display:grid;grid-template-columns:1fr 1fr}
+#stop{max-width:976px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+<header><h1>Le Train Go</h1><div class="row"><div id="summary"></div><button type="button" id="off" data-l="endPlay" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg></button><button type="button" id="gear" data-l="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
+<div id="update" hidden><span id="newversion"></span><button type="button" id="updatenow" data-t="update"></button></div>
+<div id="list"></div>
+<button type="button" id="add" data-t="add"></button>
+<div id="msg" role="status"></div>
+</main>
+<dialog id="edit">
+<h2 data-t="editTrain"></h2>
+<label for="ename" data-t="name"></label><input id="ename" maxlength="20" autocomplete="off">
+<div class="label" data-t="color"></div><div class="grid" id="colors"></div>
+<div class="label" data-t="picture"></div><button type="button" class="setrow" id="choose"><span class="thumb"></span><span id="chosen"></span></button>
+<div id="iconbox"><div class="grid" id="icons"></div></div>
+<label class="switch"><span><span data-t="swap"></span><small data-t="swapNote"></small></span><input type="checkbox" id="reversed" role="switch"></label>
+<p id="auto"></p>
+<label class="switch" id="guardrow"><span><span data-t="guard"></span><small id="load"></small></span><input type="checkbox" id="guard" role="switch"></label>
+<button type="button" class="primary closer" id="done" data-t="done"></button>
+<div class="foot"><button type="button" id="offone" data-t="turnOff"></button><button type="button" id="share" data-t="sendLog"></button><button type="button" id="remove" data-t="remove"></button></div>
+</dialog>
+<dialog id="picker">
+<h2 data-t="which"></h2><p data-t="whichNote"></p>
+<div id="sets"></div>
+<button type="button" class="primary closer" id="picked" data-t="done"></button>
+<input type="file" id="photo" accept="image/*" hidden>
+</dialog>
+<dialog id="settings">
+<h2 data-t="settings"></h2>
+<button type="button" class="setrow link" id="openguide"><span><span data-t="openGuide"></span><small data-t="openGuideNote"></small></span></button>
+<button type="button" class="setrow link" id="openauto"><span><span data-t="autoRow"></span><small id="autostate"></small></span></button>
+<label class="field"><span data-t="language"></span><select data-pref="lang"></select></label>
+<label class="field"><span><span data-t="maxSpeed"></span><small data-t="maxSpeedNote"></small></span><select data-pref="max"></select></label>
+<label class="field"><span data-t="step"></span><select data-pref="step"></select></label>
+<label class="field"><span data-t="ramp"></span><select data-pref="ramp"></select></label>
+<label class="field"><span data-t="wait"></span><select data-pref="wait"></select></label>
+<div id="orderbox"><div class="field"><span><span data-t="order"></span><small data-t="orderNote"></small></span></div><div id="order"></div></div>
+<button type="button" class="action" id="addmore" data-t="add"></button>
+<div class="field"><span><span data-t="backup"></span><small data-t="backupNote"></small></span></div>
+<div class="pair"><button type="button" id="export" data-t="exportBtn"></button><button type="button" id="import" data-t="importBtn"></button></div>
+<input type="file" id="backup" accept=".txt,.json,text/plain,application/json" hidden>
+<a class="setrow link" id="web" href="../" target="_blank" rel="noopener"><span><span data-t="web"></span><small data-t="webNote"></small></span></a>
+<div class="field"><span id="version"></span><button type="button" id="check" data-t="check"></button></div>
+<p id="checked" role="status"></p>
+<div class="bottom"><button type="button" class="primary closer" data-t="close"></button></div>
+</dialog>
+<dialog id="guide">
+<div id="gbody"></div>
+<p id="gmsg" role="status"></p>
+<div id="gdots" role="img"></div>
+<div class="pair"><button type="button" id="gprev"></button><button type="button" id="gnext" class="main"></button></div>
+</dialog>
+<footer><button type="button" id="stop" data-t="stopAll"></button></footer>
+<script>
+'use strict';
+const VERSION = '1.2.0'; // bump on every release: running apps compare it with the server and offer an update
+const APP = 'Le Train Go';
+
+/* ---------- Constants ---------- */
+// LEGO Wireless Protocol 3, City Hub 88009 (see docs/protocol.md)
+const SERVICE = '00001623-1212-efde-1623-785feabcd123';
+const CHARACTERISTIC = '00001624-1212-efde-1623-785feabcd123';
+const LED_PORT = 0x32;
+const CURRENT_PORT = 0x3b;
+const LIGHT_TYPE = 8;
+// 1 medium motor 45303, 2 train motor 88011, 38 medium linear 88008, 46 large 88013, 47 XL 88014, 48 and 49 angular 45603 and 45602,
+// 65 small angular 45607, 75 and 76 grey angular 88018 and 88017. All of them take the same power command.
+const MOTOR_TYPES = [1, 2, 38, 46, 47, 48, 49, 65, 75, 76];
+const NEXT_LIGHT = { 0: 100, 100: 30, 30: 0 }; // full, dim, off
+const MAX_TRAINS = 6;
+// Measured on set 60337: a held motor draws about 0.06 × speed² mA more (20 % +18, 30 % +50, 40 % +106).
+// We stop at 58 % of that. Below 20 % the difference drowns in noise, so it is not watched.
+const STALL = { square: 0.035, from: 20, max: 1000, time: 800 };
+const LOG_ROWS = 1500; // 5 rows a second = the last 5 minutes
+const STORE = 'vlaky';
+const PREFS = 'vlaky-settings';
+const GUIDE_SEEN = 'vlaky-guide';
+const LAST_VERSION = 'vlaky-version';
+const FLAGS = ['chrome://flags/#enable-web-bluetooth-new-permissions-backend', 'chrome://flags/#enable-experimental-web-platform-features'];
+const COLORS = [ // card color and the matching LED color on the hub
+  { hex: '#f5c542', led: 7 }, { hex: '#ff9446', led: 8 }, { hex: '#45c4d6', led: 5 }, { hex: '#97d163', led: 6 },
+  { hex: '#ff6b6b', led: 9 }, { hex: '#6ea8ff', led: 3 }, { hex: '#b794f6', led: 2 }, { hex: '#f783c8', led: 1 }
+];
+const ICONS = [
+  'M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zM5 10h14M9 17l-2 4M15 17l2 4M9 13.5h.01M15 13.5h.01',
+  'M2 7h10c5 0 10 4 10 7.5 0 1.5-1 2.5-3 2.5H2M2 12h17M6 20.5h.01M16 20.5h.01',
+  'M3 6h8v9H3zM13 9h8v6h-8zM2 17h20M6 20.5h.01M10 20.5h.01M15 20.5h.01M19 20.5h.01',
+  'M3 6h6v10H3zM9 10h9v6H9zM14 10V6h3v4M18 13h2l2 4H3M7 20h.01M13 20h.01M18 20h.01M17 3h.01M20 2h.01',
+  'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.8 6.4 20l1.3-6.2L3 9.5l6.3-.7z',
+  'M12 20S3 14.5 3 8.8C3 6 5 4 7.6 4c1.9 0 3.5 1 4.4 2.600C12.900 5 14.500 4 16.400 4 19 4 21 6 21 8.800 21 14.500 12 20 12 20z',
+  'M13 2L4 14h7l-1 8 10-13h-7z',
+  'M12 2c4 3 5 8 3 14H9C7 10 8 5 12 2zM9 12l-4 4v3l4-2M15 12l4 4v3l-4-2M12 19v3M12 9h.01'
+];
+// Original simplified drawings by train type, generated by tools/drawings.py.
+// {c} is the train color, {d} and {e} its darker shades. loco = crop of the locomotive for phones.
+const SETS = [
+  {"id": "expres", "num": "60337", "loco": "180 -9 136 66", "view": "-54 -9 372 66", "wagons": "<path d=\"M-38 44 V19 q0 -4 4 -4 H62 q4 0 4 4 V44 H43 l-3 5 H-12 l-3 -5 Z\" fill=\"#e6ebf3\"/><rect x=\"-38\" y=\"35\" width=\"104\" height=\"5\" fill=\"{c}\"/><rect x=\"5.0\" y=\"20\" width=\"8.5\" height=\"28\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"14.5\" y=\"20\" width=\"8.5\" height=\"28\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"7.0\" y=\"23\" width=\"4.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"16.5\" y=\"23\" width=\"4.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"-32\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"-18\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"35\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"49\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><circle cx=\"-34\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-34\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-22\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-22\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"50\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"50\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"62\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"62\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"65\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><path d=\"M72 44 V19 q0 -4 4 -4 H172 q4 0 4 4 V44 H153 l-3 5 H98 l-3 -5 Z\" fill=\"#e6ebf3\"/><rect x=\"72\" y=\"35\" width=\"104\" height=\"5\" fill=\"{c}\"/><rect x=\"115.0\" y=\"20\" width=\"8.5\" height=\"28\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"124.5\" y=\"20\" width=\"8.5\" height=\"28\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"117.0\" y=\"23\" width=\"4.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"126.5\" y=\"23\" width=\"4.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"78\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"92\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"145\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"159\" y=\"22\" width=\"11\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><circle cx=\"76\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"76\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"88\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"88\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"160\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"160\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"172\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"172\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"175\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"200\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M207 13 l6 -4 l-6 -4 M202 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M184 45 V19 q0 -4 4 -4 H256 C281 15 300 28 313 40 q3 5 -3 5 Z\" fill=\"{c}\"/><path d=\"M184 36 H306 q7 4 6 6 q0 3 -4 3 H184 Z\" fill=\"{d}\"/><path d=\"M260 19 C273 20 284 26 291 32 H266 q-6 0 -6 -5 Z\" fill=\"#1d2a3d\"/><rect x=\"192\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"205\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"218\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"231\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"244\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"302\" y=\"38\" width=\"7\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"188\" y=\"45\" width=\"116\" height=\"3\" fill=\"#46566f\"/><circle cx=\"192\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"192\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"204\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"204\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"280\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"280\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"292\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"292\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "osobni", "num": "60197", "loco": "180 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"16\" y=\"15\" width=\"82\" height=\"30\" rx=\"4\" fill=\"#e6ebf3\"/><rect x=\"16\" y=\"35\" width=\"82\" height=\"6\" fill=\"{c}\"/><rect x=\"19\" y=\"20\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"89\" y=\"20\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"29\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"42\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"55\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"68\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"20\" y=\"45\" width=\"74\" height=\"3\" fill=\"#46566f\"/><circle cx=\"23\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"23\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"35\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"35\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"79\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"79\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"91\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"91\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"98\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"106\" y=\"15\" width=\"82\" height=\"30\" rx=\"4\" fill=\"#e6ebf3\"/><rect x=\"106\" y=\"35\" width=\"82\" height=\"6\" fill=\"{c}\"/><rect x=\"109\" y=\"20\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"179\" y=\"20\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"{e}\"/><rect x=\"119\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"132\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"145\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"158\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"110\" y=\"45\" width=\"74\" height=\"3\" fill=\"#46566f\"/><circle cx=\"113\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"113\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"125\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"125\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"169\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"169\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"181\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"181\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"188\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"214\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M221 13 l6 -4 l-6 -4 M216 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M196 45 V19 q0 -4 4 -4 H278 q5 0 8 4 L298 34 q2 3 2 7 q0 4 -4 4 Z\" fill=\"{c}\"/><rect x=\"196\" y=\"35\" width=\"74\" height=\"6\" fill=\"#e6ebf3\"/><path d=\"M276 19 h2 q3 0 5 3 l8 11 h-15 q-3 0 -3 -3 v-8 q0 -3 3 -3 Z\" fill=\"#1d2a3d\"/><rect x=\"258\" y=\"20\" width=\"7\" height=\"24\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"202\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"215\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"228\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"241\" y=\"22\" width=\"9.5\" height=\"9\" rx=\"2\" fill=\"#1d2a3d\"/><rect x=\"291\" y=\"38\" width=\"7\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"200\" y=\"45\" width=\"96\" height=\"3\" fill=\"#46566f\"/><circle cx=\"204\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"204\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"216\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"216\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"278\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"278\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"290\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"290\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "nakladni", "num": "60336", "loco": "186 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"-42\" y=\"15\" width=\"14\" height=\"9\" rx=\"1\" fill=\"#b98556\"/><rect x=\"-24\" y=\"15\" width=\"14\" height=\"9\" rx=\"1\" fill=\"#97d163\"/><rect x=\"-52\" y=\"42\" width=\"63\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"-45\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-45\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-33\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-33\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-8\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-8\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"4\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"4\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><path d=\"M-51 22 H10 L8 43 H-49 Z\" fill=\"#45c4d6\"/><rect x=\"-41\" y=\"24\" width=\"2\" height=\"17\" fill=\"#3393a0\"/><rect x=\"-29\" y=\"24\" width=\"2\" height=\"17\" fill=\"#3393a0\"/><rect x=\"-17\" y=\"24\" width=\"2\" height=\"17\" fill=\"#3393a0\"/><rect x=\"-5\" y=\"24\" width=\"2\" height=\"17\" fill=\"#3393a0\"/><rect x=\"10\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"18\" y=\"42\" width=\"102\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"25\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"25\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"37\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"37\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"101\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"101\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"113\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"113\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"46\" y=\"43\" width=\"46\" height=\"6\" rx=\"1\" fill=\"#46566f\"/><path d=\"M38 42 L48 26 M100 42 L90 26\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"20\" y=\"24\" width=\"98\" height=\"3\" rx=\"1\" fill=\"#93a2b8\"/><path d=\"M26 23 v-4 q0 -2 3 -2 l3 -4 h8 l4 4 q4 0 4 3 v3 z\" fill=\"#ff6b6b\"/><path d=\"M31 17 l2 -3 h5 l2 3 z\" fill=\"#1d2a3d\"/><circle cx=\"31\" cy=\"23\" r=\"2.2\" fill=\"#1d2a3d\"/><circle cx=\"43\" cy=\"23\" r=\"2.2\" fill=\"#1d2a3d\"/><path d=\"M84 23 v-4 q0 -2 3 -2 l3 -4 h8 l4 4 q4 0 4 3 v3 z\" fill=\"#6ea8ff\"/><path d=\"M89 17 l2 -3 h5 l2 3 z\" fill=\"#1d2a3d\"/><circle cx=\"89\" cy=\"23\" r=\"2.2\" fill=\"#1d2a3d\"/><circle cx=\"101\" cy=\"23\" r=\"2.2\" fill=\"#1d2a3d\"/><path d=\"M57 43 v-4 q0 -2 3 -2 l3 -4 h8 l4 4 q4 0 4 3 v3 z\" fill=\"#f5c542\"/><path d=\"M62 37 l2 -3 h5 l2 3 z\" fill=\"#1d2a3d\"/><circle cx=\"62\" cy=\"43\" r=\"2.2\" fill=\"#1d2a3d\"/><circle cx=\"74\" cy=\"43\" r=\"2.2\" fill=\"#1d2a3d\"/><rect x=\"120\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"128\" y=\"42\" width=\"65\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"135\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"135\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"147\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"147\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"174\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"174\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"186\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"186\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"131\" y=\"17\" width=\"59\" height=\"25\" rx=\"1.5\" fill=\"#ff9446\"/><rect x=\"136\" y=\"21\" width=\"22\" height=\"18\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"163\" y=\"21\" width=\"22\" height=\"18\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"139\" y=\"32\" width=\"12\" height=\"7\" rx=\"1\" fill=\"#b98556\"/><rect x=\"170\" y=\"30\" width=\"8\" height=\"9\" rx=\"1\" fill=\"#97d163\"/><rect x=\"193\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"222\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M229 13 l6 -4 l-6 -4 M224 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"271\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M278 13 l6 -4 l-6 -4 M273 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M201 45 V31 C201 20 208 15 218 15 H290 C300 15 307 20 307 31 V41 q0 4 -4 4 Z\" fill=\"{c}\"/><rect x=\"201\" y=\"37\" width=\"106\" height=\"5\" fill=\"#e6ebf3\"/><path d=\"M205 31 C205 23 211 19 218 19 V31 Z M303 31 C303 23 297 19 290 19 V31 Z\" fill=\"#1d2a3d\"/><rect x=\"222\" y=\"19\" width=\"8\" height=\"16\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"278\" y=\"19\" width=\"8\" height=\"16\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"236.0\" y=\"21\" width=\"4\" height=\"12\" rx=\"1\" fill=\"{d}\"/><rect x=\"243.5\" y=\"21\" width=\"4\" height=\"12\" rx=\"1\" fill=\"{d}\"/><rect x=\"251.0\" y=\"21\" width=\"4\" height=\"12\" rx=\"1\" fill=\"{d}\"/><rect x=\"258.5\" y=\"21\" width=\"4\" height=\"12\" rx=\"1\" fill=\"{d}\"/><rect x=\"266.0\" y=\"21\" width=\"4\" height=\"12\" rx=\"1\" fill=\"{d}\"/><rect x=\"299\" y=\"38\" width=\"6\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"206\" y=\"45\" width=\"96\" height=\"3\" fill=\"#46566f\"/><circle cx=\"211\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"211\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"223\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"223\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"285\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"285\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"297\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"297\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "diesel", "num": "60198", "loco": "186 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"-40\" y=\"42\" width=\"60\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"-33\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-33\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-21\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-21\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"1\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"1\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"13\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"13\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><path d=\"M-37 42 V16 M17 42 V16\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-31.0\" cy=\"37\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-31.0\" cy=\"37\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-20.5\" cy=\"37\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-20.5\" cy=\"37\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-10.0\" cy=\"37\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-10.0\" cy=\"37\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"0.5\" cy=\"37\" r=\"5\" fill=\"#b98556\"/><circle cx=\"0.5\" cy=\"37\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"11.0\" cy=\"37\" r=\"5\" fill=\"#b98556\"/><circle cx=\"11.0\" cy=\"37\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-26.0\" cy=\"28\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-26.0\" cy=\"28\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-15.5\" cy=\"28\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-15.5\" cy=\"28\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-5.0\" cy=\"28\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-5.0\" cy=\"28\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"5.5\" cy=\"28\" r=\"5\" fill=\"#b98556\"/><circle cx=\"5.5\" cy=\"28\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-21.0\" cy=\"19\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-21.0\" cy=\"19\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"-10.5\" cy=\"19\" r=\"5\" fill=\"#b98556\"/><circle cx=\"-10.5\" cy=\"19\" r=\"2\" fill=\"#7d5533\"/><circle cx=\"0.0\" cy=\"19\" r=\"5\" fill=\"#b98556\"/><circle cx=\"0.0\" cy=\"19\" r=\"2\" fill=\"#7d5533\"/><rect x=\"20\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"28\" y=\"42\" width=\"72\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"35\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"35\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"47\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"47\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"81\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"81\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"93\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"93\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"30\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#ff6b6b\"/><rect x=\"34\" y=\"22\" width=\"2\" height=\"16\" fill=\"#cc5555\"/><rect x=\"40\" y=\"22\" width=\"2\" height=\"16\" fill=\"#cc5555\"/><rect x=\"46\" y=\"22\" width=\"2\" height=\"16\" fill=\"#cc5555\"/><rect x=\"52\" y=\"22\" width=\"2\" height=\"16\" fill=\"#cc5555\"/><rect x=\"65\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#aab6c8\"/><rect x=\"69\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"75\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"81\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"87\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"99\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"106\" y=\"42\" width=\"88\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"113\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"113\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"125\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"125\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"175\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"175\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"187\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"187\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"142\" y=\"36\" width=\"28\" height=\"6\" rx=\"1\" fill=\"#93a2b8\"/><rect x=\"150\" y=\"20\" width=\"22\" height=\"16\" rx=\"2\" fill=\"#6ea8ff\"/><rect x=\"161\" y=\"23\" width=\"7\" height=\"7\" rx=\"1\" fill=\"#1d2a3d\"/><path d=\"M153 24 L116 9\" fill=\"none\" stroke=\"#e6ebf3\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M116 9 V25 q0 4 3 3\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"193\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"220\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M227 13 l6 -4 l-6 -4 M222 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"270\" y=\"13\" width=\"15\" height=\"2\" fill=\"#93a2b8\"/><path d=\"M277 13 l6 -4 l-6 -4 M272 4.5 h10\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M201 45 V32 q0 -2 2 -2 h6 L215 17 q1 -2 3 -2 H290 q2 0 3 2 L299 30 h6 q2 0 2 2 V42 q0 3 -3 3 Z\" fill=\"{c}\"/><rect x=\"201\" y=\"38\" width=\"106\" height=\"4\" fill=\"#e6ebf3\"/><path d=\"M213 30 L218 19 h6 V30 Z M295 30 L290 19 h-6 V30 Z\" fill=\"#1d2a3d\"/><rect x=\"228\" y=\"19\" width=\"7\" height=\"16\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"273\" y=\"19\" width=\"7\" height=\"16\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"239\" y=\"19\" width=\"30\" height=\"15\" rx=\"1\" fill=\"{d}\"/><rect x=\"241\" y=\"21.5\" width=\"26\" height=\"1.6\" fill=\"{c}\"/><rect x=\"241\" y=\"25.1\" width=\"26\" height=\"1.6\" fill=\"{c}\"/><rect x=\"241\" y=\"28.7\" width=\"26\" height=\"1.6\" fill=\"{c}\"/><rect x=\"241\" y=\"32.3\" width=\"26\" height=\"1.6\" fill=\"{c}\"/><rect x=\"300\" y=\"33\" width=\"5\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"206\" y=\"45\" width=\"96\" height=\"3\" fill=\"#46566f\"/><circle cx=\"211\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"211\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"223\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"223\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"285\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"285\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"297\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"297\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "pristavni", "num": "60509", "loco": "202 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"78\" y=\"42\" width=\"72\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"85\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"85\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"97\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"97\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"131\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"131\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"143\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"143\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"80\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#aab6c8\"/><rect x=\"84\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"90\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"96\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"102\" y=\"22\" width=\"2\" height=\"16\" fill=\"#8891a0\"/><rect x=\"115\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#93a2b8\"/><rect x=\"118\" y=\"21\" width=\"27\" height=\"18\" fill=\"#1d2a3d\"/><g transform=\"translate(-4 0)\"><path d=\"M130 36 v-10 h8 l2 5 h6 v5 Z\" fill=\"#ff6b6b\"/><path d=\"M132 31 v-3 h4 l1 3 Z\" fill=\"#1d2a3d\"/><circle cx=\"131\" cy=\"35\" r=\"4\" fill=\"#46566f\"/><circle cx=\"131\" cy=\"35\" r=\"1.6\" fill=\"#ffe9a8\"/><circle cx=\"143\" cy=\"36.5\" r=\"2.5\" fill=\"#46566f\"/></g><rect x=\"150\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"160\" y=\"42\" width=\"72\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"167\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"167\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"179\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"179\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"213\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"213\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"225\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"225\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"162\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#93a2b8\"/><rect x=\"165\" y=\"21\" width=\"27\" height=\"18\" fill=\"#1d2a3d\"/><rect x=\"172\" y=\"30\" width=\"11\" height=\"9\" rx=\"1.5\" fill=\"#f5c542\"/><rect x=\"174\" y=\"27\" width=\"7\" height=\"4\" rx=\"1\" fill=\"#e6ebf3\"/><rect x=\"174\" y=\"33\" width=\"7\" height=\"3\" rx=\"1\" fill=\"#93a2b8\"/><rect x=\"197\" y=\"18\" width=\"33\" height=\"24\" rx=\"1.5\" fill=\"#e6ebf3\"/><rect x=\"201\" y=\"22\" width=\"2\" height=\"16\" fill=\"#b8bcc2\"/><rect x=\"207\" y=\"22\" width=\"2\" height=\"16\" fill=\"#b8bcc2\"/><rect x=\"213\" y=\"22\" width=\"2\" height=\"16\" fill=\"#b8bcc2\"/><rect x=\"219\" y=\"22\" width=\"2\" height=\"16\" fill=\"#b8bcc2\"/><rect x=\"232\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"244\" y=\"26\" width=\"52\" height=\"18\" rx=\"3\" fill=\"{c}\"/><path d=\"M258 44 V13 q0 -3 3 -3 H279 q3 0 3 3 V44 Z\" fill=\"{d}\"/><rect x=\"254\" y=\"8\" width=\"32\" height=\"4\" rx=\"2\" fill=\"{c}\"/><rect x=\"262\" y=\"15\" width=\"16\" height=\"11\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"248\" y=\"30\" width=\"2.5\" height=\"9\" fill=\"{d}\"/><rect x=\"252\" y=\"30\" width=\"2.5\" height=\"9\" fill=\"{d}\"/><rect x=\"285\" y=\"30\" width=\"2.5\" height=\"9\" fill=\"{d}\"/><rect x=\"289\" y=\"30\" width=\"2.5\" height=\"9\" fill=\"{d}\"/><rect x=\"293\" y=\"27\" width=\"4\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"240\" y=\"42\" width=\"60\" height=\"6\" rx=\"1\" fill=\"#46566f\"/><path d=\"M242 42 h5 l-4 6 h-3 v-3 Z M293 42 h5 l-4 6 h-5 Z\" fill=\"#ffe9a8\"/><circle cx=\"254\" cy=\"48.5\" r=\"5.5\" fill=\"#93a2b8\"/><circle cx=\"254\" cy=\"48.5\" r=\"2.3\" fill=\"#1d2a3d\"/><circle cx=\"286\" cy=\"48.5\" r=\"5.5\" fill=\"#93a2b8\"/><circle cx=\"286\" cy=\"48.5\" r=\"2.3\" fill=\"#1d2a3d\"/>"},
+  {"id": "parni", "num": "71044", "loco": "190 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"-12\" y=\"16\" width=\"64\" height=\"29\" rx=\"2\" fill=\"{c}\"/><rect x=\"-22\" y=\"12\" width=\"84\" height=\"4.5\" rx=\"2\" fill=\"{d}\"/><rect x=\"-8\" y=\"9\" width=\"56\" height=\"4\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"-7.0\" y=\"20\" width=\"8.5\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"4.5\" y=\"20\" width=\"8.5\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"16.0\" y=\"20\" width=\"8.5\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"27.5\" y=\"20\" width=\"8.5\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"39.0\" y=\"20\" width=\"8.5\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"-12\" y=\"34\" width=\"64\" height=\"2.5\" fill=\"#e6ebf3\"/><path d=\"M-19 16 V44 M59 16 V44 M-19 34 H-12 M52 34 H59\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-21\" y=\"44\" width=\"82\" height=\"3.5\" fill=\"#46566f\"/><circle cx=\"-13\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-13\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-1\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-1\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"41\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"41\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"53\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"53\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"60\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><path d=\"M71 16 V44 M97 16 V44 M119 16 V44 M145 16 V44\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"70\" y=\"32\" width=\"28\" height=\"12\" rx=\"1.5\" fill=\"{c}\"/><rect x=\"118\" y=\"32\" width=\"28\" height=\"12\" rx=\"1.5\" fill=\"{c}\"/><rect x=\"74\" y=\"27\" width=\"20\" height=\"5\" rx=\"1\" fill=\"#b98556\"/><rect x=\"122\" y=\"27\" width=\"20\" height=\"5\" rx=\"1\" fill=\"#b98556\"/><path d=\"M66 17 q1 -8 9 -8 H141 q8 0 9 8 Z\" fill=\"#e6ebf3\"/><rect x=\"66\" y=\"15\" width=\"84\" height=\"3\" rx=\"1\" fill=\"{c}\"/><rect x=\"68\" y=\"44\" width=\"80\" height=\"3.5\" fill=\"#46566f\"/><circle cx=\"75\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"75\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"87\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"87\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"129\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"129\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"141\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"141\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"148\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><path d=\"M156 45 V24 h40 V45 Z\" fill=\"{c}\"/><path d=\"M159 24 q5 -8 11 -5 q7 -5 12 0 q7 -2 11 5 Z\" fill=\"#6b7d98\"/><rect x=\"156\" y=\"38\" width=\"40\" height=\"3\" fill=\"#e6ebf3\"/><rect x=\"158\" y=\"45\" width=\"36\" height=\"3\" fill=\"#46566f\"/><circle cx=\"161\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"161\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"173\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"173\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"179\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"179\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"191\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"191\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"196\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<circle cx=\"272\" cy=\"4\" r=\"3.5\" fill=\"#e6ebf3\" opacity=\"0.75\"/><circle cx=\"262\" cy=\"1\" r=\"4.5\" fill=\"#e6ebf3\" opacity=\"0.5\"/><circle cx=\"249\" cy=\"-1\" r=\"5.5\" fill=\"#e6ebf3\" opacity=\"0.3\"/><rect x=\"208\" y=\"20\" width=\"28\" height=\"25\" rx=\"2\" fill=\"{c}\"/><rect x=\"204\" y=\"15\" width=\"36\" height=\"5\" rx=\"2\" fill=\"{d}\"/><rect x=\"213\" y=\"24\" width=\"15\" height=\"10\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"234\" y=\"23\" width=\"58\" height=\"17\" rx=\"4\" fill=\"{d}\"/><rect x=\"286\" y=\"21\" width=\"11\" height=\"21\" rx=\"3\" fill=\"#6b7d98\"/><rect x=\"248\" y=\"23\" width=\"2.5\" height=\"17\" fill=\"#93a2b8\"/><rect x=\"262\" y=\"23\" width=\"2.5\" height=\"17\" fill=\"#93a2b8\"/><rect x=\"276\" y=\"23\" width=\"2.5\" height=\"17\" fill=\"#93a2b8\"/><path d=\"M276 23 L274 11 h12 L284 23 Z\" fill=\"#6b7d98\"/><rect x=\"272\" y=\"9\" width=\"16\" height=\"3.5\" rx=\"1\" fill=\"#93a2b8\"/><path d=\"M252 23 q0 -7 6 -7 q6 0 6 7 Z\" fill=\"#93a2b8\"/><circle cx=\"297.5\" cy=\"27\" r=\"3\" fill=\"#ffe9a8\"/><rect x=\"208\" y=\"42\" width=\"92\" height=\"4\" fill=\"#46566f\"/><path d=\"M298 44 h6 l8 9 h-14 Z\" fill=\"{c}\"/><circle cx=\"222\" cy=\"46\" r=\"8\" fill=\"#93a2b8\"/><circle cx=\"222\" cy=\"46\" r=\"3.4\" fill=\"#1d2a3d\"/><circle cx=\"242\" cy=\"46\" r=\"8\" fill=\"#93a2b8\"/><circle cx=\"242\" cy=\"46\" r=\"3.4\" fill=\"#1d2a3d\"/><circle cx=\"262\" cy=\"46\" r=\"8\" fill=\"#93a2b8\"/><circle cx=\"262\" cy=\"46\" r=\"3.4\" fill=\"#1d2a3d\"/><circle cx=\"281\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"281\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"293\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"293\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><path d=\"M222 46 H262\" fill=\"none\" stroke=\"#e6ebf3\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"},
+  {"id": "historicky", "num": "60511", "loco": "205 -9 136 66", "view": "-54 -9 372 66", "wagons": "<path d=\"M131 19 q2 -8 9 -8 H182 q7 0 9 8 Z\" fill=\"#6b7d98\"/><rect x=\"137\" y=\"19\" width=\"48\" height=\"25\" rx=\"1.5\" fill=\"#b98556\"/><rect x=\"140.5\" y=\"23\" width=\"8.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"151.7\" y=\"23\" width=\"8.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"162.9\" y=\"23\" width=\"8.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"174.1\" y=\"23\" width=\"8.5\" height=\"11\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"137\" y=\"36\" width=\"48\" height=\"3\" fill=\"{c}\"/><rect x=\"133\" y=\"43\" width=\"56\" height=\"3.5\" fill=\"#46566f\"/><path d=\"M135 19 V43 M187 19 V43\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"136\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"136\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"148\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"148\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"174\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"174\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"186\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"186\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"191\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><path d=\"M200 44 V26 h36 V44 Z\" fill=\"{c}\"/><path d=\"M202 26 q5 -7 10 -4 q6 -5 11 0 q7 -2 11 4 Z\" fill=\"#6b7d98\"/><rect x=\"200\" y=\"38\" width=\"36\" height=\"3\" fill=\"#ff6b6b\"/><rect x=\"200\" y=\"44\" width=\"38\" height=\"3\" fill=\"#46566f\"/><circle cx=\"208\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"208\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"219\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"219\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"230\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"230\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"236\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"244\" y=\"22\" width=\"17\" height=\"23\" rx=\"1.5\" fill=\"{c}\"/><rect x=\"241\" y=\"17\" width=\"23\" height=\"4.5\" rx=\"2\" fill=\"{d}\"/><rect x=\"247\" y=\"25\" width=\"11\" height=\"9\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"260\" y=\"24\" width=\"38\" height=\"15\" rx=\"4\" fill=\"{d}\"/><rect x=\"292\" y=\"22\" width=\"11\" height=\"19\" rx=\"3\" fill=\"#6b7d98\"/><rect x=\"270\" y=\"24\" width=\"2.5\" height=\"15\" fill=\"#ffe9a8\"/><rect x=\"282\" y=\"24\" width=\"2.5\" height=\"15\" fill=\"#ffe9a8\"/><path d=\"M286 23 L284 10 h11 L293 23 Z\" fill=\"#6b7d98\"/><rect x=\"282\" y=\"8\" width=\"15\" height=\"3.5\" rx=\"1\" fill=\"#93a2b8\"/><circle cx=\"303\" cy=\"27\" r=\"3\" fill=\"#ffe9a8\"/><rect x=\"244\" y=\"41\" width=\"62\" height=\"4\" fill=\"#ff6b6b\"/><circle cx=\"255\" cy=\"47\" r=\"7\" fill=\"#93a2b8\"/><circle cx=\"255\" cy=\"47\" r=\"2.9\" fill=\"#1d2a3d\"/><circle cx=\"270\" cy=\"47\" r=\"7\" fill=\"#93a2b8\"/><circle cx=\"270\" cy=\"47\" r=\"2.9\" fill=\"#1d2a3d\"/><circle cx=\"285\" cy=\"47\" r=\"7\" fill=\"#93a2b8\"/><circle cx=\"285\" cy=\"47\" r=\"2.9\" fill=\"#1d2a3d\"/><circle cx=\"299\" cy=\"50\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"299\" cy=\"50\" r=\"1.7\" fill=\"#1d2a3d\"/><path d=\"M255 47 H285\" fill=\"none\" stroke=\"#e6ebf3\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"},
+  {"id": "polarni", "num": "60470", "loco": "186 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"32\" y=\"42\" width=\"80\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"39\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"39\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"51\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"51\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"93\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"93\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"105\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"105\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"52\" y=\"30\" width=\"32\" height=\"7\" rx=\"2\" fill=\"#6b7d98\"/><circle cx=\"55\" cy=\"38\" r=\"3.6\" fill=\"#46566f\"/><circle cx=\"63\" cy=\"38\" r=\"3.6\" fill=\"#46566f\"/><circle cx=\"72\" cy=\"38\" r=\"3.6\" fill=\"#46566f\"/><circle cx=\"81\" cy=\"38\" r=\"3.6\" fill=\"#46566f\"/><rect x=\"58\" y=\"20\" width=\"17\" height=\"11\" rx=\"2\" fill=\"{c}\"/><rect x=\"61\" y=\"22\" width=\"10\" height=\"6\" rx=\"1\" fill=\"#1d2a3d\"/><path d=\"M78 26 L89 18\" fill=\"none\" stroke=\"#ffe9a8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"36\" y=\"39\" width=\"8\" height=\"3\" rx=\"1\" fill=\"#45c4d6\"/><rect x=\"111\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"118\" y=\"42\" width=\"72\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"125\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"125\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"137\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"137\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"171\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"171\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"183\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"183\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"120\" y=\"33\" width=\"68\" height=\"10\" rx=\"2\" fill=\"{c}\"/><path d=\"M122 33 V25 q0 -8 8 -8 H178 q8 0 8 8 V33 Z\" fill=\"#b9d8ea\"/><rect x=\"136\" y=\"17\" width=\"2.5\" height=\"16\" fill=\"{c}\"/><rect x=\"153\" y=\"17\" width=\"2.5\" height=\"16\" fill=\"{c}\"/><rect x=\"170\" y=\"17\" width=\"2.5\" height=\"16\" fill=\"{c}\"/><rect x=\"120\" y=\"40\" width=\"68\" height=\"2.5\" fill=\"#45c4d6\"/><rect x=\"189\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<path d=\"M197 45 V19 q0 -4 4 -4 H272 L296 33 q2 2 2 5 V45 Z\" fill=\"#e6ebf3\"/><path d=\"M197 45 V19 q0 -4 4 -4 H236 L222 45 Z\" fill=\"{c}\"/><path d=\"M236 15 H262 L248 45 H222 Z\" fill=\"{d}\"/><path d=\"M270 18 L288 32 H262 V20 q0 -2 2 -2 Z\" fill=\"#1d2a3d\"/><rect x=\"201\" y=\"24\" width=\"2\" height=\"14\" fill=\"{d}\"/><rect x=\"205\" y=\"24\" width=\"2\" height=\"14\" fill=\"{d}\"/><rect x=\"209\" y=\"24\" width=\"2\" height=\"14\" fill=\"{d}\"/><rect x=\"213\" y=\"24\" width=\"2\" height=\"14\" fill=\"{d}\"/><rect x=\"217\" y=\"24\" width=\"2\" height=\"14\" fill=\"{d}\"/><rect x=\"207\" y=\"11\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#93a2b8\"/><rect x=\"223\" y=\"11\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#93a2b8\"/><rect x=\"197\" y=\"42\" width=\"101\" height=\"3\" fill=\"#45c4d6\"/><rect x=\"289\" y=\"37\" width=\"6\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><path d=\"M296 38 L311 50 V53 H296 Z\" fill=\"#45c4d6\"/><rect x=\"203\" y=\"45\" width=\"89\" height=\"3\" fill=\"#46566f\"/><circle cx=\"206\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"206\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"218\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"218\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"276\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"276\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"288\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"288\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "policejni", "num": "60508", "loco": "187 -9 136 66", "view": "-54 -9 372 66", "wagons": "<rect x=\"-22\" y=\"42\" width=\"58\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"-15\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-15\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"-3\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"-3\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"17\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"17\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"29\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"29\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"-20\" y=\"38\" width=\"10\" height=\"4\" rx=\"1\" fill=\"#f5c542\"/><rect x=\"24\" y=\"38\" width=\"10\" height=\"4\" rx=\"1\" fill=\"#f5c542\"/><path d=\"M-6 42 V34 H18 V42\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"36\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"44\" y=\"42\" width=\"62\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"51\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"51\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"63\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"63\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"87\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"87\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"99\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"99\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><rect x=\"48\" y=\"18\" width=\"54\" height=\"24\" rx=\"2\" fill=\"#aab6c8\"/><rect x=\"48\" y=\"16\" width=\"54\" height=\"5\" rx=\"1.5\" fill=\"{d}\"/><rect x=\"48\" y=\"34\" width=\"54\" height=\"3\" fill=\"{c}\"/><rect x=\"54\" y=\"23\" width=\"11\" height=\"9\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"55.5\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"58.9\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"62.3\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"70\" y=\"23\" width=\"11\" height=\"9\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"71.5\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"74.9\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"78.3\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"86\" y=\"23\" width=\"11\" height=\"9\" rx=\"1\" fill=\"#1d2a3d\"/><rect x=\"87.5\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"90.9\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"94.3\" y=\"23\" width=\"1.2\" height=\"9\" fill=\"#93a2b8\"/><rect x=\"106\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/><rect x=\"114\" y=\"42\" width=\"66\" height=\"5\" rx=\"1\" fill=\"#46566f\"/><circle cx=\"121\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"121\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"133\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"133\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"161\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"161\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"173\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"173\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><path d=\"M120 42 L128 18 H166 L174 42\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"134\" y=\"24\" width=\"26\" height=\"18\" rx=\"2\" fill=\"#4f8f63\"/><circle cx=\"147\" cy=\"33\" r=\"5\" fill=\"#e6ebf3\"/><circle cx=\"147\" cy=\"33\" r=\"1.8\" fill=\"#46566f\"/><rect x=\"116\" y=\"40\" width=\"62\" height=\"2.5\" fill=\"#f5c542\"/><rect x=\"183\" y=\"42\" width=\"8\" height=\"3\" fill=\"#46566f\"/>", "art": "<rect x=\"200\" y=\"19\" width=\"66\" height=\"24\" rx=\"2\" fill=\"{c}\"/><rect x=\"204\" y=\"24\" width=\"4\" height=\"13\" fill=\"{d}\"/><rect x=\"211\" y=\"24\" width=\"4\" height=\"13\" fill=\"{d}\"/><rect x=\"218\" y=\"24\" width=\"4\" height=\"13\" fill=\"{d}\"/><rect x=\"225\" y=\"24\" width=\"4\" height=\"13\" fill=\"{d}\"/><rect x=\"232\" y=\"24\" width=\"4\" height=\"13\" fill=\"{d}\"/><rect x=\"196\" y=\"40\" width=\"112\" height=\"3\" fill=\"#f5c542\"/><rect x=\"202\" y=\"14\" width=\"40\" height=\"5\" rx=\"1.5\" fill=\"#46566f\"/><circle cx=\"209\" cy=\"14\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"209\" cy=\"14\" r=\"1.6\" fill=\"#46566f\"/><circle cx=\"220\" cy=\"14\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"220\" cy=\"14\" r=\"1.6\" fill=\"#46566f\"/><circle cx=\"231\" cy=\"14\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"231\" cy=\"14\" r=\"1.6\" fill=\"#46566f\"/><path d=\"M250 43 V15 q0 -3 3 -3 H276 q3 0 4 3 L284 24 H296 q5 0 6 5 L304 40 V43 Z\" fill=\"#e6ebf3\"/><path d=\"M240 43 L254 19 V43 Z\" fill=\"{d}\"/><path d=\"M272 15 h3 q2 0 3 2 l2.500 7 H270 V17 q0 -2 2 -2 Z\" fill=\"#1d2a3d\"/><rect x=\"257\" y=\"16\" width=\"9\" height=\"8\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"253\" y=\"9\" width=\"14\" height=\"3\" rx=\"1\" fill=\"#46566f\"/><rect x=\"296\" y=\"31\" width=\"5\" height=\"3\" rx=\"1.5\" fill=\"#ffe9a8\"/><rect x=\"200\" y=\"43\" width=\"104\" height=\"4\" rx=\"1\" fill=\"#46566f\"/><path d=\"M302 43 h5 l3 8 h-8 Z\" fill=\"#46566f\"/><path d=\"M206 39 V33 H246\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"209\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"209\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"221\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"221\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"281\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"281\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/><circle cx=\"293\" cy=\"49\" r=\"5\" fill=\"#93a2b8\"/><circle cx=\"293\" cy=\"49\" r=\"2.1\" fill=\"#1d2a3d\"/>"},
+  {"id": "krokodyl", "num": "10277", "loco": "56 -21 208 100", "view": "-54 -9 372 66", "wagons": "", "art": "<path d=\"M128 40 V22 L82 26 L66 31 V40 Z\" fill=\"{c}\"/><path d=\"M120 27 h-4 v9 h4 Z\" fill=\"{d}\"/><path d=\"M111 27 h-4 v9 h4 Z\" fill=\"{d}\"/><path d=\"M102 27 h-4 v9 h4 Z\" fill=\"{d}\"/><path d=\"M93 27 h-4 v9 h4 Z\" fill=\"{d}\"/><path d=\"M84 27 h-4 v9 h4 Z\" fill=\"{d}\"/><rect x=\"62\" y=\"40\" width=\"66\" height=\"4\" rx=\"1\" fill=\"#6b7d98\"/><rect x=\"66\" y=\"33\" width=\"4\" height=\"3\" rx=\"1\" fill=\"#ffe9a8\"/><circle cx=\"115\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"115\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><circle cx=\"97\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"97\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><circle cx=\"79\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"79\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><path d=\"M115 46.5 H79\" fill=\"none\" stroke=\"#e6ebf3\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"66\" cy=\"50\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"66\" cy=\"50\" r=\"1.7\" fill=\"#1d2a3d\"/><path d=\"M192 40 V22 L238 26 L254 31 V40 Z\" fill=\"{c}\"/><path d=\"M200 27 h4 v9 h-4 Z\" fill=\"{d}\"/><path d=\"M209 27 h4 v9 h-4 Z\" fill=\"{d}\"/><path d=\"M218 27 h4 v9 h-4 Z\" fill=\"{d}\"/><path d=\"M227 27 h4 v9 h-4 Z\" fill=\"{d}\"/><path d=\"M236 27 h4 v9 h-4 Z\" fill=\"{d}\"/><rect x=\"192\" y=\"40\" width=\"66\" height=\"4\" rx=\"1\" fill=\"#6b7d98\"/><rect x=\"250\" y=\"33\" width=\"4\" height=\"3\" rx=\"1\" fill=\"#ffe9a8\"/><circle cx=\"205\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"205\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><circle cx=\"223\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"223\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><circle cx=\"241\" cy=\"46.5\" r=\"7.5\" fill=\"#93a2b8\"/><circle cx=\"241\" cy=\"46.5\" r=\"3.1\" fill=\"#1d2a3d\"/><path d=\"M205 46.5 H241\" fill=\"none\" stroke=\"#e6ebf3\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"254\" cy=\"50\" r=\"4\" fill=\"#93a2b8\"/><circle cx=\"254\" cy=\"50\" r=\"1.7\" fill=\"#1d2a3d\"/><path d=\"M133 12 L140 5 L147 12 M134 -1 L140 5 L146 -1 M131 -2 H149\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M173 12 L180 5 L187 12 M174 -1 L180 5 L186 -1 M171 -2 H189\" fill=\"none\" stroke=\"#93a2b8\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M131 43 V18 q0 -3 3 -3 H186 q3 0 3 3 V43 Z\" fill=\"{c}\"/><rect x=\"127\" y=\"12\" width=\"66\" height=\"4\" rx=\"1.5\" fill=\"#aab6c8\"/><rect x=\"136\" y=\"20\" width=\"9\" height=\"9\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"175\" y=\"20\" width=\"9\" height=\"9\" rx=\"1.5\" fill=\"#1d2a3d\"/><rect x=\"149\" y=\"19\" width=\"7\" height=\"24\" rx=\"1\" fill=\"{d}\"/><rect x=\"164\" y=\"19\" width=\"7\" height=\"24\" rx=\"1\" fill=\"{d}\"/><rect x=\"157.5\" y=\"24\" width=\"5\" height=\"8\" rx=\"1\" fill=\"{d}\"/><rect x=\"128\" y=\"42\" width=\"64\" height=\"4\" rx=\"1\" fill=\"#46566f\"/>"}
+];
+const PATHS = {
+  camera: 'M4 7h4l1.500-3h5L16 7h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM12 9.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z',
+  lamp: 'M11 5h2a7 7 0 0 1 0 14h-2a9 9 0 0 1 0-14zM7 8L2 6.500M6 12H1.500M7 16l-5 1.500',
+  clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2'
+};
+
+/* ---------- Texts ---------- */
+/* texts: made by tools/languages.py from translations/ */
+const LANGUAGES = {"en": "English", "cs": "Čeština", "de": "Deutsch", "es": "Español", "fr": "Français", "hu": "Magyar", "pl": "Polski", "pt": "Português"};
+const TEXT = {
+en: {"colors":["yellow","orange","turquoise","green","red","blue","purple","pink"],"icons":["passenger","express","freight","steam","star","heart","lightning","rocket"],"set_expres":"Express","set_osobni":"Passenger train","set_nakladni":"Freight with cars","set_diesel":"Freight with logs","set_pristavni":"Harbor freight","set_parni":"Steam train","set_historicky":"Vintage steam","set_polarni":"Arctic express","set_policejni":"Police train","set_krokodyl":"Crocodile","train":"Train {n}","set":"set {n}","percent":"{n}%","battery":"battery {n}%","noTrain":"No train","moving":"{n} of {all} moving","add":"+ Connect a train","stopAll":"STOP ALL","endPlay":"Finish playing, turn off all trains","endPlayAsk":"Finish playing? All connected trains will turn off.","settings":"Settings","editTrain":"Edit train","name":"Name","color":"Color (also the hub light)","picture":"Picture","swap":"Swap forward and reverse","swapNote":"if the train runs against the arrow","guard":"Stop when stuck (experimental)","guardNote":"watches how much current the motor draws","loadNow":"now {ma} mA","loadUsual":", usually {ma}","loadLimit":", stops above {ma}","done":"Done","close":"Close","turnOff":"Turn off","sendLog":"Send log","remove":"Remove","removeAsk":"Remove {name} from the list?","which":"Which train is it?","whichNote":"The picture takes the color of the train.","photo":"Your photo","photoTake":"take a photo","photoChange":"tap to change it","photoSaved":"saved","other":"Another train","otherNote":"icon only","tapToChange":"tap to change","photoBad":"This photo cannot be opened. Try another one, ideally a JPG.","photoBig":"The photo does not fit into browser storage.","halt":"Stop","back":"Reverse, {n} less","forward":"Forward, {n} more","speed":"Speed","connect":"Connect","station":"Station stop, {n} seconds","leaveNow":"Leave now","lights":"Lights: {level}","lightOff":"off","lightLow":"dim","lightFull":"full","connecting":"connecting…","turnOn":"turn the train on","connectOnce":"connect once by hand","offline":"not connected","noMotor":"no motor found","stuck":"stuck!","departs":"leaves in {n} s","stopping":"stopping…","connected":"connected","saveFailed":"The settings could not be saved.","sendFailed":"{name}: the command did not go through. Turn the hub off with its button.","stuckMsg":"{name} seems to be stuck, so it was stopped.","lightFailed":"{name}: the lights could not be switched.","logEmpty":"The log is empty. Turn on Stop when stuck and drive for a while.","logTitle":"Train log","logCopied":"The log is copied, paste it into a message.","full":"There are already {n} saved trains. Remove one first.","noBluetooth":"This browser has no Bluetooth support. Open the page in Chrome over https.","connectingMsg":"Connecting…","again":"That did not work. Turn the hub on and tap again.","connectFailed":"Could not connect: {error}","noAnswer":"the hub did not answer","auto":"Automatic connection: {status}","autoOff":"Chrome does not remember the trains. See Settings for the steps.","autoUnknown":"Chrome remembers {n} devices, but not this train. Connect it once by hand.","autoIdle":"not searching.","autoScan":"searching: {scan}, heard {heard}×, connection attempts {tries}{error}.","autoError":", last error: {error}","yes":"yes","unsupported":"unsupported","language":"Language","langAuto":"Same as device","maxSpeed":"Top speed","maxSpeedNote":"lower it for younger children","step":"Step of ◀ ▶","ramp":"Starting and braking","rampSlow":"gentle","rampNormal":"smooth","rampNone":"instant","wait":"Station stop","seconds":"{n} s","order":"Order of trains","orderNote":"drag by ≡ or use the arrows","up":"{name}: move up","down":"{name}: move down","drag":"{name}: drag","openGuide":"Guide and help","openGuideNote":"connecting, driving, home screen icon","autoRow":"Automatic connection","autoOn":"on in this browser","autoNot":"not on yet, show the steps","backup":"Move to another device","backupNote":"names, colors, pictures, order and settings","exportBtn":"Save backup","importBtn":"Load backup","importDone":"Backup loaded. Trains in the list: {n}.","importBad":"This is not a Le Train Go backup.","exportTitle":"Le Train Go backup","web":"Website and source code","webNote":"How it works and the project on GitHub","version":"Version {v}","check":"Check for updates","checking":"Checking…","latest":"You have the latest version.","checkFailed":"Could not check. Try again when online.","updateReady":"Version {v} is available","update":"Update","updated":"Updated to version {v}","next":"Next","prev":"Back","skip":"Skip","finish":"Start driving","stepOf":"Step {n} of {all}","copy":"Copy","copied":"Done ✓","selected":"Selected","g1":"Welcome!","g1a":"Your phone or tablet becomes a train controller. Drive up to {n} trains at once, each with its own color and picture.","g1b":"This guide takes about two minutes.","g2":"What you need","g2a":"A train with a <b>Powered Up<\/b> hub (88009) and a motor.","g2b":"An Android device with <b>Chrome<\/b> and Bluetooth on.","g2c":"Keep the original remote off. A train listens to one controller at a time.","btOk":"✓ This browser and Bluetooth are ready.","btOff":"Bluetooth is off or unavailable. Turn it on in your device.","btNone":"This browser has no Bluetooth support. Open the page in Chrome on Android.","btIos":"iPhone and iPad are not supported. Safari and Chrome have no access to Bluetooth there.","btHttps":"The page has to run over https, otherwise the browser blocks Bluetooth.","g3":"Connect a train","g3a":"Press the green button on the hub. It starts blinking.","g3b":"Tap <b>Connect a train<\/b> and pick the hub from the list.","g3c":"Add more trains the same way, one at a time.","g3btn":"Connect a train","g3edit":"Set the name and picture","g4":"How to drive","g4a":"Faster or slower. The slider works too.","g4b":"Stops at once. Red while the train moves.","g4c":"Station: brakes, waits and leaves by itself.","g4d":"Lights, if the train has them.","g4e":"At the bottom, stops every train.","g4f":"Tap the picture to edit a train. When the screen goes dark, all trains stop.","g5":"Connect automatically","g5a":"Optional. Chrome remembers the trains once two settings are on:","g5b":"Copy the address, paste it into the Chrome address bar and open it.","g5c":"Set the highlighted item to <b>Enabled<\/b>. Do the same with the second address.","g5d":"Tap <b>Relaunch<\/b>, then connect every train once by hand.","flagOn":"✓ On in this browser.","flagOff":"Not on in this browser yet.","g6":"Home screen icon","g6a":"With an icon the app opens full screen and works offline.","g6b":"In Chrome, open the <b>⋮<\/b> menu and choose <b>Add to Home screen<\/b> or <b>Install app<\/b>.","g6btn":"Add to Home screen","g6ok":"✓ The app is already installed.","g6end":"You can open this guide any time in Settings."},
+cs: {"colors":["žlutá","oranžová","tyrkysová","zelená","červená","modrá","fialová","růžová"],"icons":["osobní","rychlík","nákladní","parní","hvězda","srdce","blesk","raketa"],"set_expres":"Expres","set_osobni":"Osobní vlak","set_nakladni":"Nákladní s auty","set_diesel":"Nákladní s kládami","set_pristavni":"Přístavní nákladní","set_parni":"Parní vlak","set_historicky":"Historický parní","set_polarni":"Polární expres","set_policejni":"Policejní honička","set_krokodyl":"Krokodýl","train":"Vlak {n}","set":"set {n}","percent":"{n} %","battery":"baterie {n} %","noTrain":"Žádný vlak","moving":"V pohybu {n} z {all}","add":"+ Připojit vlak","stopAll":"STOP VŠEM","endPlay":"Konec hraní, vypnout všechny vlaky","endPlayAsk":"Konec hraní? Vypnou se všechny připojené vlaky.","settings":"Nastavení","editTrain":"Upravit vlak","name":"Jméno","color":"Barva (i světlo na hubu)","picture":"Obrázek","swap":"Prohodit vpřed a vzad","swapNote":"když vlak jede opačně, než ukazuje šipka","guard":"Zastavit při zaseknutí (pokus)","guardNote":"hlídá, jestli motor nebere moc proudu","loadNow":"teď {ma} mA","loadUsual":", běžně {ma}","loadLimit":", stop nad {ma}","done":"Hotovo","close":"Zavřít","turnOff":"Vypnout vlak","sendLog":"Poslat záznam","remove":"Odebrat","removeAsk":"Odebrat {name} ze seznamu?","which":"Který je to vlak?","whichNote":"Obrázek se obarví podle barvy vlaku.","photo":"Vlastní fotka","photoTake":"vyfoťte svůj vlak","photoChange":"klepnutím ji změníte","photoSaved":"uložená","other":"Jiný vlak","otherNote":"jen ikona","tapToChange":"klepnutím změníte","photoBad":"Tuhle fotku neumím otevřít. Zkuste jinou, nejlépe JPG.","photoBig":"Fotka se do paměti prohlížeče nevešla.","halt":"Zastavit","back":"Couvat, o {n} méně","forward":"Vpřed, o {n} více","speed":"Rychlost","connect":"Připojit","station":"Zastávka na {n} sekund","leaveNow":"Odjezd hned","lights":"Světla: {level}","lightOff":"vypnuto","lightLow":"slabě","lightFull":"naplno","connecting":"připojuji…","turnOn":"zapněte vlak","connectOnce":"připojte jednou ručně","offline":"nepřipojeno","noMotor":"motor nenalezen","stuck":"zasekl se!","departs":"odjezd za {n} s","stopping":"zastavuje…","connected":"připojeno","saveFailed":"Nastavení se nepodařilo uložit.","sendFailed":"{name}: povel se nepodařilo odeslat. Vypněte hub tlačítkem.","stuckMsg":"{name} se asi zasekl, proto jsem ho zastavil.","lightFailed":"{name}: světla se nepodařilo přepnout.","logEmpty":"Záznam je zatím prázdný. Zapněte Zastavit při zaseknutí a chvíli s vlakem jezděte.","logTitle":"Záznam vláčku","logCopied":"Záznam je zkopírovaný, stačí ho vložit do zprávy.","full":"Uložených vlaků už je {n}. Jeden nejdřív odeberte.","noBluetooth":"Tento prohlížeč neumí Bluetooth. Otevřete stránku v Chromu přes https.","connectingMsg":"Připojuji…","again":"Nepovedlo se. Zapněte hub a klepněte znovu.","connectFailed":"Připojení se nezdařilo: {error}","noAnswer":"hub neodpověděl","auto":"Samočinné připojení: {status}","autoOff":"Chrome si vlaky nepamatuje. Postup najdete v Nastavení.","autoUnknown":"Chrome si pamatuje zařízení: {n}, tento vlak mezi nimi není. Připojte ho jednou ručně.","autoIdle":"hledání neběží.","autoScan":"hledání: {scan}, vlak se ohlásil {heard}×, pokusů o připojení {tries}{error}.","autoError":", poslední chyba: {error}","yes":"ano","unsupported":"neumí","language":"Jazyk","langAuto":"Podle zařízení","maxSpeed":"Nejvyšší rychlost","maxSpeedNote":"nižší se hodí pro menší děti","step":"Krok tlačítek ◀ ▶","ramp":"Rozjezd a brzdění","rampSlow":"pozvolný","rampNormal":"plynulý","rampNone":"okamžitý","wait":"Čekání v zastávce","seconds":"{n} s","order":"Pořadí vlaků","orderNote":"přetáhněte za ≡, nebo použijte šipky","up":"{name}: posunout výš","down":"{name}: posunout níž","drag":"{name}: přetáhnout","openGuide":"Průvodce a nápověda","openGuideNote":"připojení, ovládání, ikona na ploše","autoRow":"Samočinné připojení","autoOn":"v tomto prohlížeči zapnuto","autoNot":"zatím nezapnuto, ukázat postup","backup":"Přenos na jiné zařízení","backupNote":"jména, barvy, obrázky, pořadí a nastavení","exportBtn":"Uložit zálohu","importBtn":"Nahrát zálohu","importDone":"Záloha je nahraná. Vlaků v seznamu: {n}.","importBad":"Tohle není záloha z Le Train Go.","exportTitle":"Záloha Le Train Go","web":"Web a zdrojový kód","webNote":"Návod, novinky a projekt na GitHubu","version":"Verze {v}","check":"Zkontrolovat aktualizace","checking":"Kontroluji…","latest":"Máte nejnovější verzi.","checkFailed":"Nepodařilo se zjistit. Zkuste to znovu s internetem.","updateReady":"Je tu nová verze {v}","update":"Aktualizovat","updated":"Aktualizováno na verzi {v}","next":"Další","prev":"Zpět","skip":"Přeskočit","finish":"Jdeme jezdit","stepOf":"Krok {n} z {all}","copy":"Kopírovat","copied":"Hotovo ✓","selected":"Označeno","g1":"Vítejte!","g1a":"Z telefonu nebo tabletu tu bude ovladač na vláčky. Ovládat jde až {n} vlaků najednou a každý má vlastní barvu a obrázek.","g1b":"Průvodce zabere asi dvě minuty.","g2":"Co je potřeba","g2a":"Vlak s hubem <b>Powered Up<\/b> (88009) a motorem.","g2b":"Android s prohlížečem <b>Chrome<\/b> a zapnutým Bluetooth.","g2c":"Původní ovladač nechte vypnutý. Vlak poslouchá vždy jen jednoho.","btOk":"✓ Tento prohlížeč i Bluetooth jsou připravené.","btOff":"Bluetooth je vypnutý nebo nedostupný. Zapněte ho v telefonu.","btNone":"Tento prohlížeč Bluetooth neumí. Otevřete stránku v Chromu na Androidu.","btIos":"iPhone a iPad nejsou podporované. Safari ani Chrome tam k Bluetooth nepustí.","btHttps":"Stránka musí běžet přes https, jinak prohlížeč Bluetooth nepovolí.","g3":"Připojte vlak","g3a":"Stiskněte zelené tlačítko na hubu. Začne blikat.","g3b":"Klepněte na <b>Připojit vlak<\/b> a vyberte hub ze seznamu.","g3c":"Další vlaky připojte stejně, vždy po jednom.","g3btn":"Připojit vlak","g3edit":"Pojmenovat a vybrat obrázek","g4":"Jak se jezdí","g4a":"Přidá nebo ubere rychlost. Jde to i posuvníkem.","g4b":"Zastaví hned. Když vlak jede, je červené.","g4c":"Zastávka: zabrzdí, počká a sám odjede.","g4d":"Světla, pokud je vlak má.","g4e":"Dole zastaví všechny vlaky najednou.","g4f":"Klepnutím na obrázek vlak upravíte. Po zhasnutí displeje se vlaky samy zastaví.","g5":"Ať se připojují samy","g5a":"Nepovinné. Chrome si vlaky zapamatuje, až zapnete dvě nastavení:","g5b":"Zkopírujte adresu, vložte ji do adresního řádku Chromu a otevřete.","g5c":"U zvýrazněné položky zvolte <b>Enabled<\/b>. Totéž s druhou adresou.","g5d":"Dole klepněte na <b>Relaunch<\/b> a každý vlak jednou připojte ručně.","flagOn":"✓ V tomto prohlížeči je zapnuto.","flagOff":"V tomto prohlížeči zatím není zapnuto.","g6":"Ikona na ploše","g6a":"S ikonou se aplikace otevře přes celou obrazovku a funguje i bez internetu.","g6b":"V Chromu otevřete nabídku <b>⋮<\/b> a zvolte <b>Přidat na plochu<\/b> nebo <b>Instalovat aplikaci<\/b>.","g6btn":"Přidat na plochu","g6ok":"✓ Aplikaci už máte nainstalovanou.","g6end":"Průvodce najdete kdykoli v Nastavení."},
+de: {"colors":["gelb","orange","türkis","grün","rot","blau","lila","rosa"],"icons":["Personenzug","Express","Güterzug","Dampflok","Stern","Herz","Blitz","Rakete"],"set_expres":"Express","set_osobni":"Personenzug","set_nakladni":"Güterzug mit Autos","set_diesel":"Güterzug mit Stämmen","set_pristavni":"Hafen-Güterzug","set_parni":"Dampfzug","set_historicky":"Historischer Dampfzug","set_polarni":"Arktis-Express","set_policejni":"Polizeizug","set_krokodyl":"Krokodil","train":"Zug {n}","set":"Set {n}","percent":"{n} %","battery":"Akku {n} %","noTrain":"Kein Zug","moving":"{n} von {all} fahren","add":"+ Zug verbinden","stopAll":"ALLE STOPP","endPlay":"Spiel beenden, alle Züge ausschalten","endPlayAsk":"Spiel beenden? Alle verbundenen Züge werden ausgeschaltet.","settings":"Einstellungen","editTrain":"Zug bearbeiten","name":"Name","color":"Farbe (auch das Licht am Hub)","picture":"Bild","swap":"Vorwärts und rückwärts tauschen","swapNote":"wenn der Zug gegen die Pfeilrichtung fährt","guard":"Anhalten, wenn der Zug feststeckt (Versuch)","guardNote":"achtet darauf, wie viel Strom der Motor zieht","loadNow":"jetzt {ma} mA","loadUsual":", sonst {ma}","loadLimit":", Stopp über {ma}","done":"Fertig","close":"Schließen","turnOff":"Zug ausschalten","sendLog":"Protokoll senden","remove":"Entfernen","removeAsk":"{name} aus der Liste entfernen?","which":"Welcher Zug ist es?","whichNote":"Das Bild bekommt die Farbe des Zuges.","photo":"Eigenes Foto","photoTake":"Zug fotografieren","photoChange":"zum Ändern antippen","photoSaved":"gespeichert","other":"Anderer Zug","otherNote":"nur Symbol","tapToChange":"zum Ändern antippen","photoBad":"Dieses Foto lässt sich nicht öffnen. Versuche ein anderes, am besten JPG.","photoBig":"Das Foto passt nicht in den Speicher des Browsers.","halt":"Anhalten","back":"Rückwärts, {n} weniger","forward":"Vorwärts, {n} mehr","speed":"Geschwindigkeit","connect":"Verbinden","station":"Halt, {n} Sekunden","leaveNow":"Sofort abfahren","lights":"Licht: {level}","lightOff":"aus","lightLow":"gedimmt","lightFull":"voll","connecting":"verbinde…","turnOn":"Zug einschalten","connectOnce":"einmal von Hand verbinden","offline":"nicht verbunden","noMotor":"kein Motor gefunden","stuck":"steckt fest!","departs":"Abfahrt in {n} s","stopping":"hält an…","connected":"verbunden","saveFailed":"Die Einstellungen konnten nicht gespeichert werden.","sendFailed":"{name}: Der Befehl kam nicht an. Schalte den Hub mit seiner Taste aus.","stuckMsg":"{name} steckt wohl fest und wurde deshalb angehalten.","lightFailed":"{name}: Das Licht ließ sich nicht schalten.","logEmpty":"Das Protokoll ist noch leer. Schalte „Anhalten, wenn der Zug feststeckt“ ein und fahre eine Weile.","logTitle":"Zugprotokoll","logCopied":"Das Protokoll ist kopiert, füge es in eine Nachricht ein.","full":"Es sind schon {n} Züge gespeichert. Entferne zuerst einen.","noBluetooth":"Dieser Browser kann kein Bluetooth. Öffne die Seite in Chrome über https.","connectingMsg":"Verbinde…","again":"Das hat nicht geklappt. Schalte den Hub ein und tippe noch einmal.","connectFailed":"Verbindung fehlgeschlagen: {error}","noAnswer":"der Hub hat nicht geantwortet","auto":"Automatische Verbindung: {status}","autoOff":"Chrome merkt sich die Züge nicht. Die Schritte findest du in den Einstellungen.","autoUnknown":"Chrome kennt {n} Geräte, aber nicht diesen Zug. Verbinde ihn einmal von Hand.","autoIdle":"keine Suche aktiv.","autoScan":"Suche: {scan}, {heard}× gehört, Verbindungsversuche {tries}{error}.","autoError":", letzter Fehler: {error}","yes":"ja","unsupported":"nicht unterstützt","language":"Sprache","langAuto":"Wie auf dem Gerät","maxSpeed":"Höchstgeschwindigkeit","maxSpeedNote":"niedriger für kleinere Kinder","step":"Schritt der Tasten ◀ ▶","ramp":"Anfahren und Bremsen","rampSlow":"sanft","rampNormal":"gleichmäßig","rampNone":"sofort","wait":"Aufenthalt am Halt","seconds":"{n} s","order":"Reihenfolge der Züge","orderNote":"an ≡ ziehen oder die Pfeile benutzen","up":"{name}: nach oben","down":"{name}: nach unten","drag":"{name}: ziehen","openGuide":"Anleitung und Hilfe","openGuideNote":"verbinden, fahren, Symbol auf dem Startbildschirm","autoRow":"Automatische Verbindung","autoOn":"in diesem Browser eingeschaltet","autoNot":"noch nicht eingeschaltet, Schritte zeigen","backup":"Auf ein anderes Gerät übertragen","backupNote":"Namen, Farben, Bilder, Reihenfolge und Einstellungen","exportBtn":"Sicherung speichern","importBtn":"Sicherung laden","importDone":"Sicherung geladen. Züge in der Liste: {n}.","importBad":"Das ist keine Sicherung von Le Train Go.","exportTitle":"Le Train Go Sicherung","web":"Website und Quellcode","webNote":"Anleitung, Neues und das Projekt auf GitHub","version":"Version {v}","check":"Nach Updates suchen","checking":"Suche…","latest":"Du hast die neueste Version.","checkFailed":"Prüfung nicht möglich. Versuche es noch einmal mit Internet.","updateReady":"Version {v} ist da","update":"Aktualisieren","updated":"Auf Version {v} aktualisiert","next":"Weiter","prev":"Zurück","skip":"Überspringen","finish":"Losfahren","stepOf":"Schritt {n} von {all}","copy":"Kopieren","copied":"Fertig ✓","selected":"Markiert","g1":"Willkommen!","g1a":"Dein Handy oder Tablet wird zur Fernbedienung für Züge. Du steuerst bis zu {n} Züge gleichzeitig, jeder hat seine eigene Farbe und sein eigenes Bild.","g1b":"Die Anleitung dauert etwa zwei Minuten.","g2":"Was du brauchst","g2a":"Einen Zug mit <b>Powered Up<\/b> Hub (88009) und Motor.","g2b":"Android mit <b>Chrome<\/b> und eingeschaltetem Bluetooth.","g2c":"Lass die originale Fernbedienung aus. Ein Zug hört immer nur auf eine Steuerung.","btOk":"✓ Dieser Browser und Bluetooth sind bereit.","btOff":"Bluetooth ist aus oder nicht verfügbar. Schalte es am Gerät ein.","btNone":"Dieser Browser kann kein Bluetooth. Öffne die Seite in Chrome auf Android.","btIos":"iPhone und iPad werden nicht unterstützt. Safari und Chrome haben dort keinen Zugriff auf Bluetooth.","btHttps":"Die Seite muss über https laufen, sonst sperrt der Browser Bluetooth.","g3":"Zug verbinden","g3a":"Drücke die grüne Taste am Hub. Er beginnt zu blinken.","g3b":"Tippe auf <b>Zug verbinden<\/b> und wähle den Hub aus der Liste.","g3c":"Weitere Züge verbindest du genauso, einen nach dem anderen.","g3btn":"Zug verbinden","g3edit":"Name und Bild wählen","g4":"So wird gefahren","g4a":"Schneller oder langsamer. Der Schieberegler geht auch.","g4b":"Hält sofort an. Rot, solange der Zug fährt.","g4c":"Halt: bremst, wartet und fährt von selbst weiter.","g4d":"Licht, falls der Zug welches hat.","g4e":"Unten, hält alle Züge an.","g4f":"Tippe auf das Bild, um einen Zug zu bearbeiten. Wenn der Bildschirm ausgeht, halten alle Züge an.","g5":"Automatisch verbinden","g5a":"Freiwillig. Chrome merkt sich die Züge, wenn zwei Einstellungen eingeschaltet sind:","g5b":"Kopiere die Adresse, füge sie in die Adresszeile von Chrome ein und öffne sie.","g5c":"Stelle den markierten Eintrag auf <b>Enabled<\/b>. Mach dasselbe mit der zweiten Adresse.","g5d":"Tippe auf <b>Relaunch<\/b> und verbinde danach jeden Zug einmal von Hand.","flagOn":"✓ In diesem Browser eingeschaltet.","flagOff":"In diesem Browser noch nicht eingeschaltet.","g6":"Symbol auf dem Startbildschirm","g6a":"Mit dem Symbol öffnet sich die App im Vollbild und läuft auch ohne Internet.","g6b":"Öffne in Chrome das Menü <b>⋮<\/b> und wähle <b>Zum Startbildschirm hinzufügen<\/b> oder <b>App installieren<\/b>.","g6btn":"Zum Startbildschirm hinzufügen","g6ok":"✓ Die App ist schon installiert.","g6end":"Diese Anleitung findest du jederzeit in den Einstellungen."},
+es: {"colors":["amarillo","naranja","turquesa","verde","rojo","azul","morado","rosa"],"icons":["pasajeros","expreso","carga","vapor","estrella","corazón","rayo","cohete"],"set_expres":"Expreso","set_osobni":"Tren de pasajeros","set_nakladni":"Carga con coches","set_diesel":"Carga con troncos","set_pristavni":"Carga del puerto","set_parni":"Tren de vapor","set_historicky":"Vapor clásico","set_polarni":"Expreso polar","set_policejni":"Tren de policía","set_krokodyl":"Cocodrilo","train":"Tren {n}","set":"set {n}","percent":"{n} %","battery":"batería {n} %","noTrain":"Ningún tren","moving":"{n} de {all} en marcha","add":"+ Conectar un tren","stopAll":"PARAR TODOS","endPlay":"Fin del juego, apagar todos los trenes","endPlayAsk":"¿Fin del juego? Se apagarán todos los trenes conectados.","settings":"Ajustes","editTrain":"Editar tren","name":"Nombre","color":"Color (también la luz del hub)","picture":"Imagen","swap":"Intercambiar adelante y atrás","swapNote":"si el tren va al revés que la flecha","guard":"Parar si se atasca (en pruebas)","guardNote":"vigila cuánta corriente consume el motor","loadNow":"ahora {ma} mA","loadUsual":", normalmente {ma}","loadLimit":", para por encima de {ma}","done":"Listo","close":"Cerrar","turnOff":"Apagar el tren","sendLog":"Enviar registro","remove":"Quitar","removeAsk":"¿Quitar {name} de la lista?","which":"¿Qué tren es?","whichNote":"La imagen toma el color del tren.","photo":"Tu foto","photoTake":"haz una foto a tu tren","photoChange":"toca para cambiarla","photoSaved":"guardada","other":"Otro tren","otherNote":"solo icono","tapToChange":"toca para cambiar","photoBad":"No se puede abrir esta foto. Prueba con otra, mejor en JPG.","photoBig":"La foto no cabe en la memoria del navegador.","halt":"Parar","back":"Atrás, {n} menos","forward":"Adelante, {n} más","speed":"Velocidad","connect":"Conectar","station":"Parada de {n} segundos","leaveNow":"Salir ya","lights":"Luces: {level}","lightOff":"apagadas","lightLow":"tenues","lightFull":"al máximo","connecting":"conectando…","turnOn":"enciende el tren","connectOnce":"conecta una vez a mano","offline":"sin conexión","noMotor":"no se encuentra el motor","stuck":"¡atascado!","departs":"sale en {n} s","stopping":"parando…","connected":"conectado","saveFailed":"No se han podido guardar los ajustes.","sendFailed":"{name}: la orden no ha llegado. Apaga el hub con su botón.","stuckMsg":"{name} parece atascado, por eso se ha parado.","lightFailed":"{name}: no se han podido cambiar las luces.","logEmpty":"El registro está vacío. Activa Parar si se atasca y conduce un rato.","logTitle":"Registro del tren","logCopied":"Registro copiado, pégalo en un mensaje.","full":"Ya hay {n} trenes guardados. Quita uno primero.","noBluetooth":"Este navegador no admite Bluetooth. Abre la página en Chrome con https.","connectingMsg":"Conectando…","again":"No ha funcionado. Enciende el hub y toca otra vez.","connectFailed":"No se ha podido conectar: {error}","noAnswer":"el hub no ha respondido","auto":"Conexión automática: {status}","autoOff":"Chrome no recuerda los trenes. Los pasos están en Ajustes.","autoUnknown":"Chrome recuerda {n} dispositivos, pero no este tren. Conéctalo una vez a mano.","autoIdle":"sin búsqueda.","autoScan":"búsqueda: {scan}, oído {heard}×, intentos de conexión {tries}{error}.","autoError":", último error: {error}","yes":"sí","unsupported":"no disponible","language":"Idioma","langAuto":"El del dispositivo","maxSpeed":"Velocidad máxima","maxSpeedNote":"más baja para los pequeños","step":"Paso de los botones ◀ ▶","ramp":"Arranque y frenado","rampSlow":"suave","rampNormal":"progresivo","rampNone":"inmediato","wait":"Tiempo de parada","seconds":"{n} s","order":"Orden de los trenes","orderNote":"arrastra ≡ o usa las flechas","up":"{name}: subir","down":"{name}: bajar","drag":"{name}: arrastrar","openGuide":"Guía y ayuda","openGuideNote":"conectar, conducir, icono de inicio","autoRow":"Conexión automática","autoOn":"activada en este navegador","autoNot":"aún sin activar, ver los pasos","backup":"Pasar a otro dispositivo","backupNote":"nombres, colores, imágenes, orden y ajustes","exportBtn":"Guardar copia","importBtn":"Cargar copia","importDone":"Copia cargada. Trenes en la lista: {n}.","importBad":"Esto no es una copia de Le Train Go.","exportTitle":"Copia de Le Train Go","web":"Web y código fuente","webNote":"Instrucciones, novedades y proyecto en GitHub","version":"Versión {v}","check":"Buscar actualizaciones","checking":"Buscando…","latest":"Tienes la última versión.","checkFailed":"No se ha podido comprobar. Inténtalo con conexión a internet.","updateReady":"Ya está la versión {v}","update":"Actualizar","updated":"Actualizado a la versión {v}","next":"Siguiente","prev":"Atrás","skip":"Saltar","finish":"¡A conducir!","stepOf":"Paso {n} de {all}","copy":"Copiar","copied":"Listo ✓","selected":"Seleccionado","g1":"¡Hola!","g1a":"Tu móvil o tableta será el mando de los trenes. Conduce hasta {n} trenes a la vez, cada uno con su color y su imagen.","g1b":"La guía dura unos dos minutos.","g2":"Qué necesitas","g2a":"Un tren con hub <b>Powered Up<\/b> (88009) y motor.","g2b":"Android con <b>Chrome<\/b> y el Bluetooth activado.","g2c":"Deja apagado el mando original. Un tren solo obedece a un mando a la vez.","btOk":"✓ El navegador y el Bluetooth están listos.","btOff":"El Bluetooth está apagado o no disponible. Actívalo en el dispositivo.","btNone":"Este navegador no admite Bluetooth. Abre la página en Chrome en Android.","btIos":"iPhone y iPad no son compatibles. Safari y Chrome no tienen acceso al Bluetooth allí.","btHttps":"La página tiene que usar https; si no, el navegador bloquea el Bluetooth.","g3":"Conecta un tren","g3a":"Pulsa el botón verde del hub. Empezará a parpadear.","g3b":"Toca <b>Conectar un tren<\/b> y elige el hub en la lista.","g3c":"Añade más trenes igual, de uno en uno.","g3btn":"Conectar un tren","g3edit":"Poner nombre e imagen","g4":"Cómo se conduce","g4a":"Más rápido o más despacio. También con el deslizador.","g4b":"Para al momento. Rojo mientras el tren se mueve.","g4c":"Estación: frena, espera y sale solo.","g4d":"Luces, si el tren las tiene.","g4e":"Abajo, para todos los trenes.","g4f":"Toca la imagen para editar un tren. Al apagarse la pantalla, todos los trenes se paran.","g5":"Conexión automática","g5a":"Opcional. Chrome recuerda los trenes con dos ajustes activados:","g5b":"Copia la dirección, pégala en la barra de Chrome y ábrela.","g5c":"Pon el elemento resaltado en <b>Enabled<\/b>. Haz lo mismo con la segunda dirección.","g5d":"Toca <b>Relaunch<\/b> y conecta cada tren una vez a mano.","flagOn":"✓ Activado en este navegador.","flagOff":"Aún sin activar en este navegador.","g6":"Icono en la pantalla de inicio","g6a":"Con el icono, la app se abre a pantalla completa y funciona sin internet.","g6b":"En Chrome, abre el menú <b>⋮<\/b> y elige <b>Añadir a pantalla de inicio<\/b> o <b>Instalar aplicación<\/b>.","g6btn":"Añadir a pantalla de inicio","g6ok":"✓ La app ya está instalada.","g6end":"Puedes abrir esta guía cuando quieras en Ajustes."},
+fr: {"colors":["jaune","orange","turquoise","vert","rouge","bleu","violet","rose"],"icons":["voyageurs","express","marchandises","vapeur","étoile","cœur","éclair","fusée"],"set_expres":"Express","set_osobni":"Train de voyageurs","set_nakladni":"Fret avec voitures","set_diesel":"Fret avec rondins","set_pristavni":"Fret du port","set_parni":"Train à vapeur","set_historicky":"Vapeur d’époque","set_polarni":"Express polaire","set_policejni":"Train de police","set_krokodyl":"Crocodile","train":"Train {n}","set":"set {n}","percent":"{n} %","battery":"batterie {n} %","noTrain":"Aucun train","moving":"{n} sur {all} en marche","add":"+ Connecter un train","stopAll":"TOUT ARRÊTER","endPlay":"Fin du jeu, éteindre tous les trains","endPlayAsk":"Fin du jeu ? Tous les trains connectés vont s’éteindre.","settings":"Réglages","editTrain":"Modifier le train","name":"Nom","color":"Couleur (aussi le voyant du hub)","picture":"Image","swap":"Inverser avant et arrière","swapNote":"si le train roule à l’opposé de la flèche","guard":"Arrêter en cas de blocage (essai)","guardNote":"surveille le courant consommé par le moteur","loadNow":"{ma} mA en ce moment","loadUsual":", d’habitude {ma}","loadLimit":", arrêt au-delà de {ma}","done":"Terminé","close":"Fermer","turnOff":"Éteindre le train","sendLog":"Envoyer le journal","remove":"Retirer","removeAsk":"Retirer {name} de la liste ?","which":"Quel train est-ce ?","whichNote":"L’image prend la couleur du train.","photo":"Votre photo","photoTake":"photographiez votre train","photoChange":"touchez pour la changer","photoSaved":"enregistrée","other":"Autre train","otherNote":"icône seule","tapToChange":"touchez pour changer","photoBad":"Impossible d’ouvrir cette photo. Essayez-en une autre, de préférence en JPG.","photoBig":"La photo ne tient pas dans la mémoire du navigateur.","halt":"Arrêter","back":"Reculer, {n} de moins","forward":"Avancer, {n} de plus","speed":"Vitesse","connect":"Connecter","station":"Arrêt en gare, {n} secondes","leaveNow":"Partir tout de suite","lights":"Phares : {level}","lightOff":"éteints","lightLow":"faibles","lightFull":"pleins","connecting":"connexion…","turnOn":"allumez le train","connectOnce":"connectez une fois à la main","offline":"non connecté","noMotor":"moteur introuvable","stuck":"bloqué !","departs":"départ dans {n} s","stopping":"s’arrête…","connected":"connecté","saveFailed":"Impossible d’enregistrer les réglages.","sendFailed":"{name} : la commande n’est pas passée. Éteignez le hub avec son bouton.","stuckMsg":"{name} semble bloqué, il a donc été arrêté.","lightFailed":"{name} : impossible de changer les phares.","logEmpty":"Le journal est vide. Activez l’arrêt en cas de blocage et roulez un moment.","logTitle":"Journal du train","logCopied":"Le journal est copié, collez-le dans un message.","full":"Il y a déjà {n} trains enregistrés. Retirez-en un d’abord.","noBluetooth":"Ce navigateur ne gère pas le Bluetooth. Ouvrez la page dans Chrome en https.","connectingMsg":"Connexion…","again":"Échec. Allumez le hub et touchez à nouveau.","connectFailed":"Connexion impossible : {error}","noAnswer":"le hub n’a pas répondu","auto":"Connexion automatique : {status}","autoOff":"Chrome ne mémorise pas les trains. La marche à suivre est dans les Réglages.","autoUnknown":"Chrome mémorise {n} appareils, mais pas ce train. Connectez-le une fois à la main.","autoIdle":"aucune recherche.","autoScan":"recherche : {scan}, entendu {heard}×, tentatives de connexion {tries}{error}.","autoError":", dernière erreur : {error}","yes":"oui","unsupported":"non géré","language":"Langue","langAuto":"Celle de l’appareil","maxSpeed":"Vitesse maximale","maxSpeedNote":"à réduire pour les plus jeunes","step":"Pas des boutons ◀ ▶","ramp":"Démarrage et freinage","rampSlow":"doux","rampNormal":"progressif","rampNone":"immédiat","wait":"Durée de l’arrêt en gare","seconds":"{n} s","order":"Ordre des trains","orderNote":"faites glisser ≡ ou utilisez les flèches","up":"{name} : monter","down":"{name} : descendre","drag":"{name} : faire glisser","openGuide":"Guide et aide","openGuideNote":"connexion, conduite, icône d’accueil","autoRow":"Connexion automatique","autoOn":"activée dans ce navigateur","autoNot":"pas encore activée, voir les étapes","backup":"Passer à un autre appareil","backupNote":"noms, couleurs, images, ordre et réglages","exportBtn":"Enregistrer","importBtn":"Charger","importDone":"Sauvegarde chargée. Trains dans la liste : {n}.","importBad":"Ce n’est pas une sauvegarde de Le Train Go.","exportTitle":"Sauvegarde Le Train Go","web":"Site et code source","webNote":"Mode d’emploi, nouveautés et projet sur GitHub","version":"Version {v}","check":"Rechercher une mise à jour","checking":"Recherche…","latest":"Vous avez la dernière version.","checkFailed":"Vérification impossible. Réessayez avec Internet.","updateReady":"La version {v} est disponible","update":"Mettre à jour","updated":"Mis à jour vers la version {v}","next":"Suivant","prev":"Retour","skip":"Passer","finish":"En route","stepOf":"Étape {n} sur {all}","copy":"Copier","copied":"Copié ✓","selected":"Sélectionné","g1":"Bienvenue !","g1a":"Votre téléphone ou tablette devient une télécommande. Conduisez jusqu’à {n} trains à la fois, chacun avec sa couleur et son image.","g1b":"Ce guide prend environ deux minutes.","g2":"Ce qu’il vous faut","g2a":"Un train avec un hub <b>Powered Up<\/b> (88009) et un moteur.","g2b":"Un appareil Android avec <b>Chrome<\/b> et le Bluetooth activé.","g2c":"Laissez la télécommande d’origine éteinte. Un train n’obéit qu’à une commande à la fois.","btOk":"✓ Le navigateur et le Bluetooth sont prêts.","btOff":"Le Bluetooth est désactivé ou indisponible. Activez-le sur l’appareil.","btNone":"Ce navigateur ne gère pas le Bluetooth. Ouvrez la page dans Chrome sur Android.","btIos":"L’iPhone et l’iPad ne sont pas pris en charge. Safari et Chrome n’y ont pas accès au Bluetooth.","btHttps":"La page doit être en https, sinon le navigateur bloque le Bluetooth.","g3":"Connectez un train","g3a":"Appuyez sur le bouton vert du hub. Il se met à clignoter.","g3b":"Touchez <b>Connecter un train<\/b> et choisissez le hub dans la liste.","g3c":"Ajoutez les autres trains de la même façon, un par un.","g3btn":"Connecter un train","g3edit":"Choisir le nom et l’image","g4":"Conduire","g4a":"Plus vite ou moins vite. Le curseur marche aussi.","g4b":"Arrêt immédiat. Rouge quand le train roule.","g4c":"Gare : freine, attend et repart tout seul.","g4d":"Phares, si le train en a.","g4e":"En bas, arrête tous les trains.","g4f":"Touchez l’image pour modifier un train. Quand l’écran s’éteint, tous les trains s’arrêtent.","g5":"Connexion automatique","g5a":"Facultatif. Chrome mémorise les trains une fois deux réglages activés :","g5b":"Copiez l’adresse, collez-la dans la barre d’adresse de Chrome et ouvrez-la.","g5c":"Mettez l’élément surligné sur <b>Enabled<\/b>. Faites de même avec la seconde adresse.","g5d":"Touchez <b>Relaunch<\/b>, puis connectez chaque train une fois à la main.","flagOn":"✓ Activé dans ce navigateur.","flagOff":"Pas encore activé dans ce navigateur.","g6":"Icône sur l’écran d’accueil","g6a":"Avec l’icône, l’application s’ouvre en plein écran et marche sans Internet.","g6b":"Dans Chrome, ouvrez le menu <b>⋮<\/b> et choisissez <b>Ajouter à l’écran d’accueil<\/b> ou <b>Installer l’application<\/b>.","g6btn":"Ajouter à l’écran d’accueil","g6ok":"✓ L’application est déjà installée.","g6end":"Ce guide reste disponible dans les Réglages."},
+hu: {"colors":["sárga","narancs","türkiz","zöld","piros","kék","lila","rózsaszín"],"icons":["személyvonat","expressz","tehervonat","gőzös","csillag","szív","villám","rakéta"],"set_expres":"Expressz","set_osobni":"Személyvonat","set_nakladni":"Tehervonat autókkal","set_diesel":"Tehervonat rönkökkel","set_pristavni":"Kikötői tehervonat","set_parni":"Gőzvonat","set_historicky":"Régi gőzvonat","set_polarni":"Sarki expressz","set_policejni":"Rendőrvonat","set_krokodyl":"Krokodil","train":"{n}. vonat","set":"{n} készlet","percent":"{n}%","battery":"akku {n}%","noTrain":"Nincs vonat","moving":"{n}/{all} mozog","add":"+ Vonat csatlakoztatása","stopAll":"ÖSSZES STOP","endPlay":"Játék vége, minden vonat kikapcsolása","endPlayAsk":"Vége a játéknak? Minden csatlakoztatott vonat kikapcsol.","settings":"Beállítások","editTrain":"Vonat szerkesztése","name":"Név","color":"Szín (a hub fénye is)","picture":"Kép","swap":"Előre és hátra felcserélése","swapNote":"ha a vonat a nyíllal ellentétesen megy","guard":"Megállítás elakadáskor (kísérleti)","guardNote":"figyeli, mennyi áramot vesz fel a motor","loadNow":"most {ma} mA","loadUsual":", általában {ma}","loadLimit":", megáll {ma} felett","done":"Kész","close":"Bezárás","turnOff":"Vonat kikapcsolása","sendLog":"Napló küldése","remove":"Eltávolítás","removeAsk":"Eltávolítod a listáról: {name}?","which":"Melyik vonat ez?","whichNote":"A kép a vonat színét kapja.","photo":"Saját fotó","photoTake":"fotózd le a vonatod","photoChange":"koppints a cseréhez","photoSaved":"mentve","other":"Másik vonat","otherNote":"csak ikon","tapToChange":"koppints a módosításhoz","photoBad":"Ez a fotó nem nyitható meg. Próbálj másikat, lehetőleg JPG-t.","photoBig":"A fotó nem fér el a böngésző tárhelyén.","halt":"Megállítás","back":"Hátra, {n} egységgel","forward":"Előre, {n} egységgel","speed":"Sebesség","connect":"Csatlakozás","station":"Megálló, {n} másodperc","leaveNow":"Indulás most","lights":"Fények: {level}","lightOff":"ki","lightLow":"tompa","lightFull":"teljes","connecting":"csatlakozás…","turnOn":"kapcsold be a vonatot","connectOnce":"csatlakoztasd egyszer kézzel","offline":"nincs csatlakoztatva","noMotor":"nincs motor","stuck":"elakadt!","departs":"indul {n} mp múlva","stopping":"megáll…","connected":"csatlakoztatva","saveFailed":"A beállításokat nem sikerült menteni.","sendFailed":"{name}: a parancs nem ért célba. Kapcsold ki a hubot a gombjával.","stuckMsg":"{name} valószínűleg elakadt, ezért megállt.","lightFailed":"{name}: a fényeket nem sikerült átkapcsolni.","logEmpty":"A napló még üres. Kapcsold be a Megállítás elakadáskor funkciót, és vezess egy kicsit.","logTitle":"Vonatnapló","logCopied":"A napló a vágólapon van, illeszd be egy üzenetbe.","full":"Már {n} vonat van mentve. Előbb távolíts el egyet.","noBluetooth":"Ez a böngésző nem támogatja a Bluetootht. Nyisd meg az oldalt Chrome-ban, https címen.","connectingMsg":"Csatlakozás…","again":"Nem sikerült. Kapcsold be a hubot, és koppints újra.","connectFailed":"Nem sikerült csatlakozni: {error}","noAnswer":"a hub nem válaszolt","auto":"Automatikus csatlakozás: {status}","autoOff":"A Chrome nem jegyzi meg a vonatokat. A lépéseket a Beállításokban találod.","autoUnknown":"A Chrome {n} eszközre emlékszik, de erre a vonatra nem. Csatlakoztasd egyszer kézzel.","autoIdle":"nincs keresés.","autoScan":"keresés: {scan}, észlelve {heard}×, csatlakozási kísérletek: {tries}{error}.","autoError":", utolsó hiba: {error}","yes":"igen","unsupported":"nem támogatott","language":"Nyelv","langAuto":"Az eszköz nyelve","maxSpeed":"Legnagyobb sebesség","maxSpeedNote":"kisebb gyerekeknek alacsonyabb","step":"A ◀ ▶ gombok lépése","ramp":"Indulás és fékezés","rampSlow":"lágy","rampNormal":"egyenletes","rampNone":"azonnali","wait":"Várakozás a megállóban","seconds":"{n} mp","order":"Vonatok sorrendje","orderNote":"húzd a ≡ jelnél, vagy használd a nyilakat","up":"{name}: feljebb","down":"{name}: lejjebb","drag":"{name}: húzás","openGuide":"Útmutató és súgó","openGuideNote":"csatlakozás, vezetés, ikon a kezdőképernyőn","autoRow":"Automatikus csatlakozás","autoOn":"bekapcsolva ebben a böngészőben","autoNot":"még nincs bekapcsolva, lépések mutatása","backup":"Átvitel másik eszközre","backupNote":"nevek, színek, képek, sorrend és beállítások","exportBtn":"Mentés","importBtn":"Betöltés","importDone":"Mentés betöltve. Vonatok a listán: {n}.","importBad":"Ez nem Le Train Go mentés.","exportTitle":"Le Train Go mentés","web":"Weboldal és forráskód","webNote":"Útmutató, újdonságok és a projekt a GitHubon","version":"{v} verzió","check":"Frissítések keresése","checking":"Keresés…","latest":"A legújabb verziót használod.","checkFailed":"Nem sikerült ellenőrizni. Próbáld újra internettel.","updateReady":"Megjelent a(z) {v} verzió","update":"Frissítés","updated":"Frissítve erre a verzióra: {v}","next":"Tovább","prev":"Vissza","skip":"Kihagyás","finish":"Indulás","stepOf":"{n}. lépés / {all}","copy":"Másolás","copied":"Kész ✓","selected":"Kijelölve","g1":"Üdvözlünk!","g1a":"A telefonod vagy tableted lesz a vonatok távirányítója. Egyszerre akár {n} vonatot vezethetsz, mindegyiknek saját színe és képe van.","g1b":"Az útmutató körülbelül két perc.","g2":"Mire van szükség","g2a":"Egy vonat <b>Powered Up<\/b> hubbal (88009) és motorral.","g2b":"Androidos eszköz <b>Chrome<\/b> böngészővel és bekapcsolt Bluetooth-szal.","g2c":"Az eredeti távirányító maradjon kikapcsolva. Egy vonat egyszerre csak egy irányítóra hallgat.","btOk":"✓ A böngésző és a Bluetooth készen áll.","btOff":"A Bluetooth ki van kapcsolva vagy nem érhető el. Kapcsold be az eszközön.","btNone":"Ez a böngésző nem támogatja a Bluetootht. Nyisd meg az oldalt Androidon, Chrome-ban.","btIos":"Az iPhone és az iPad nem támogatott. Ott a Safari és a Chrome nem fér hozzá a Bluetoothhoz.","btHttps":"Az oldalnak https címen kell futnia, különben a böngésző letiltja a Bluetootht.","g3":"Vonat csatlakoztatása","g3a":"Nyomd meg a zöld gombot a hubon. Villogni kezd.","g3b":"Koppints a <b>Vonat csatlakoztatása<\/b> gombra, és válaszd ki a hubot a listából.","g3c":"A többi vonatot ugyanígy add hozzá, egyesével.","g3btn":"Vonat csatlakoztatása","g3edit":"Név és kép megadása","g4":"Így vezess","g4a":"Gyorsabban vagy lassabban. A csúszka is jó.","g4b":"Azonnal megállít. Piros, amíg a vonat megy.","g4c":"Megálló: fékez, vár, majd magától elindul.","g4d":"Fények, ha a vonatnak van.","g4e":"Alul, minden vonatot megállít.","g4f":"Koppints a képre a vonat szerkesztéséhez. Ha a képernyő elsötétül, minden vonat megáll.","g5":"Automatikus csatlakozás","g5a":"Nem kötelező. A Chrome megjegyzi a vonatokat, ha két beállítás be van kapcsolva:","g5b":"Másold ki a címet, illeszd be a Chrome címsorába, és nyisd meg.","g5c":"A kiemelt elemet állítsd <b>Enabled<\/b> értékre. Tedd ugyanezt a második címmel.","g5d":"Koppints a <b>Relaunch<\/b> gombra, majd csatlakoztass minden vonatot egyszer kézzel.","flagOn":"✓ Bekapcsolva ebben a böngészőben.","flagOff":"Ebben a böngészőben még nincs bekapcsolva.","g6":"Ikon a kezdőképernyőn","g6a":"Az ikonnal az alkalmazás teljes képernyőn nyílik meg, és internet nélkül is működik.","g6b":"A Chrome-ban nyisd meg a <b>⋮<\/b> menüt, és válaszd a <b>Hozzáadás a kezdőképernyőhöz<\/b> vagy az <b>Alkalmazás telepítése<\/b> lehetőséget.","g6btn":"Hozzáadás a kezdőképernyőhöz","g6ok":"✓ Az alkalmazás már telepítve van.","g6end":"Ezt az útmutatót bármikor megtalálod a Beállításokban."},
+pl: {"colors":["żółty","pomarańczowy","turkusowy","zielony","czerwony","niebieski","fioletowy","różowy"],"icons":["osobowy","ekspres","towarowy","parowy","gwiazda","serce","błyskawica","rakieta"],"set_expres":"Ekspres","set_osobni":"Pociąg osobowy","set_nakladni":"Towarowy z autami","set_diesel":"Towarowy z drewnem","set_pristavni":"Towarowy portowy","set_parni":"Pociąg parowy","set_historicky":"Zabytkowy parowy","set_polarni":"Ekspres polarny","set_policejni":"Pociąg policyjny","set_krokodyl":"Krokodyl","train":"Pociąg {n}","set":"zestaw {n}","percent":"{n}%","battery":"bateria {n}%","noTrain":"Brak pociągu","moving":"Jedzie {n} z {all}","add":"+ Połącz pociąg","stopAll":"STOP WSZYSTKIE","endPlay":"Koniec zabawy, wyłącz wszystkie pociągi","endPlayAsk":"Koniec zabawy? Wszystkie połączone pociągi się wyłączą.","settings":"Ustawienia","editTrain":"Edytuj pociąg","name":"Nazwa","color":"Kolor (także światło huba)","picture":"Obrazek","swap":"Zamień przód i tył","swapNote":"gdy pociąg jedzie odwrotnie niż strzałka","guard":"Zatrzymaj przy zablokowaniu (próba)","guardNote":"pilnuje, ile prądu pobiera silnik","loadNow":"teraz {ma} mA","loadUsual":", zwykle {ma}","loadLimit":", stop powyżej {ma}","done":"Gotowe","close":"Zamknij","turnOff":"Wyłącz pociąg","sendLog":"Wyślij zapis","remove":"Usuń","removeAsk":"Usunąć {name} z listy?","which":"Który to pociąg?","whichNote":"Obrazek przyjmie kolor pociągu.","photo":"Własne zdjęcie","photoTake":"zrób zdjęcie pociągu","photoChange":"dotknij, aby zmienić","photoSaved":"zapisane","other":"Inny pociąg","otherNote":"tylko ikona","tapToChange":"dotknij, aby zmienić","photoBad":"Nie da się otworzyć tego zdjęcia. Spróbuj innego, najlepiej JPG.","photoBig":"Zdjęcie nie mieści się w pamięci przeglądarki.","halt":"Zatrzymaj","back":"Do tyłu, o {n} mniej","forward":"Do przodu, o {n} więcej","speed":"Prędkość","connect":"Połącz","station":"Postój, {n} sekund","leaveNow":"Odjazd od razu","lights":"Światła: {level}","lightOff":"wyłączone","lightLow":"przygaszone","lightFull":"pełne","connecting":"łączę…","turnOn":"włącz pociąg","connectOnce":"połącz raz ręcznie","offline":"niepołączony","noMotor":"nie znaleziono silnika","stuck":"zablokowany!","departs":"odjazd za {n} s","stopping":"zatrzymuje się…","connected":"połączony","saveFailed":"Nie udało się zapisać ustawień.","sendFailed":"{name}: polecenie nie dotarło. Wyłącz hub jego przyciskiem.","stuckMsg":"{name} chyba się zablokował, dlatego został zatrzymany.","lightFailed":"{name}: nie udało się przełączyć świateł.","logEmpty":"Zapis jest pusty. Włącz Zatrzymaj przy zablokowaniu i chwilę pojeździj.","logTitle":"Zapis jazdy","logCopied":"Zapis skopiowany, wklej go do wiadomości.","full":"Zapisanych pociągów jest już {n}. Najpierw usuń jeden.","noBluetooth":"Ta przeglądarka nie obsługuje Bluetooth. Otwórz stronę w Chrome przez https.","connectingMsg":"Łączę…","again":"Nie udało się. Włącz hub i dotknij jeszcze raz.","connectFailed":"Nie udało się połączyć: {error}","noAnswer":"hub nie odpowiedział","auto":"Automatyczne łączenie: {status}","autoOff":"Chrome nie pamięta pociągów. Instrukcję znajdziesz w Ustawieniach.","autoUnknown":"Chrome pamięta urządzenia: {n}, ale nie ten pociąg. Połącz go raz ręcznie.","autoIdle":"brak wyszukiwania.","autoScan":"wyszukiwanie: {scan}, sygnał {heard}×, próby połączenia {tries}{error}.","autoError":", ostatni błąd: {error}","yes":"tak","unsupported":"nieobsługiwane","language":"Język","langAuto":"Jak w urządzeniu","maxSpeed":"Najwyższa prędkość","maxSpeedNote":"niższa dla młodszych dzieci","step":"Krok przycisków ◀ ▶","ramp":"Ruszanie i hamowanie","rampSlow":"łagodne","rampNormal":"płynne","rampNone":"natychmiastowe","wait":"Czas postoju","seconds":"{n} s","order":"Kolejność pociągów","orderNote":"przeciągnij za ≡ albo użyj strzałek","up":"{name}: wyżej","down":"{name}: niżej","drag":"{name}: przeciągnij","openGuide":"Przewodnik i pomoc","openGuideNote":"łączenie, jazda, ikona na ekranie","autoRow":"Automatyczne łączenie","autoOn":"włączone w tej przeglądarce","autoNot":"jeszcze niewłączone, pokaż kroki","backup":"Przenieś na inne urządzenie","backupNote":"nazwy, kolory, obrazki, kolejność i ustawienia","exportBtn":"Zapisz kopię","importBtn":"Wczytaj kopię","importDone":"Kopia wczytana. Pociągi na liście: {n}.","importBad":"To nie jest kopia z Le Train Go.","exportTitle":"Kopia Le Train Go","web":"Strona i kod źródłowy","webNote":"Instrukcja, nowości i projekt na GitHubie","version":"Wersja {v}","check":"Sprawdź aktualizacje","checking":"Sprawdzam…","latest":"Masz najnowszą wersję.","checkFailed":"Nie udało się sprawdzić. Spróbuj ponownie z internetem.","updateReady":"Jest nowa wersja {v}","update":"Aktualizuj","updated":"Zaktualizowano do wersji {v}","next":"Dalej","prev":"Wstecz","skip":"Pomiń","finish":"Jedziemy","stepOf":"Krok {n} z {all}","copy":"Kopiuj","copied":"Gotowe ✓","selected":"Zaznaczono","g1":"Witaj!","g1a":"Telefon albo tablet stanie się pilotem do pociągów. Możesz prowadzić do {n} pociągów naraz, każdy ma swój kolor i obrazek.","g1b":"Przewodnik zajmie około dwóch minut.","g2":"Czego potrzebujesz","g2a":"Pociąg z hubem <b>Powered Up<\/b> (88009) i silnikiem.","g2b":"Android z przeglądarką <b>Chrome<\/b> i włączonym Bluetooth.","g2c":"Oryginalny pilot zostaw wyłączony. Pociąg słucha tylko jednego sterowania naraz.","btOk":"✓ Przeglądarka i Bluetooth są gotowe.","btOff":"Bluetooth jest wyłączony lub niedostępny. Włącz go w urządzeniu.","btNone":"Ta przeglądarka nie obsługuje Bluetooth. Otwórz stronę w Chrome na Androidzie.","btIos":"iPhone i iPad nie są obsługiwane. Safari i Chrome nie mają tam dostępu do Bluetooth.","btHttps":"Strona musi działać przez https, inaczej przeglądarka zablokuje Bluetooth.","g3":"Połącz pociąg","g3a":"Naciśnij zielony przycisk na hubie. Zacznie migać.","g3b":"Dotknij <b>Połącz pociąg<\/b> i wybierz hub z listy.","g3c":"Kolejne pociągi łącz tak samo, po jednym.","g3btn":"Połącz pociąg","g3edit":"Wybierz nazwę i obrazek","g4":"Jak się jeździ","g4a":"Szybciej lub wolniej. Suwak też działa.","g4b":"Zatrzymuje od razu. Czerwony, gdy pociąg jedzie.","g4c":"Postój: hamuje, czeka i sam odjeżdża.","g4d":"Światła, jeśli pociąg je ma.","g4e":"Na dole, zatrzymuje wszystkie pociągi.","g4f":"Dotknij obrazka, aby edytować pociąg. Gdy ekran zgaśnie, wszystkie pociągi się zatrzymają.","g5":"Automatyczne łączenie","g5a":"Opcjonalne. Chrome zapamięta pociągi, gdy włączysz dwa ustawienia:","g5b":"Skopiuj adres, wklej go w pasek adresu Chrome i otwórz.","g5c":"Przy wyróżnionej pozycji wybierz <b>Enabled<\/b>. To samo zrób z drugim adresem.","g5d":"Dotknij <b>Relaunch<\/b>, a potem połącz każdy pociąg raz ręcznie.","flagOn":"✓ Włączone w tej przeglądarce.","flagOff":"Jeszcze niewłączone w tej przeglądarce.","g6":"Ikona na ekranie głównym","g6a":"Z ikoną aplikacja otwiera się na pełnym ekranie i działa bez internetu.","g6b":"W Chrome otwórz menu <b>⋮<\/b> i wybierz <b>Dodaj do ekranu głównego<\/b> lub <b>Zainstaluj aplikację<\/b>.","g6btn":"Dodaj do ekranu głównego","g6ok":"✓ Aplikacja jest już zainstalowana.","g6end":"Ten przewodnik znajdziesz zawsze w Ustawieniach."},
+pt: {"colors":["amarelo","laranja","turquesa","verde","vermelho","azul","roxo","rosa"],"icons":["passageiros","expresso","carga","vapor","estrela","coração","raio","foguete"],"set_expres":"Expresso","set_osobni":"Trem de passageiros","set_nakladni":"Carga com carros","set_diesel":"Carga com toras","set_pristavni":"Carga do porto","set_parni":"Trem a vapor","set_historicky":"Vapor clássico","set_polarni":"Expresso polar","set_policejni":"Trem da polícia","set_krokodyl":"Crocodilo","train":"Trem {n}","set":"set {n}","percent":"{n}%","battery":"bateria {n}%","noTrain":"Nenhum trem","moving":"{n} de {all} em movimento","add":"+ Conectar um trem","stopAll":"PARAR TODOS","endPlay":"Fim da brincadeira, desligar todos os trens","endPlayAsk":"Fim da brincadeira? Todos os trens conectados serão desligados.","settings":"Configurações","editTrain":"Editar trem","name":"Nome","color":"Cor (também a luz do hub)","picture":"Imagem","swap":"Inverter frente e ré","swapNote":"se o trem anda ao contrário da seta","guard":"Parar se travar (em teste)","guardNote":"observa quanta corrente o motor consome","loadNow":"agora {ma} mA","loadUsual":", normalmente {ma}","loadLimit":", para acima de {ma}","done":"Pronto","close":"Fechar","turnOff":"Desligar o trem","sendLog":"Enviar registro","remove":"Remover","removeAsk":"Remover {name} da lista?","which":"Qual trem é este?","whichNote":"A imagem fica com a cor do trem.","photo":"Sua foto","photoTake":"fotografe seu trem","photoChange":"toque para trocar","photoSaved":"salva","other":"Outro trem","otherNote":"só ícone","tapToChange":"toque para trocar","photoBad":"Não foi possível abrir esta foto. Tente outra, de preferência JPG.","photoBig":"A foto não cabe na memória do navegador.","halt":"Parar","back":"Ré, {n} a menos","forward":"Frente, {n} a mais","speed":"Velocidade","connect":"Conectar","station":"Parada de {n} segundos","leaveNow":"Partir já","lights":"Luzes: {level}","lightOff":"apagadas","lightLow":"fracas","lightFull":"fortes","connecting":"conectando…","turnOn":"ligue o trem","connectOnce":"conecte uma vez manualmente","offline":"desconectado","noMotor":"motor não encontrado","stuck":"travou!","departs":"parte em {n} s","stopping":"parando…","connected":"conectado","saveFailed":"Não foi possível salvar as configurações.","sendFailed":"{name}: o comando não chegou. Desligue o hub pelo botão.","stuckMsg":"{name} parece travado, por isso foi parado.","lightFailed":"{name}: não foi possível mudar as luzes.","logEmpty":"O registro está vazio. Ative Parar se travar e ande um pouco com o trem.","logTitle":"Registro do trem","logCopied":"Registro copiado, cole em uma mensagem.","full":"Já há {n} trens salvos. Remova um primeiro.","noBluetooth":"Este navegador não tem suporte a Bluetooth. Abra a página no Chrome com https.","connectingMsg":"Conectando…","again":"Não deu certo. Ligue o hub e toque de novo.","connectFailed":"Não foi possível conectar: {error}","noAnswer":"o hub não respondeu","auto":"Conexão automática: {status}","autoOff":"O Chrome não lembra dos trens. Veja os passos em Configurações.","autoUnknown":"O Chrome lembra de {n} aparelhos, mas não deste trem. Conecte-o uma vez manualmente.","autoIdle":"sem busca.","autoScan":"busca: {scan}, ouvido {heard}×, tentativas de conexão {tries}{error}.","autoError":", último erro: {error}","yes":"sim","unsupported":"sem suporte","language":"Idioma","langAuto":"O do aparelho","maxSpeed":"Velocidade máxima","maxSpeedNote":"mais baixa para crianças menores","step":"Passo dos botões ◀ ▶","ramp":"Partida e frenagem","rampSlow":"suave","rampNormal":"gradual","rampNone":"imediata","wait":"Tempo de parada","seconds":"{n} s","order":"Ordem dos trens","orderNote":"arraste ≡ ou use as setas","up":"{name}: subir","down":"{name}: descer","drag":"{name}: arrastar","openGuide":"Guia e ajuda","openGuideNote":"conexão, condução, ícone na tela inicial","autoRow":"Conexão automática","autoOn":"ativada neste navegador","autoNot":"ainda não ativada, ver os passos","backup":"Levar para outro aparelho","backupNote":"nomes, cores, imagens, ordem e configurações","exportBtn":"Salvar backup","importBtn":"Carregar backup","importDone":"Backup carregado. Trens na lista: {n}.","importBad":"Isto não é um backup do Le Train Go.","exportTitle":"Backup do Le Train Go","web":"Site e código-fonte","webNote":"Instruções, novidades e projeto no GitHub","version":"Versão {v}","check":"Procurar atualizações","checking":"Procurando…","latest":"Você tem a versão mais recente.","checkFailed":"Não foi possível verificar. Tente de novo com internet.","updateReady":"A versão {v} chegou","update":"Atualizar","updated":"Atualizado para a versão {v}","next":"Avançar","prev":"Voltar","skip":"Pular","finish":"Vamos andar","stepOf":"Passo {n} de {all}","copy":"Copiar","copied":"Pronto ✓","selected":"Selecionado","g1":"Boas-vindas!","g1a":"Seu celular ou tablet vira o controle dos trens. Conduza até {n} trens ao mesmo tempo, cada um com sua cor e imagem.","g1b":"O guia leva uns dois minutos.","g2":"Do que você precisa","g2a":"Um trem com hub <b>Powered Up<\/b> (88009) e motor.","g2b":"Android com <b>Chrome<\/b> e Bluetooth ligado.","g2c":"Deixe o controle original desligado. Um trem obedece a um controle por vez.","btOk":"✓ O navegador e o Bluetooth estão prontos.","btOff":"O Bluetooth está desligado ou indisponível. Ligue-o no aparelho.","btNone":"Este navegador não tem suporte a Bluetooth. Abra a página no Chrome no Android.","btIos":"iPhone e iPad não são compatíveis. Lá, o Safari e o Chrome não têm acesso ao Bluetooth.","btHttps":"A página precisa usar https, senão o navegador bloqueia o Bluetooth.","g3":"Conecte um trem","g3a":"Aperte o botão verde do hub. Ele começa a piscar.","g3b":"Toque em <b>Conectar um trem<\/b> e escolha o hub na lista.","g3c":"Adicione outros trens do mesmo jeito, um por vez.","g3btn":"Conectar um trem","g3edit":"Definir nome e imagem","g4":"Como conduzir","g4a":"Mais rápido ou mais devagar. O controle deslizante também serve.","g4b":"Para na hora. Vermelho enquanto o trem anda.","g4c":"Estação: freia, espera e parte sozinho.","g4d":"Luzes, se o trem tiver.","g4e":"Embaixo, para todos os trens.","g4f":"Toque na imagem para editar um trem. Quando a tela apaga, todos os trens param.","g5":"Conexão automática","g5a":"Opcional. O Chrome lembra dos trens com duas opções ativadas:","g5b":"Copie o endereço, cole na barra do Chrome e abra.","g5c":"Coloque o item destacado em <b>Enabled<\/b>. Faça o mesmo com o segundo endereço.","g5d":"Toque em <b>Relaunch<\/b> e conecte cada trem uma vez manualmente.","flagOn":"✓ Ativado neste navegador.","flagOff":"Ainda não ativado neste navegador.","g6":"Ícone na tela inicial","g6a":"Com o ícone, o app abre em tela cheia e funciona sem internet.","g6b":"No Chrome, abra o menu <b>⋮<\/b> e escolha <b>Adicionar à tela inicial<\/b> ou <b>Instalar app<\/b>.","g6btn":"Adicionar à tela inicial","g6ok":"✓ O app já está instalado.","g6end":"Você encontra este guia em Configurações quando quiser."}
+};
+/* end of texts */
+
+/* ---------- Settings ---------- */
+const PREF_OPTIONS = { lang: ['auto', ...Object.keys(LANGUAGES)], max: [100, 80, 60, 40], step: [5, 10, 20], ramp: [30, 60, 0], wait: [5, 10, 20, 30, 60] };
+const prefs = { lang: 'auto', max: 100, step: 10, ramp: 60, wait: 10 };
+function setPrefs(data) {
+  for (const key of Object.keys(prefs)) if (data && PREF_OPTIONS[key].includes(data[key])) prefs[key] = data[key];
+}
+try { setPrefs(JSON.parse(localStorage.getItem(PREFS))); } catch (e) {}
+let lang = 'en';
+const pickLang = () => {
+  const device = (navigator.language || '').slice(0, 2);
+  lang = prefs.lang !== 'auto' ? prefs.lang : LANGUAGES[device] ? device : device === 'sk' ? 'cs' : 'en';
+};
+pickLang();
+const T = (key, values = {}) => {
+  const text = TEXT[lang][key] ?? TEXT.en[key];
+  return typeof text === 'string' ? text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? '') : text;
+};
+
+/* ---------- Helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const svg = (d) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
+const ico = (d) => svg(d).replace('<svg ', '<svg class="ico" ');
+const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.floor(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+const draw = (set, hex, view) => '<svg viewBox="' + view + '" aria-hidden="true">' +
+  ((view === set.view ? set.wagons : '') + set.art).replaceAll('{c}', hex).replaceAll('{d}', shade(hex, 0.72)).replaceAll('{e}', shade(hex, 0.75)) + '</svg>';
+const battery = (level) => '<span class="bat' + (level <= 20 ? ' low' : '') + '" role="img" aria-label="' + T('battery', { n: level }) + '"><svg viewBox="0 0 22 12" aria-hidden="true">' +
+  '<rect x=".75" y=".75" width="18" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.500"/><rect x="20" y="4" width="2" height="4" rx="1" fill="currentColor"/>' +
+  '<rect x="2.750" y="2.750" width="' + (14 * Math.max(level, 6) / 100).toFixed(1) + '" height="6.500" rx="1" fill="currentColor"/></svg>' + T('percent', { n: level }) + '</span>';
+// Elements with data-t get a text, elements with data-l an accessible label
+function translate(root) {
+  for (const el of root.querySelectorAll('[data-t]')) el.textContent = T(el.dataset.t);
+  for (const el of root.querySelectorAll('[data-l]')) el.setAttribute('aria-label', T(el.dataset.l));
+}
+let sayTimer = null;
+function say(text, good = false) {
+  for (const id of ['msg', 'gmsg']) {
+    $(id).textContent = text;
+    $(id).classList.toggle('good', good);
+  }
+  clearTimeout(sayTimer);
+  if (text) sayTimer = setTimeout(() => say(''), 8000);
+}
+
+/* ---------- Trains and storage ---------- */
+const trains = [];
+// A train is recognized by the MAC address of its hub, which never changes
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(trains.map(({ mac, name, color, icon, set, light, reversed, guard, loads, deviceId }) => ({ mac, name, color, icon, set, light, reversed, guard, loads2: loads, deviceId })))); }
+  catch (e) { say(T('saveFailed')); }
+}
+// Photos are stored separately so that a large picture cannot break saving the settings
+const photoKey = (t) => STORE + '-foto-' + t.mac;
+function loadPhoto(t) { try { t.photo = localStorage.getItem(photoKey(t)); } catch (e) {} }
+async function takePhoto(t, file) {
+  let image;
+  try { image = await createImageBitmap(file); }
+  catch (e) { alert(T('photoBad')); return; }
+  const scale = Math.min(1, 1000 / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(image.width * scale);
+  canvas.height = Math.round(image.height * scale);
+  canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  const data = canvas.toDataURL('image/jpeg', 0.8);
+  try { localStorage.setItem(photoKey(t), data); }
+  catch (e) { alert(T('photoBig')); return; }
+  t.photo = data;
+  setPicture(t, 'foto');
+}
+function setPicture(t, set) { t.set = set; save(); render(t); if (editing === t) drawPickers(); }
+
+// Picture of a train: the whole train, or only its locomotive (loco)
+function picture(t, loco) {
+  const set = SETS.find((x) => x.id === t.set);
+  if (set) return draw(set, COLORS[t.color].hex, loco ? set.loco : set.view);
+  if (t.set === 'foto' && t.photo) return '<img alt="" src="' + t.photo + '">';
+  return ico(ICONS[t.icon]);
+}
+const freeColor = () => Math.max(0, COLORS.findIndex((c, i) => !trains.some((t) => t.color === i)));
+const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, light: 0, reversed: false, lightPort: null, battery: null, connected: false, busy: false, queue: Promise.resolve(), ...data });
+
+/* ---------- Driving ---------- */
+function send(train, bytes) {
+  // Web Bluetooth allows only one write at a time, hence the queue
+  const data = new Uint8Array([bytes.length + 2, 0, ...bytes]);
+  const job = train.queue.then(() => train.characteristic.writeValueWithResponse(data));
+  train.queue = job.catch(() => {});
+  return job;
+}
+
+// Always sends only the latest speed. Changes are gradual, only a stop (hard) applies at once.
+async function drive(train) {
+  if (train.busy) return;
+  train.busy = true;
+  let errors = 0;
+  let last = performance.now() - 50;
+  while (train.connected && train.port !== null && train.sent !== train.speed) {
+    const now = performance.now();
+    const step = prefs.ramp ? Math.max(1, Math.round(prefs.ramp * Math.min(now - last, 200) / 1000)) : 200;
+    const from = train.sent ?? 0;
+    const power = train.hard ? train.speed : from + Math.max(-step, Math.min(step, train.speed - from));
+    last = now;
+    try {
+      await send(train, [0x81, train.port, 0x11, 0x51, 0x00, (train.reversed ? -power : power) & 0xff]);
+      train.sent = power;
+      errors = 0;
+      if (train.sent === train.speed) train.steady = performance.now();
+      else await pause(train, 50);
+    } catch (e) {
+      if (++errors >= 5) { say(T('sendFailed', { name: train.name })); break; }
+      await pause(train, 150);
+    }
+  }
+  train.busy = false;
+  render(train);
+}
+
+// Waiting between steps, which a stop interrupts at once
+const pause = (train, ms) => new Promise((resolve) => {
+  train.wake = resolve;
+  setTimeout(resolve, ms);
+});
+const clamp = (speed) => Math.max(-prefs.max, Math.min(prefs.max, speed));
+
+function setSpeed(train, speed, hard = false) {
+  train.speed = clamp(speed);
+  train.hard = hard;
+  train.over = 0;
+  if (speed !== 0) train.stuck = false;
+  if (hard && train.wake) train.wake();
+  render(train);
+  drive(train);
+}
+
+// Manual control always wins over a station stop
+function go(train, speed) { train.station = null; setSpeed(train, speed); }
+function halt(train) { train.station = null; setSpeed(train, 0, true); }
+const stopAll = () => trains.forEach(halt);
+
+// Station: brakes, waits and leaves at the original speed. A second tap leaves right away.
+function station(train) {
+  if (train.station) { go(train, train.station.speed); return; }
+  if (train.speed === 0) return;
+  train.station = { speed: train.speed, arrived: null };
+  setSpeed(train, 0);
+}
+
+function tick(train) {
+  if (train.station) {
+    if (!train.connected || train.port === null) { train.station = null; render(train); }
+    else if (train.sent === 0) {
+      train.station.arrived ??= performance.now();
+      if (performance.now() - train.station.arrived >= prefs.wait * 1000) go(train, train.station.speed);
+      else render(train);
+    }
+  }
+  watchLoad(train);
+}
+
+/* ---------- Stall detection ---------- */
+// Stuck = the motor draws clearly more current than usual at this speed. The usual value is learned while driving.
+function watchLoad(train) {
+  if (!train.guard || !train.connected || train.amps === null) return;
+  train.limit = null;
+  if (train.speed === 0 || train.sent !== train.speed || performance.now() - train.steady < 1000) {
+    train.avg = null;
+    train.over = 0;
+    writeLog(train, train.sent !== train.speed ? 'ramp' : '');
+    return;
+  }
+  train.avg = train.avg === null ? train.amps : train.avg * 0.6 + train.amps * 0.4;
+  const speed = Math.abs(train.speed);
+  const usual = train.loads[speed] || { ma: 0, n: 0 };
+  const learned = usual.n >= 15;
+  const extra = STALL.square * speed * speed;
+  train.limit = learned ? Math.min(STALL.max, usual.ma + extra) : STALL.max;
+  if (speed < STALL.from) { train.limit = null; writeLog(train, 'not watched'); return; }
+  if (train.avg > train.limit) {
+    train.over += 200;
+    if (train.over >= STALL.time) {
+      writeLog(train, 'STUCK, stopped');
+      halt(train);
+      train.stuck = true;
+      render(train);
+      say(T('stuckMsg', { name: train.name }));
+      if (navigator.vibrate) navigator.vibrate(300);
+    } else writeLog(train, 'over limit');
+    return;
+  }
+  train.over = 0;
+  // Learns quickly downwards, slowly and only a little upwards, so that a held train is not learned as normal
+  if (!learned) usual.ma += (train.avg - usual.ma) / (usual.n + 1);
+  else if (train.avg < usual.ma) usual.ma += (train.avg - usual.ma) * 0.2;
+  else if (train.avg < usual.ma + extra / 2) usual.ma += (train.avg - usual.ma) * 0.01;
+  usual.n = Math.min(usual.n + 1, 1000);
+  train.loads[speed] = usual;
+  if (usual.n === 15) save();
+  writeLog(train, learned ? '' : 'learning');
+}
+
+function writeLog(train, note) {
+  const usual = train.loads[Math.abs(train.speed)];
+  train.log.push([Date.now(), train.sent ?? 0, Math.round(train.amps), usual ? Math.round(usual.ma) : '', train.limit === null || train.limit === STALL.max ? '' : Math.round(train.limit), train.light, note]);
+  if (train.log.length > LOG_ROWS) train.log.shift();
+}
+
+// The log is always in English so that it can be attached to a GitHub issue
+function logText(train) {
+  const start = train.log[0][0];
+  const bySpeed = {};
+  for (const [, power, ma, , , , note] of train.log) if (note !== 'ramp') (bySpeed[Math.abs(power)] ??= []).push(ma);
+  const lines = Object.keys(bySpeed).map(Number).sort((x, y) => x - y).map((k) => {
+    const v = bySpeed[k].sort((x, y) => x - y);
+    const at = (part) => v[Math.min(v.length - 1, Math.floor(v.length * part))];
+    return [k, v.length, v[0], at(0.5), at(0.95), v[v.length - 1]].join(';');
+  });
+  return [APP + ' ' + VERSION + ', motor current log', 'battery: ' + train.battery + '%, ' + new Date(start).toISOString(),
+    'stall settings: ' + JSON.stringify(STALL), '', 'SUMMARY', 'speed;samples;min mA;median mA;95% mA;max mA', ...lines, '',
+    'TIMELINE', 'time s;speed;mA;usual mA;limit mA;lights;note',
+    ...train.log.map(([time, ...rest]) => [((time - start) / 1000).toFixed(1), ...rest].join(';'))].join('\n');
+}
+
+/* ---------- Files: log and backup ---------- */
+function download(file) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = file.name;
+  link.click();
+}
+// Returns true when shared or cancelled by the user
+async function share(file, title) {
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return true; }
+  } catch (e) { if (e.name === 'AbortError') return true; }
+  return false;
+}
+async function shareLog(train) {
+  if (!train.log.length) { alert(T('logEmpty')); return; }
+  const text = logText(train);
+  const file = new File([text], 'le-train-go-log.txt', { type: 'text/plain' });
+  if (await share(file, T('logTitle'))) return;
+  try { await navigator.clipboard.writeText(text); alert(T('logCopied')); } catch (e) { download(file); }
+}
+async function exportBackup() {
+  const data = { app: APP, version: VERSION, prefs, trains: trains.map(({ mac, name, color, icon, set, light, reversed, guard, photo }) => ({ mac, name, color, icon, set, light, reversed, guard, photo })) };
+  const file = new File([JSON.stringify(data)], 'le-train-go-backup.txt', { type: 'text/plain' });
+  if (!await share(file, T('exportTitle'))) download(file);
+}
+// The file may come from anywhere, so every value is checked before use
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) {}
+  if (!data || ![APP, 'LeTrainGo'].includes(data.app) || !Array.isArray(data.trains)) { alert(T('importBad')); return; }
+  const index = (value, list) => Number.isInteger(value) && value >= 0 && value < list.length;
+  const order = [];
+  for (const item of data.trains) {
+    if (!item || typeof item.mac !== 'string' || !/^([0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(item.mac)) continue;
+    let train = trains.find((t) => t.mac === item.mac);
+    if (!train) {
+      if (trains.length >= MAX_TRAINS) continue;
+      train = newTrain({ mac: item.mac, color: freeColor(), icon: 0, name: T('train', { n: trains.length + 1 }) });
+      trains.push(train);
+      createCard(train);
+    }
+    if (typeof item.name === 'string' && item.name.trim()) train.name = item.name.trim().slice(0, 20);
+    if (index(item.color, COLORS) && !trains.some((t) => t !== train && t.color === item.color)) train.color = item.color;
+    if (index(item.icon, ICONS)) train.icon = item.icon;
+    if ([0, 30, 100].includes(item.light)) train.light = item.light;
+    if (typeof item.guard === 'boolean') train.guard = item.guard;
+    if (typeof item.reversed === 'boolean' && item.reversed !== train.reversed) { halt(train); train.reversed = item.reversed; }
+    if (typeof item.photo === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(item.photo)) {
+      try { localStorage.setItem(photoKey(train), item.photo); train.photo = item.photo; } catch (e) { alert(T('photoBig')); }
+    }
+    if (item.set === null || SETS.some((x) => x.id === item.set) || (item.set === 'foto' && train.photo)) train.set = item.set;
+    if (train.connected) { setLed(train).catch(() => {}); setLight(train); setGuard(train); }
+    order.push(train);
+  }
+  trains.sort((x, y) => (order.indexOf(x) + 1 || 99) - (order.indexOf(y) + 1 || 99));
+  setPrefs(data.prefs);
+  save();
+  applyPrefs();
+  arrange();
+  alert(T('importDone', { n: trains.length }));
+}
+
+/* ---------- Bluetooth ---------- */
+const setGuard = (t) => t.connected
+  ? send(t, [0x41, CURRENT_PORT, 0x00, 3, 0, 0, 0, t.guard ? 1 : 0]).catch(() => {})
+  : Promise.resolve();
+const setLight = (t) => t.connected && t.lightPort !== null
+  ? send(t, [0x81, t.lightPort, 0x11, 0x51, 0x00, t.light]).catch(() => say(T('lightFailed', { name: t.name })))
+  : Promise.resolve();
+const setLed = (t) => send(t, [0x81, LED_PORT, 0x11, 0x51, 0x00, COLORS[t.color].led]);
+
+function onMessage(train, view) {
+  const type = view.getUint8(2);
+  if (type === 0x04) { // a device was attached or detached
+    const port = view.getUint8(3);
+    const event = view.getUint8(4);
+    if (port > 1) return;
+    if (event === 1 && MOTOR_TYPES.includes(view.getUint16(5, true))) {
+      train.port = port;
+      train.sent = null;
+      drive(train);
+    } else if (event === 1 && view.getUint16(5, true) === LIGHT_TYPE) {
+      train.lightPort = port;
+      if (train.mac) setLight(train);
+    } else if (event === 0 && port === train.lightPort) {
+      train.lightPort = null;
+    } else if (event === 0 && port === train.port) {
+      train.port = null;
+      train.speed = 0;
+      train.station = null;
+    }
+    render(train);
+  } else if (type === 0x45 && view.getUint8(3) === CURRENT_PORT) { // motor current
+    train.amps = view.getUint16(4, true) * 2444 / 4095;
+  } else if (type === 0x01 && view.getUint8(3) === 0x0d && view.getUint8(4) === 0x06) { // MAC address
+    const mac = Array.from({ length: 6 }, (_, i) => view.getUint8(5 + i).toString(16).padStart(2, '0')).join(':');
+    if (train.gotMac) train.gotMac(mac);
+  } else if (type === 0x01 && view.getUint8(3) === 0x06) { // battery
+    train.battery = view.getUint8(5);
+    render(train);
+  }
+}
+
+async function open(train) {
+  const server = await train.device.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE);
+  train.characteristic = await service.getCharacteristic(CHARACTERISTIC);
+  train.characteristic.oncharacteristicvaluechanged = (e) => onMessage(train, e.target.value);
+  Object.assign(train, { connected: true, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null, port: null, lightPort: null, queue: Promise.resolve() });
+  await train.characteristic.startNotifications();
+}
+
+// Once connected, matches the hub to a saved train or creates a new one
+async function pair() {
+  const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] });
+  const probe = newTrain({ device });
+  await open(probe);
+  const answer = new Promise((resolve, reject) => {
+    probe.gotMac = resolve;
+    setTimeout(() => reject(new Error(T('noAnswer'))), 4000);
+  });
+  await send(probe, [0x01, 0x0d, 0x05]);
+  const mac = await answer;
+  let train = trains.find((t) => t.mac === mac);
+  if (!train) {
+    if (trains.length >= MAX_TRAINS) {
+      device.gatt.disconnect();
+      say(T('full', { n: MAX_TRAINS }));
+      return;
+    }
+    train = newTrain({ mac, color: freeColor(), icon: 0, name: T('train', { n: trains.length + 1 }) });
+    trains.push(train);
+    createCard(train);
+    save();
+  }
+  const { characteristic, connected, port, lightPort, battery, queue } = probe;
+  Object.assign(train, { device, characteristic, connected, port, lightPort, battery, queue, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null });
+  characteristic.oncharacteristicvaluechanged = (e) => onMessage(train, e.target.value);
+  await ready(train);
+}
+
+async function ready(train) {
+  if (train.watch) { train.watch.abort(); train.watch = null; }
+  train.used = true;
+  if (train.deviceId !== train.device.id) { train.deviceId = train.device.id; save(); }
+  train.device.ongattserverdisconnected = () => {
+    train.connected = false;
+    train.speed = 0;
+    train.station = null;
+    if (train.wake) train.wake();
+    render(train);
+    setTimeout(() => waitFor(train), 3000); // let a hub that is turning off go silent first
+  };
+  await send(train, [0x01, 0x06, 0x02]);
+  await setLed(train);
+  await setLight(train);
+  if (train.guard) await setGuard(train);
+  render(train);
+  drive(train);
+}
+
+// Automatic connection works only when Chrome remembers permitted devices (the first address in FLAGS)
+const canRemember = () => !!(navigator.bluetooth && navigator.bluetooth.getDevices);
+let known = null; // how many devices Chrome remembers
+async function findKnown() {
+  if (!canRemember()) return;
+  try {
+    const devices = await navigator.bluetooth.getDevices();
+    known = devices.length;
+    for (const train of trains) {
+      if (train.connected) continue;
+      if (!train.device) train.device = devices.find((d) => d.id === train.deviceId) || null;
+      if (train.watch) { train.watch.abort(); train.watch = null; } // Chrome ends the search when the page is hidden
+      waitFor(train);
+      render(train);
+    }
+  } catch (e) { known = e.name; }
+}
+
+// Looks for a hub that is on. Connects as soon as it is heard, and also keeps trying without that (retry),
+// because on some devices Chrome never passes the announcement to the page.
+async function waitFor(train) {
+  const device = train.device;
+  if (!device || train.connected || train.watch || !trains.includes(train) || !canRemember()) return;
+  const watch = new AbortController();
+  Object.assign(train, { watch, heard: 0, tries: 0, since: Date.now(), lastTry: Date.now(), scan: 'yes', error: '' });
+  render(train);
+  if (!device.watchAdvertisements) { train.scan = 'unsupported'; return; }
+  device.addEventListener('advertisementreceived', () => { train.heard++; autoConnect(train); }, { signal: watch.signal });
+  try { await device.watchAdvertisements({ signal: watch.signal }); }
+  catch (e) { if (train.watch === watch) train.scan = e.name + ' ' + e.message; }
+}
+
+function retry() {
+  if (document.hidden || connecting || auto) return;
+  const gap = (t) => Date.now() - t.since < 60000 ? 3000 : 15000;
+  const next = trains.filter((t) => t.watch && !t.connected && Date.now() - t.lastTry > gap(t)).sort((x, y) => x.lastTry - y.lastTry)[0];
+  if (next) autoConnect(next);
+}
+
+let auto = null; // the train being connected automatically right now
+async function autoConnect(train) {
+  if (connecting || auto || train.connected || !train.device || !trains.includes(train)) return;
+  auto = train;
+  train.tries++;
+  const timer = setTimeout(() => train.device.gatt.disconnect(), 8000); // cancels a hanging attempt
+  try { await open(train); await ready(train); }
+  catch (e) { train.connected = false; train.error = e.name + ' ' + e.message; }
+  finally { clearTimeout(timer); train.lastTry = Date.now(); auto = null; render(train); }
+}
+
+function autoStatus(t) {
+  if (!canRemember()) return T('autoOff');
+  if (!t.device) return T('autoUnknown', { n: known });
+  if (!t.watch) return T('autoIdle');
+  return T('autoScan', { scan: ['yes', 'unsupported'].includes(t.scan) ? T(t.scan) : t.scan, heard: t.heard, tries: t.tries, error: t.error ? T('autoError', { error: t.error }) : '' });
+}
+
+let connecting = false;
+async function connectTrain(train) {
+  if (!navigator.bluetooth) { say(T('noBluetooth')); return; }
+  if (connecting) return;
+  connecting = true;
+  say(T('connectingMsg'), true);
+  try {
+    if (auto) auto.device.gatt.disconnect(); // connecting by hand has priority
+    if (train && train.device && train.used) { // it dropped out during play: try without the device list
+      try { await open(train); await ready(train); say(''); }
+      catch (e) { train.used = false; train.connected = false; say(T('again')); }
+    } else {
+      say('');
+      await pair();
+    }
+  } catch (e) {
+    if (e.name !== 'NotFoundError') say(T('connectFailed', { error: e.message }));
+  } finally {
+    connecting = false;
+    if (train && trains.includes(train)) render(train);
+    summary();
+  }
+}
+
+/* ---------- Cards ---------- */
+function createCard(t) {
+  const el = document.createElement('section');
+  el.className = 'card';
+  el.innerHTML = '<div class="row"><button type="button" class="badge" data-l="editTrain"></button><div class="title"><button type="button" class="name"></button><div class="info"><span class="num"></span><span class="state"></span><span class="speed"></span></div></div>' +
+    '<button type="button" class="lamp" hidden>' + svg(PATHS.lamp) + '</button>' +
+    '<button type="button" class="wait">' + svg(PATHS.clock) + '</button>' +
+    '<button type="button" class="sq halt" data-l="halt">■</button></div>' +
+    '<button type="button" class="pic" data-l="editTrain"></button>' +
+    '<div class="controls"><button type="button" class="step back">◀</button>' +
+    '<input type="range" value="0" data-l="speed">' +
+    '<button type="button" class="step fwd">▶</button>' +
+    '<button type="button" class="again" data-t="connect"></button></div>';
+  const q = (s) => el.querySelector(s);
+  t.el = el;
+  q('input').addEventListener('input', (e) => go(t, Number(e.target.value)));
+  q('.lamp').addEventListener('click', () => {
+    t.light = NEXT_LIGHT[t.light] ?? 0;
+    save();
+    render(t);
+    setLight(t);
+  });
+  q('.halt').addEventListener('click', () => halt(t));
+  q('.wait').addEventListener('click', () => station(t));
+  for (const s of ['.name', '.badge', '.pic']) q(s).addEventListener('click', () => openEdit(t));
+  q('.again').addEventListener('click', () => connectTrain(t));
+  q('.back').addEventListener('click', () => go(t, t.speed - prefs.step));
+  q('.fwd').addEventListener('click', () => go(t, t.speed + prefs.step));
+  $('list').appendChild(el);
+  translate(el);
+  render(t);
+}
+
+function render(t) {
+  if (!t.el) return; // the hub is still being paired
+  const color = COLORS[t.color].hex;
+  t.el.style.setProperty('--c', color);
+  const q = (s) => t.el.querySelector(s);
+  const look = [lang, t.set, t.color, t.icon, t.photo && t.photo.length].join();
+  if (t.look !== look) { // redrawn only when it changes, not on every slider move
+    t.look = look;
+    const set = SETS.find((x) => x.id === t.set);
+    const photo = t.set === 'foto' && !!t.photo;
+    q('.badge').innerHTML = picture(t, true);
+    q('.pic').innerHTML = picture(t, false);
+    q('.badge').className = 'badge' + (set || photo ? ' art' : '') + (photo ? ' photo' : '');
+    q('.pic').classList.toggle('photo', photo);
+    q('.num').textContent = set ? T('set', { n: set.num }) + ' · ' : '';
+  }
+  q('.name').textContent = t.name;
+  const waiting = t.station && t.station.arrived !== null;
+  const left = waiting ? Math.max(1, Math.ceil(prefs.wait - (performance.now() - t.station.arrived) / 1000)) : 0;
+  q('.speed').textContent = t.speed === 0 ? '' : (t.speed > 0 ? '▶' : '◀') + Math.abs(t.speed);
+  const state = !t.connected ? T(t.watch ? (t === auto ? 'connecting' : 'turnOn') : known !== null && !t.device ? 'connectOnce' : 'offline')
+    : t.port === null ? T('noMotor')
+    : t.stuck ? T('stuck')
+    : waiting ? T('departs', { n: left })
+    : t.station ? T('stopping')
+    : t.battery === null ? T('connected') : battery(t.battery);
+  if (t.state !== state) { t.state = state; q('.state').innerHTML = state; }
+  t.el.classList.toggle('stuck', t.stuck);
+  const wait = q('.wait');
+  wait.disabled = !t.station && t.speed === 0;
+  wait.classList.toggle('on', !!t.station);
+  wait.setAttribute('aria-label', t.station ? T('leaveNow') : T('station', { n: prefs.wait }));
+  const input = q('input');
+  input.min = -prefs.max;
+  input.max = prefs.max;
+  input.step = Math.min(prefs.step, 10);
+  input.value = t.speed;
+  input.disabled = !t.connected || t.port === null;
+  const pos = (t.speed + prefs.max) / (2 * prefs.max) * 100;
+  const from = Math.min(50, pos), to = Math.max(50, pos);
+  input.style.setProperty('--fill', 'linear-gradient(90deg,#33415a ' + from + '%,' + color + ' ' + from + '%,' + color + ' ' + to + '%,#33415a ' + to + '%)');
+  const lamp = q('.lamp');
+  lamp.hidden = !t.connected || t.lightPort === null;
+  lamp.dataset.level = t.light;
+  lamp.setAttribute('aria-label', T('lights', { level: T(t.light === 0 ? 'lightOff' : t.light === 100 ? 'lightFull' : 'lightLow') }));
+  q('.back').disabled = input.disabled || t.speed <= -prefs.max;
+  q('.fwd').disabled = input.disabled || t.speed >= prefs.max;
+  q('.back').setAttribute('aria-label', T('back', { n: prefs.step }));
+  q('.fwd').setAttribute('aria-label', T('forward', { n: prefs.step }));
+  q('.again').hidden = t.connected;
+  // The stop button is red as long as the motor turns or the train is about to leave a station
+  q('.halt').classList.toggle('go', t.connected && (t.speed !== 0 || !!t.sent || !!t.station));
+  t.el.classList.toggle('offline', !t.connected);
+  t.el.classList.toggle('moving', t.speed !== 0);
+  summary();
+}
+
+function summary() {
+  $('summary').textContent = trains.length ? T('moving', { n: trains.filter((t) => t.speed !== 0).length, all: trains.length }) : T('noTrain');
+  $('off').hidden = !trains.some((t) => t.connected);
+  $('add').hidden = trains.length >= 4; // four cards fill a phone, more trains are added in the settings
+  $('addmore').hidden = trains.length >= MAX_TRAINS;
+  $('app').classList.toggle('many', trains.length > 4);
+  if ($('guide').open) drawGuide();
+}
+
+/* ---------- Editing a train ---------- */
+let editing = null;
+async function stopFully(t) {
+  halt(t);
+  for (let i = 0; i < 20 && t.busy; i++) await new Promise((r) => setTimeout(r, 50));
+  await t.queue;
+}
+// Hub Actions 0x02, action 0x01 = switch the hub off. The hub then disconnects by itself.
+async function powerOff(t) {
+  if (!t.connected) return;
+  await stopFully(t);
+  try { await send(t, [0x02, 0x01]); } catch (e) {}
+  setTimeout(() => { if (t.connected) t.device.gatt.disconnect(); }, 3000);
+}
+
+function openEdit(t) {
+  editing = t;
+  $('ename').value = t.name;
+  $('reversed').checked = t.reversed;
+  $('guard').checked = t.guard;
+  showLoad();
+  $('offone').hidden = !t.connected;
+  drawPickers();
+  $('edit').showModal();
+}
+
+function drawPickers() {
+  const t = editing;
+  const button = (label, pressed, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pick';
+    b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', pressed);
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  $('colors').replaceChildren(...COLORS.map((c, i) => {
+    const b = button(T('colors')[i], t.color === i, () => {
+      t.color = i;
+      if (t.connected) setLed(t).catch(() => {});
+      save(); render(t); drawPickers();
+    });
+    b.style.background = c.hex;
+    b.disabled = trains.some((o) => o !== t && o.color === i);
+    return b;
+  }));
+  $('iconbox').hidden = SETS.some((x) => x.id === t.set) || (t.set === 'foto' && !!t.photo);
+  drawSets();
+  $('icons').replaceChildren(...ICONS.map((icon, i) => {
+    const b = button(T('icons')[i], t.icon === i, () => { t.icon = i; save(); render(t); drawPickers(); });
+    b.innerHTML = svg(icon);
+    return b;
+  }));
+}
+
+function drawSets() {
+  const t = editing;
+  const hex = COLORS[t.color].hex;
+  const current = SETS.some((x) => x.id === t.set) || (t.set === 'foto' && t.photo) ? t.set : null;
+  const rows = [
+    ...SETS.map((x) => ({ id: x.id, name: T('set_' + x.id), note: x.num, art: draw(x, hex, x.view) })),
+    { id: 'foto', name: T('photo'), note: T(!t.photo ? 'photoTake' : current === 'foto' ? 'photoChange' : 'photoSaved'), art: t.photo ? '<img alt="" src="' + t.photo + '">' : ico(PATHS.camera) },
+    { id: null, name: T('other'), note: T('otherNote'), art: ico(ICONS[t.icon]) }
+  ];
+  $('sets').style.setProperty('--c', hex);
+  $('choose').style.setProperty('--c', hex);
+  $('sets').replaceChildren(...rows.map((row) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'setrow';
+    b.setAttribute('aria-pressed', row.id === current);
+    b.innerHTML = '<span class="thumb">' + row.art + '</span><span>' + row.name + '<small>' + row.note + '</small></span>';
+    b.addEventListener('click', () => {
+      if (row.id === 'foto' && (!t.photo || current === 'foto')) $('photo').click();
+      else setPicture(t, row.id);
+    });
+    return b;
+  }));
+  const row = rows.find((x) => x.id === current);
+  $('choose').querySelector('.thumb').innerHTML = row.art;
+  $('chosen').innerHTML = row.name + '<small>' + T('tapToChange') + '</small>';
+}
+
+function showLoad() {
+  const t = editing;
+  $('auto').hidden = t.connected;
+  $('guardrow').hidden = !t.connected;
+  if (!t.connected) $('auto').textContent = T('auto', { status: autoStatus(t) });
+  const usual = t.loads[Math.abs(t.speed)];
+  $('load').textContent = !t.guard || !t.connected || t.amps === null ? T('guardNote')
+    : T('loadNow', { ma: Math.round(t.avg ?? t.amps) }) + (t.speed !== 0 && usual && usual.n >= 15 ? T('loadUsual', { ma: Math.round(usual.ma) }) + (t.limit ? T('loadLimit', { ma: Math.round(t.limit) }) : '') : '');
+}
+
+$('ename').addEventListener('input', () => {
+  editing.name = $('ename').value.trim() || editing.name;
+  save(); render(editing);
+});
+$('reversed').addEventListener('change', () => {
+  halt(editing); // stop first, so the motor does not jerk into the opposite direction
+  editing.reversed = $('reversed').checked;
+  save();
+});
+$('guard').addEventListener('change', () => {
+  editing.guard = $('guard').checked;
+  editing.loads = {}; // switching it on starts learning again
+  editing.amps = null;
+  editing.over = 0;
+  setGuard(editing);
+  save();
+  showLoad();
+});
+$('choose').addEventListener('click', () => { drawSets(); $('picker').showModal(); });
+$('photo').addEventListener('change', async () => {
+  const file = $('photo').files[0];
+  $('photo').value = '';
+  if (file && editing) await takePhoto(editing, file);
+});
+$('offone').addEventListener('click', () => { $('edit').close(); powerOff(editing); });
+$('share').addEventListener('click', () => shareLog(editing));
+$('remove').addEventListener('click', async () => {
+  const t = editing;
+  if (!confirm(T('removeAsk', { name: t.name }))) return;
+  $('edit').close();
+  if (t.connected) {
+    await stopFully(t);
+    t.device.gatt.disconnect();
+  }
+  trains.splice(trains.indexOf(t), 1);
+  if (t.watch) t.watch.abort();
+  if (t.device && t.device.forget) t.device.forget().catch(() => {});
+  t.el.remove();
+  try { localStorage.removeItem(photoKey(t)); } catch (e) {}
+  save();
+  summary();
+});
+
+/* ---------- Settings ---------- */
+function applyPrefs() {
+  try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) { say(T('saveFailed')); }
+  pickLang();
+  document.documentElement.lang = lang;
+  translate(document);
+  for (const t of trains) {
+    if (Math.abs(t.speed) > prefs.max) setSpeed(t, t.speed);
+    if (t.station) t.station.speed = clamp(t.station.speed);
+    render(t);
+  }
+  summary();
+  if ($('settings').open) drawSettings();
+}
+
+function drawSettings() {
+  const label = {
+    lang: (v) => v === 'auto' ? T('langAuto') : LANGUAGES[v],
+    max: (v) => T('percent', { n: v }), step: (v) => T('percent', { n: v }),
+    ramp: (v) => T(v === 30 ? 'rampSlow' : v === 60 ? 'rampNormal' : 'rampNone'),
+    wait: (v) => T('seconds', { n: v })
+  };
+  for (const select of document.querySelectorAll('#settings select')) {
+    const key = select.dataset.pref;
+    select.replaceChildren(...PREF_OPTIONS[key].map((v, i) => new Option(label[key](v), i, false, v === prefs[key])));
+  }
+  $('autostate').textContent = T(canRemember() ? 'autoOn' : 'autoNot');
+  $('version').textContent = T('version', { v: VERSION });
+  $('checked').textContent = '';
+  drawOrder();
+}
+for (const select of document.querySelectorAll('#settings select')) {
+  select.addEventListener('change', () => {
+    prefs[select.dataset.pref] = PREF_OPTIONS[select.dataset.pref][select.value];
+    applyPrefs();
+  });
+}
+
+// Puts the cards into the order of the list. Only moves what is out of place, so a slider being held is not interrupted.
+function arrange() {
+  trains.forEach((t, i) => { if ($('list').children[i] !== t.el) $('list').insertBefore(t.el, $('list').children[i] || null); });
+  if ($('settings').open) drawOrder();
+}
+function move(from, to) {
+  if (to < 0 || to >= trains.length) return;
+  trains.splice(to, 0, ...trains.splice(from, 1));
+  save();
+  arrange();
+}
+function drawOrder() {
+  $('orderbox').hidden = trains.length < 2;
+  $('order').replaceChildren(...trains.map((t, i) => {
+    const row = document.createElement('div');
+    row.className = 'orow';
+    row.style.setProperty('--c', COLORS[t.color].hex);
+    row.innerHTML = '<span class="grip">≡</span><span class="mini">' + picture(t, true) + '</span><span class="oname"></span><button type="button" class="up">▲</button><button type="button" class="down">▼</button>';
+    const q = (s) => row.querySelector(s);
+    q('.oname').textContent = t.name;
+    q('.up').setAttribute('aria-label', T('up', { name: t.name }));
+    q('.down').setAttribute('aria-label', T('down', { name: t.name }));
+    q('.grip').title = T('drag', { name: t.name });
+    q('.up').disabled = i === 0;
+    q('.down').disabled = i === trains.length - 1;
+    q('.up').addEventListener('click', () => { move(i, i - 1); focusRow(i - 1, '.up'); });
+    q('.down').addEventListener('click', () => { move(i, i + 1); focusRow(i + 1, '.down'); });
+    q('.grip').addEventListener('pointerdown', (e) => dragRow(e, t, row));
+    return row;
+  }));
+}
+function focusRow(i, button) {
+  const row = $('order').children[i];
+  const b = row.querySelector(button);
+  (b.disabled ? row.querySelector('button:not(:disabled)') : b).focus();
+}
+// The dragged row stays in the page and its neighbors jump over it: moving the row itself would end the drag
+function dragRow(e, t, row) {
+  e.preventDefault();
+  const grip = e.target;
+  grip.setPointerCapture(e.pointerId);
+  row.classList.add('drag');
+  const middle = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+  const onMove = (ev) => {
+    const above = row.previousElementSibling, below = row.nextElementSibling;
+    if (above && ev.clientY < middle(above)) row.after(above);
+    else if (below && ev.clientY > middle(below)) row.before(below);
+  };
+  const onEnd = () => {
+    grip.removeEventListener('pointermove', onMove);
+    const to = [...$('order').children].indexOf(row);
+    move(trains.indexOf(t), to);
+    drawOrder();
+  };
+  grip.addEventListener('pointermove', onMove);
+  grip.addEventListener('lostpointercapture', onEnd, { once: true });
+}
+
+$('gear').addEventListener('click', () => { drawSettings(); $('settings').showModal(); });
+$('openguide').addEventListener('click', () => { $('settings').close(); openGuide(0); });
+$('openauto').addEventListener('click', () => { $('settings').close(); openGuide(4); });
+$('addmore').addEventListener('click', () => { $('settings').close(); connectTrain(null); });
+$('export').addEventListener('click', exportBackup);
+$('import').addEventListener('click', () => $('backup').click());
+$('backup').addEventListener('change', async () => {
+  const file = $('backup').files[0];
+  $('backup').value = '';
+  if (file) await importBackup(file);
+});
+$('check').addEventListener('click', async () => {
+  $('checked').textContent = T('checking');
+  const found = await checkUpdate();
+  $('checked').textContent = found === null ? T('checkFailed') : found ? T('updateReady', { v: found }) : T('latest');
+});
+
+/* ---------- Guide ---------- */
+let installEvent = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if ($('guide').open) drawGuide(); });
+addEventListener('appinstalled', () => { installEvent = null; installed = true; if ($('guide').open) drawGuide(); });
+let installed = matchMedia('(display-mode: standalone)').matches;
+let bluetoothOn = true;
+let page = 0;
+
+const list = (items) => '<ol>' + items.map((x) => '<li>' + x + '</li>').join('') + '</ol>';
+const act = (name, text) => '<button type="button" class="action" data-act="' + name + '">' + text + '</button>';
+const legend = (icon, text) => '<div class="legend"><span class="key">' + icon + '</span><span>' + text + '</span></div>';
+const copyRow = (address) => '<div class="copy"><code>' + address + '</code><button type="button">' + T('copy') + '</button></div>';
+function bluetoothStatus() {
+  if (navigator.bluetooth) return bluetoothOn ? ['ok', 'btOk'] : ['no', 'btOff'];
+  if (!isSecureContext) return ['no', 'btHttps'];
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  return ['no', ios ? 'btIos' : 'btNone'];
+}
+const PAGES = [
+  () => '<div class="hero">' + draw(SETS[0], COLORS[0].hex, SETS[0].view) + '</div><h2>' + T('g1') + '</h2><p>' + T('g1a', { n: MAX_TRAINS }) + '</p><p>' + T('g1b') + '</p>' +
+    '<div class="langs">' + Object.entries(LANGUAGES).map(([id, name]) => '<button type="button" data-lang="' + id + '" aria-pressed="' + (id === lang) + '">' + name + '</button>').join('') + '</div>',
+  () => { const [css, key] = bluetoothStatus(); return '<h2>' + T('g2') + '</h2><ul><li>' + T('g2a') + '</li><li>' + T('g2b') + '</li><li>' + T('g2c') + '</li></ul><p class="' + css + '">' + T(key) + '</p>'; },
+  () => '<h2>' + T('g3') + '</h2>' + list([T('g3a'), T('g3b'), T('g3c')]) + act('add', T('g3btn')) + '<div id="gtrains"></div>' +
+    (trains.some((t) => t.connected) ? act('edit', T('g3edit')) : ''),
+  () => '<h2>' + T('g4') + '</h2>' + legend('◀ ▶', T('g4a')) + legend('<i class="red">■</i>', T('g4b')) + legend(svg(PATHS.clock), T('g4c')) + legend(svg(PATHS.lamp), T('g4d')) + legend('<i class="red">STOP</i>', T('g4e')) + '<p>' + T('g4f') + '</p>',
+  () => '<h2>' + T('g5') + '</h2><p>' + T('g5a') + '</p><p class="' + (canRemember() ? 'ok' : 'no') + '">' + T(canRemember() ? 'flagOn' : 'flagOff') + '</p>' + list([T('g5b'), T('g5c'), T('g5d')]) + FLAGS.map(copyRow).join(''),
+  () => '<h2>' + T('g6') + '</h2><p>' + T('g6a') + '</p>' + (installed ? '<p class="ok">' + T('g6ok') + '</p>' : installEvent ? act('install', T('g6btn')) : '<p>' + T('g6b') + '</p>') + '<p>' + T('g6end') + '</p>'
+];
+let guideHtml = '';
+function drawGuide() {
+  const html = PAGES[page]();
+  if (html !== guideHtml) { guideHtml = html; $('gbody').innerHTML = html; }
+  if ($('gtrains')) $('gtrains').replaceChildren(...trains.filter((t) => t.connected).map((t) => {
+    const p = document.createElement('p');
+    p.className = 'ok';
+    p.textContent = '✓ ' + t.name;
+    return p;
+  }));
+  $('gdots').innerHTML = PAGES.map((_, i) => '<i' + (i === page ? ' class="on"' : '') + '></i>').join('');
+  $('gdots').setAttribute('aria-label', T('stepOf', { n: page + 1, all: PAGES.length }));
+  const last = page === PAGES.length - 1;
+  $('gprev').textContent = T(page ? 'prev' : 'skip');
+  $('gnext').textContent = T(last ? 'finish' : 'next');
+}
+function openGuide(at) {
+  page = at;
+  guideHtml = '';
+  drawGuide();
+  $('guide').showModal(); $('gnext').focus({ preventScroll: true });
+  if (navigator.bluetooth && navigator.bluetooth.getAvailability) {
+    navigator.bluetooth.getAvailability().then((on) => { bluetoothOn = on; drawGuide(); }).catch(() => {});
+  }
+}
+$('gprev').addEventListener('click', () => { if (page) { page--; drawGuide(); } else $('guide').close(); });
+$('gnext').addEventListener('click', () => { if (page < PAGES.length - 1) { page++; drawGuide(); $('guide').scrollTop = 0; } else $('guide').close(); });
+$('guide').addEventListener('close', () => { try { localStorage.setItem(GUIDE_SEEN, '1'); } catch (e) {} });
+$('gbody').addEventListener('click', async (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  if (button.dataset.lang) { prefs.lang = button.dataset.lang; applyPrefs(); }
+  if (button.dataset.act === 'add') connectTrain(null);
+  if (button.dataset.act === 'edit') openEdit(trains.filter((t) => t.connected).pop());
+  if (button.dataset.act === 'install' && installEvent) { installEvent.prompt(); installEvent = null; }
+  if (button.parentElement.className === 'copy') {
+    const code = button.parentElement.querySelector('code');
+    try { await navigator.clipboard.writeText(code.textContent); button.textContent = T('copied'); }
+    catch (err) { getSelection().selectAllChildren(code); button.textContent = T('selected'); }
+    setTimeout(() => { button.textContent = T('copy'); }, 2500);
+  }
+});
+
+/* ---------- Updates ---------- */
+// An installed app is usually only woken from the background, never loaded again, so it has to ask for a new version itself.
+let newVersion = null;
+let lastCheck = 0;
+const newer = (a, b) => {
+  const x = a.split('.').map(Number), y = b.split('.').map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+};
+// Returns the new version, '' when there is none, or null when it could not find out
+async function checkUpdate() {
+  lastCheck = Date.now();
+  try {
+    const answer = await fetch('index.html?check=' + Date.now(), { cache: 'no-store' });
+    const found = answer.ok && /const VERSION = '(\d+\.\d+\.\d+)'/.exec(await answer.text());
+    if (!found) return null;
+    newVersion = newer(found[1], VERSION) ? found[1] : null;
+  } catch (e) { return null; }
+  $('update').hidden = !newVersion;
+  if (newVersion) $('newversion').textContent = T('updateReady', { v: newVersion });
+  return newVersion || '';
+}
+async function applyUpdate() {
+  try { sessionStorage.setItem('vlaky-tried', newVersion); } catch (e) {}
+  stopAll();
+  await Promise.all(trains.filter((t) => t.connected).map(stopFully));
+  try {
+    const worker = await navigator.serviceWorker.getRegistration();
+    if (worker) await Promise.race([worker.update(), new Promise((r) => setTimeout(r, 3000))]);
+  } catch (e) {}
+  location.reload();
+}
+// Nobody is playing yet: update without asking, but only once per version, so a stale server copy cannot cause a loop
+async function autoUpdate() {
+  if (!await checkUpdate()) return;
+  let tried = null;
+  try { tried = sessionStorage.getItem('vlaky-tried'); } catch (e) {}
+  if (tried !== newVersion && !connecting && !trains.some((t) => t.connected) && !document.querySelector('dialog[open]')) applyUpdate();
+}
+$('updatenow').addEventListener('click', applyUpdate);
+
+/* ---------- Start ---------- */
+for (const button of document.querySelectorAll('.closer')) button.addEventListener('click', () => button.closest('dialog').close());
+$('add').addEventListener('click', () => connectTrain(null));
+$('stop').addEventListener('click', stopAll);
+$('off').addEventListener('click', () => { if (confirm(T('endPlayAsk'))) trains.forEach(powerOff); });
+setInterval(() => {
+  trains.forEach(tick);
+  retry();
+  if ($('edit').open) showLoad();
+}, 200);
+setInterval(() => { if (!document.hidden && Date.now() - lastCheck > 30 * 60000) autoUpdate(); }, 60000);
+try {
+  for (const data of JSON.parse(localStorage.getItem(STORE)) || []) {
+    const train = newTrain({ ...data, loads: data.loads2 || {} });
+    loadPhoto(train);
+    trains.push(train);
+    createCard(train);
+  }
+} catch (e) {}
+applyPrefs();
+findKnown();
+try {
+  const last = localStorage.getItem(LAST_VERSION);
+  if (last !== VERSION) {
+    if (last || trains.length) say(T('updated', { v: VERSION }), true);
+    localStorage.setItem(LAST_VERSION, VERSION);
+  }
+  if (!trains.length && !localStorage.getItem(GUIDE_SEEN)) openGuide(0);
+} catch (e) {}
+autoUpdate();
+
+// Screen off or another app in front = stop everything
+const keepAwake = async () => { try { await navigator.wakeLock.request('screen'); } catch (e) {} };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopAll(); return; }
+  keepAwake();
+  findKnown();
+  if (Date.now() - lastCheck > 60000) autoUpdate();
+});
+keepAwake();
+// Phones stay upright, tablets may rotate
+if (Math.min(screen.width, screen.height) < 600 && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<p align="center">
+  <a href="https://letraingo.app/"><img src="docs/images/banner.jpg" alt="A red brick-built freight locomotive and the Le Train Go logo" width="100%"></a>
+</p>
+
+<p align="center">
+  <a href="https://letraingo.app/play/"><img src="https://img.shields.io/badge/▶_Play-free_in_your_browser-E3000F?style=for-the-badge&labelColor=FFD400" alt="Play"></a>
+  &nbsp;
+  <a href="https://letraingo.app/"><img src="https://img.shields.io/badge/Web-letraingo.app-006CB7?style=for-the-badge" alt="Website letraingo.app"></a>
+</p>
+
+<p align="center">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-FF7A00" alt="Version 1.2.0"></a>
+  <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
+  <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
+</p>
+
+<p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a></p>
+
+**Le Train Go** drives Powered Up trains from an Android phone or tablet, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
+
+> **Fan project.** LEGO® and Powered Up are trademarks of the LEGO Group of companies which does not sponsor, authorize or endorse this project.
+
+**Contents:** [What it does](#what-it-does) · [How it looks](#how-it-looks) · [Supported trains](#supported-trains) · [Getting started](#getting-started) · [Questions](#questions) · [Privacy](#privacy) · [Languages](#languages) · [For developers](#for-developers)
+
+## What it does
+
+- 🚂 **Up to six trains at once**, each with its own control, color and picture. Four fit on a phone without scrolling.
+- 🎚️ **Smooth starting and braking** with a slider or buttons in steps of 5, 10 or 20 %.
+- 🛑 **Immediate stop** for one train or for all of them.
+- 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
+- 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
+- 🧒 **Top speed limit** for younger children.
+- 📴 **Automatic stop** when the screen turns off or another app opens.
+- 🔋 **Battery level** of every train, and the hub can be turned off from the app.
+- 📷 **A drawing by set**, or your own photo of the train.
+- 💾 **Backup** for moving to another device.
+
+## How it looks
+
+<p align="center"><img src="docs/images/tablet.png" alt="Six trains on a tablet" width="100%"></p>
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/images/phone.png" alt="Four trains on a phone"><br><sub><b>Phone</b>: four trains without scrolling</sub></td>
+    <td width="33%"><img src="docs/images/guide.png" alt="First start guide"><br><sub><b>Guide</b> on the first start</sub></td>
+    <td width="33%"><img src="docs/images/settings.png" alt="Settings"><br><sub><b>Settings</b>: speed, station stop, order</sub></td>
+  </tr>
+</table>
+
+You can try the control without a train right on [letraingo.app](https://letraingo.app/).
+
+## Supported trains
+
+| Set | Train | Hub and motor |
+|---|---|---|
+| [**60337**](https://www.lego.com/service/building-instructions/60337) | Express Passenger Train | in the box |
+| [**60336**](https://www.lego.com/service/building-instructions/60336) | Freight Train | in the box |
+| [**60470**](https://www.lego.com/service/building-instructions/60470) | Explorers’ Arctic Polar Express Train | in the box |
+| [**60508**](https://www.lego.com/service/building-instructions/60508) | Police Train Heist | in the box |
+| [**60198**](https://www.lego.com/service/building-instructions/60198) | Cargo Train | in the box |
+| [**60197**](https://www.lego.com/service/building-instructions/60197) | Passenger Train | in the box |
+| [**71044**](https://www.lego.com/service/building-instructions/71044) | Disney Train and Station | in the box |
+| [**60509**](https://www.lego.com/service/building-instructions/60509) | Harbor Freight Train with Crane & Truck | add 88009 + 88011 |
+| [**60511**](https://www.lego.com/service/building-instructions/60511) | Vintage Steam Train | add 88009 + 88011 |
+| [**10277**](https://www.lego.com/service/building-instructions/10277) | Crocodile Locomotive | add 88009 + 88013 |
+
+Any model of your own with hub **88009** and motor **88011** works too. More motors are listed on the [website](https://letraingo.app/#sets).
+
+## Getting started
+
+1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome on Android. The guide starts by itself.
+2. Press the green button on the hub, tap **Connect a train** and pick the hub from the list.
+3. Tap the picture of the train to set its name, color and picture.
+
+A train listens to one device at a time. Close the app on the others and keep the original remote off.
+
+## Questions
+
+<details>
+<summary><b>Which devices work?</b></summary>
+
+Android phones and tablets with Chrome, and Windows or macOS computers with Chrome or Edge. iPhone and iPad are not supported, Safari and Chrome have no access to Bluetooth there.
+</details>
+
+<details>
+<summary><b>Do I have to connect the trains every time?</b></summary>
+
+Chrome normally forgets Bluetooth devices when the page closes. With two settings on, saved trains connect by themselves. The guide in the app shows the steps:
+
+```
+chrome://flags/#enable-web-bluetooth-new-permissions-backend
+chrome://flags/#enable-experimental-web-platform-features
+```
+
+These settings are experimental and Chrome may change them. Everything else works without them.
+</details>
+
+<details>
+<summary><b>What if Bluetooth disconnects during a ride?</b></summary>
+
+The app can no longer stop the train. Use the green button on the hub or lift the train off the track.
+</details>
+
+<details>
+<summary><b>Do older trains work?</b></summary>
+
+Not those with Power Functions (infrared), 9 V or DUPLO. A train for the standard track can be fitted with hub 88009 and motor 88011.
+</details>
+
+## Privacy
+
+The app talks only to the trains and to the server it was loaded from. Names, photos and settings stay in the browser. Nothing is measured or tracked.
+
+## Languages
+
+The app and the website speak eight languages. Each of them is one file in [`translations`](translations), and you can add another one right on GitHub without programming. See [Translating](docs/translating.md).
+
+## Bugs and ideas
+
+Is your train missing, does something not work, or do you have an idea? Write to [Issues](https://github.com/Pnaky/LeTrainGo/issues). The project is made in free time, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How the project is made
+
+I develop it together with [Claude Code](https://claude.com/claude-code), an AI coding assistant by Anthropic. I decide what the app should do and how it should look, and I try it at home on the tracks.
+
+## For developers
+
+| Folder | Content |
+|---|---|
+| [`site/play`](site/play) | the app: four files, no build step |
+| [`site`](site) | the website letraingo.app |
+| [`translations`](translations) | texts, one file per language |
+| [`tools`](tools) | train drawings, languages and 3D pictures |
+| [`tests`](tests) | tests with simulated hubs |
+
+Details: [development and publishing](docs/development.md) · [hub protocol](docs/protocol.md) · [changes](CHANGELOG.md).
+
+## License
+
+Copyright (c) 2026 [Jan Pňakovič](https://www.janpnakovic.cz/en/)
+
+[MIT](LICENSE). The drawings and the pictures of trains are original, set numbers only identify compatible products. Font [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License.

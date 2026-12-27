@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+.DS_Store
+tools/pictures/assets/
+tools/pictures/app/
+tools/pictures/*.png
+tools/pictures/*.ttf
+tools/pictures/home.json

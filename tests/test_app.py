@@ -1,0 +1,349 @@
+import pytest
+import json
+import re
+
+
+def powers(page, n):
+    return page.evaluate("n => fake.log.filter(x => x.n === n && x.power !== null).map(x => x.power)", n)
+
+
+def names(page):
+    return page.locator('.name').all_inner_texts()
+
+
+def fits(page):
+    """Nothing sticks out of its card, no sideways scrolling."""
+    return page.evaluate("""() => {
+      const box = e => e.getBoundingClientRect(), bad = [];
+      document.querySelectorAll('.card').forEach((c, i) => { const b = box(c); c.querySelectorAll('button,input,.info').forEach(e => {
+        if (e.offsetHeight && getComputedStyle(e).visibility !== 'hidden') { const q = box(e); if (q.bottom > b.bottom + 1 || q.right > b.right + 1) bad.push(i + e.className); } }); });
+      if (document.documentElement.scrollWidth > innerWidth) bad.push('sideways');
+      return bad; }""")
+
+
+# --- driving ---
+
+def test_speed_changes_smoothly_and_stop_is_immediate(start):
+    page = start(trains=1)
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function("fake.log.some(x => x.power === 60)")
+    ramp = powers(page, 1)
+    assert max(b - a for a, b in zip([0] + ramp, ramp)) <= 13
+    page.click('.halt')
+    page.wait_for_timeout(150)
+    assert powers(page, 1)[-1] == 0 and powers(page, 1)[-2] == 60
+
+
+def test_stop_button_is_red_only_while_the_train_moves(start):
+    page = start(trains=2)
+    color = lambda i: page.evaluate("i => getComputedStyle(document.querySelectorAll('.halt')[i]).backgroundColor", i)
+    red = 'rgb(211, 47, 47)'
+    assert color(0) != red
+    page.locator('.fwd').nth(0).click()
+    assert color(0) == red and color(1) != red
+    page.locator('.back').nth(0).click()  # slowing down, the motor still turns
+    assert color(0) == red
+    page.wait_for_timeout(600)
+    assert color(0) != red
+
+
+def test_stop_all_and_hidden_page_stop_every_train(start):
+    page = start(trains=2)
+    for stop in ("document.querySelector('#stop').click()",
+                 "Object.defineProperty(document, 'hidden', { value: true, configurable: true }), document.dispatchEvent(new Event('visibilitychange')), delete document.hidden"):
+        for i in (0, 1):
+            page.locator('input[type=range]').nth(i).fill('40')
+        page.wait_for_timeout(900)
+        page.evaluate(stop)
+        page.wait_for_timeout(200)
+        assert powers(page, 1)[-1] == 0 and powers(page, 2)[-1] == 0
+
+
+def test_station_stop_leaves_by_itself(start):
+    page = start(trains=1)
+    page.click('#gear')
+    page.locator('[data-pref=wait]').select_option(label='5 s')
+    page.locator('#settings .closer').click()
+    page.locator('input[type=range]').fill('30')
+    page.wait_for_timeout(700)
+    page.click('.wait')
+    page.wait_for_timeout(1500)
+    assert 'odjezd za' in page.inner_text('.state') and powers(page, 1)[-1] == 0
+    page.wait_for_timeout(5500)
+    assert powers(page, 1)[-1] == 30
+
+
+def test_battery_stays_in_place_when_the_train_starts(start):
+    page = start(trains=1)
+    place = "(() => { const b = document.querySelector('.bat').getBoundingClientRect(); return [b.left, b.top, b.right]; })()"
+    before = page.evaluate(place)
+    page.locator('input[type=range]').fill('-100')
+    assert page.evaluate(place) == before and fits(page) == []
+
+
+def test_held_train_is_stopped_and_free_train_is_not(start):
+    page = start(trains=1)
+    page.click('.badge')
+    page.click('#guardrow')
+    page.click('#done')
+    page.locator('input[type=range]').fill('40')
+    page.wait_for_timeout(6500)
+    assert powers(page, 1)[-1] == 40
+    page.evaluate('fake.stall = 1')
+    page.wait_for_function("document.querySelector('.stuck')", timeout=4000)
+    assert powers(page, 1)[-1] == 0
+
+
+# --- settings ---
+
+def test_top_speed_limits_slider_buttons_and_a_running_train(start):
+    page = start(trains=1)
+    page.locator('input[type=range]').fill('100')
+    page.click('#gear')
+    page.locator('[data-pref=max]').select_option(label='40 %')
+    page.locator('[data-pref=step]').select_option(label='20 %')
+    page.locator('#settings .closer').click()
+    assert page.inner_text('.speed') == '▶40' and page.locator('.fwd').is_disabled()
+    page.wait_for_timeout(1500)
+    assert powers(page, 1)[-1] == 40
+    for _ in range(4):
+        if page.locator('.back').is_enabled():
+            page.click('.back')
+    assert page.inner_text('.speed') == '◀40'
+    page.reload()
+    assert page.get_attribute('input[type=range]', 'max') == '40'
+
+
+def test_language_follows_the_device_and_can_be_changed(start):
+    page = start(trains=1, lang='en-US')
+    assert page.inner_text('#stop') == 'STOP ALL' and names(page) == ['Train 1']
+    page.click('#gear')
+    page.locator('[data-pref=lang]').select_option(label='Čeština')
+    assert page.inner_text('#settings h2') == 'Nastavení' and page.inner_text('#stop') == 'STOP VŠEM'
+    page.reload()
+    assert page.inner_text('#stop') == 'STOP VŠEM' and page.get_attribute('html', 'lang') == 'cs'
+
+
+def test_every_language_fits_the_phone(start):
+    page = start(trains=1, lang='en-US')
+    page.click('#gear')
+    for code, name in page.evaluate('Object.entries(LANGUAGES)'):
+        page.locator('[data-pref=lang]').select_option(label=name)
+        assert page.get_attribute('html', 'lang') == code
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#settings button, #settings label, #stop')].every((e) => e.scrollWidth <= e.clientWidth + 1)"), code
+
+
+def test_order_can_be_changed_by_buttons_and_dragging(start):
+    page = start(trains=3)
+    page.click('#gear')
+    page.locator('.orow .down').nth(0).click()
+    assert names(page) == ['Vlak 2', 'Vlak 1', 'Vlak 3']
+    page.locator('.grip').nth(2).scroll_into_view_if_needed()
+    a, b = page.locator('.grip').nth(2).bounding_box(), page.locator('.grip').nth(0).bounding_box()
+    page.mouse.move(a['x'] + 20, a['y'] + 25)
+    page.mouse.down()
+    for step in range(1, 11):
+        page.mouse.move(a['x'] + 20, a['y'] + 25 + (b['y'] - a['y'] - 10) * step / 10)
+    page.mouse.up()
+    assert names(page) == ['Vlak 3', 'Vlak 2', 'Vlak 1']
+    page.reload()
+    assert names(page) == ['Vlak 3', 'Vlak 2', 'Vlak 1']
+
+
+def test_backup_moves_trains_to_another_device(start, tmp_path):
+    page = start(trains=2)
+    page.locator('.badge').nth(1).click()
+    page.fill('#ename', 'Expres <b>')
+    page.click('#choose')
+    page.locator('#sets .setrow').nth(0).click()
+    page.click('#picked')
+    page.click('#done')
+    page.click('#gear')
+    page.locator('.orow .down').nth(0).click()
+    with page.expect_download() as download:
+        page.click('#export')
+    file = tmp_path / 'backup.txt'
+    download.value.save_as(file)
+
+    other = start()
+    other.click('#gear')
+    other.set_input_files('#backup', file)
+    other.wait_for_function("document.querySelectorAll('.card').length === 2")
+    assert names(other) == ['Expres <b>', 'Vlak 1'] and other.locator('.num').nth(0).text_content() == 'set 60337 · '
+
+    bad = {'app': 'LeTrainGo', 'trains': [{'mac': '<img>'}, {'mac': '01:02:03:04:05:09', 'color': 99, 'set': 'x', 'photo': 'javascript:1', 'name': 5}], 'prefs': {'max': 5000}}
+    file.write_text(json.dumps(bad))
+    other.set_input_files('#backup', file)
+    other.wait_for_function("document.querySelectorAll('.card').length === 3")
+    assert other.evaluate('[prefs.max, trains[0].photo, trains[0].set, trains[0].name]') == [100, None, None, 'Vlak 3']
+    file.write_text('nonsense')
+    other.set_input_files('#backup', file)
+    other.wait_for_timeout(200)
+    assert 'není záloha' in other.dialogs[-1]
+
+
+# --- guide ---
+
+def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
+    page = start(guide=True)
+    assert page.locator('#guide').is_visible()
+    page.click('[data-lang=en]')
+    assert page.inner_text('#gbody h2') == 'Welcome!'
+    page.click('[data-lang=cs]')
+    page.click('#gnext')
+    page.wait_for_selector('#gbody .ok')
+    page.click('#gnext')
+    page.click('[data-act=add]')
+    page.wait_for_selector('#gtrains p')
+    assert page.inner_text('#gtrains') == '✓ Vlak 1'
+    page.click('[data-act=edit]')
+    page.fill('#ename', 'Expres')
+    page.click('#done')
+    assert page.inner_text('#gtrains') == '✓ Expres'
+    page.click('#gnext')
+    page.click('#gnext')
+    page.locator('.copy button').nth(0).click()
+    page.wait_for_timeout(100)
+    assert page.evaluate('navigator.clipboard.readText()') == 'chrome://flags/#enable-web-bluetooth-new-permissions-backend'
+    page.click('#gnext')
+    page.click('#gnext')
+    assert not page.locator('#guide').is_visible()
+    page.reload()
+    assert not page.locator('#guide').is_visible() and names(page) == ['Expres']
+
+
+def test_guide_explains_a_browser_without_bluetooth(start):
+    page = start()
+    page.evaluate("Object.defineProperty(navigator, 'bluetooth', { value: undefined, configurable: true })")
+    page.click('#gear')
+    page.click('#openguide')
+    page.click('#gnext')
+    assert 'Bluetooth neumí' in page.inner_text('#gbody .no')
+
+
+# --- connecting ---
+
+def test_trains_reconnect_by_themselves_when_chrome_remembers_them(start):
+    page = start(remember=True, trains=2)
+    page.reload()
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 2", timeout=6000)
+    page.click('#off')
+    page.wait_for_function("document.querySelectorAll('.offline').length === 2", timeout=6000)
+    page.wait_for_timeout(3300)
+    assert page.locator('.state').nth(0).inner_text() == 'zapněte vlak'
+    page.evaluate('fake.on[1] = true')
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 1", timeout=6000)
+
+
+def test_saved_trains_stay_and_connect_by_hand_without_the_flags(start):
+    page = start(trains=2)
+    page.reload()
+    assert page.locator('.offline').count() == 2
+    page.evaluate('fake.pick = 2')
+    page.locator('.again').nth(0).click()
+    page.wait_for_function("document.querySelectorAll('.card')[1].className === 'card'")
+    assert page.locator('.card').count() == 2
+
+
+def test_four_trains_fill_a_phone_and_more_are_added_in_settings(start):
+    page = start(trains=4)
+    assert not page.locator('#add').is_visible()
+    assert page.evaluate('document.documentElement.scrollHeight') == 692
+    for count in (5, 6):
+        page.click('#gear')
+        page.click('#addmore')
+        page.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length === {count}")
+    page.click('#gear')
+    assert not page.locator('#addmore').is_visible()
+
+
+# --- updates and offline ---
+
+def publish(site, version):
+    file = site.folder / 'index.html'
+    file.write_text(re.sub(r"const VERSION = '[\d.]+'", f"const VERSION = '{version}'", file.read_text(encoding='utf-8')), encoding='utf-8')
+
+
+RETURN = "document.dispatchEvent(new Event('visibilitychange'))"
+
+
+def test_running_app_updates_itself_when_nobody_plays(start, site):
+    page = start(trains=1)
+    page.reload()
+    publish(site, '9.0.0')
+    page.evaluate('lastCheck = 0')
+    page.evaluate(RETURN)
+    page.wait_for_function("typeof VERSION !== 'undefined' && VERSION === '9.0.0'", timeout=8000)
+    assert 'Aktualizováno na verzi 9.0.0' in page.inner_text('#msg') and names(page) == ['Vlak 1']
+
+
+def test_running_app_only_offers_the_update_during_play(start, site):
+    page = start(trains=1)
+    publish(site, '9.0.0')
+    page.evaluate('lastCheck = 0')
+    page.evaluate(RETURN)
+    page.wait_for_selector('#update')
+    page.wait_for_timeout(800)
+    assert page.evaluate('VERSION') != '9.0.0' and '9.0.0' in page.inner_text('#newversion') and fits(page) == []
+    page.locator('input[type=range]').fill('50')
+    page.click('#updatenow')
+    page.wait_for_function("typeof VERSION !== 'undefined' && VERSION === '9.0.0'", timeout=8000)
+
+
+def test_stale_server_copy_does_not_cause_a_reload_loop(start, site):
+    page = start()
+    loads = []
+    page.on('load', lambda: loads.append(1))
+    page.route('**/index.html?check=*', lambda route: route.fulfill(body="const VERSION = '9.0.0'"))
+    page.evaluate('lastCheck = 0')
+    page.evaluate(RETURN)
+    page.wait_for_timeout(3000)
+    assert len(loads) == 1  # tried once, then only offers it
+    assert page.locator('#update').is_visible()
+
+
+def test_works_offline(start):
+    page = start(trains=1)
+    page.context.set_offline(True)
+    page.reload()
+    assert names(page) == ['Vlak 1']
+    page.click('#gear')
+    page.click('#check')
+    page.wait_for_function("document.querySelector('#checked').textContent.includes('Nepodařilo')")
+
+
+# --- layout ---
+
+def test_six_trains_fit_on_tablets(start):
+    for size in ((1280, 728), (1280, 800), (1024, 768), (800, 1208)):
+        page = start(size=size, trains=6)
+        page.evaluate("trains.forEach(t => { t.battery = 100; setSpeed(t, -100); })")
+        assert fits(page) == [], size
+        assert page.evaluate("[...document.querySelectorAll('.state')].every(e => e.scrollWidth <= e.clientWidth)"), size
+
+
+def test_everything_fits_on_common_screens(start):
+    for size in ((360, 640), (384, 692), (412, 780), (1280, 728), (1280, 800), (1024, 768), (800, 1208), (962, 601)):
+        page = start(size=size, trains=4)
+        for i, speed in enumerate(('-100', '100', '10', '-50')):
+            page.locator('input[type=range]').nth(i).fill(speed)
+        assert fits(page) == [], size
+        page.click('#gear')
+        assert page.evaluate("(() => { const d = document.querySelector('#settings'); return d.scrollWidth <= d.clientWidth })()"), size
+
+
+@pytest.mark.parametrize('kind', [1, 2, 38, 46, 47, 48, 49, 65, 75, 76])
+def test_every_motor(start, kind):
+    page = start()
+    page.evaluate('fake.motor = ' + str(kind))
+    page.evaluate('connectTrain(null)')
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 1")
+    page.evaluate('setSpeed(trains[0], 40)')
+    page.wait_for_function('fake.log.some((x) => x.power === 40)')
+
+
+def test_every_train_has_a_name_and_a_drawing(start):
+    page = start(trains=1)
+    for lang in page.evaluate('Object.keys(LANGUAGES)'):
+        assert page.evaluate("(l) => SETS.every((x) => (TEXT[l]['set_' + x.id] ?? TEXT.en['set_' + x.id]) && x.art.includes('{c}'))", lang)
+    assert {'60470', '60508', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511'} == set(page.evaluate('SETS.map((x) => x.num)'))

@@ -1,0 +1,34 @@
+# Changelog
+
+## 1.2.0 – 2026-12-27
+
+- Pictures for 60470 Arctic Polar Express, 60508 Police Train Heist and 10277 Crocodile and 60511 Vintage Steam Train
+- All drawings are in one scale
+- Other Powered Up motors: 88008, 88013, 88014, 88017, 88018, 45602, 45603, 45607
+- German, Spanish, Portuguese, French, Polish and Hungarian
+- Every language is one file in `translations`, anyone can add another one
+- New logo and icon
+- Set and part numbers link to the official LEGO pages
+- New website with a train to drive right on the page and a list of supported sets and motors
+
+## 1.1.0 – 2026-12-27
+
+- New name and address: Le Train Go, letraingo.app/play/
+- New logo and icon
+- Website in Czech and English with its own 3D pictures
+- Link to the website in the settings
+- Backups from LeTrainGo 1.0.0 can still be loaded
+
+## 1.0.0 – 2026-12-27
+
+First public version.
+
+- Drive up to six trains: speed, direction, immediate stop, station stop, lights
+- Guide on the first start, also available in the settings
+- Settings: language (Czech, English), top speed, button step, starting and braking, station stop time
+- Order of trains by dragging or with arrows
+- Pictures of trains in their own color, or your photo
+- Backup for moving everything to another device
+- The app looks for a new version by itself and updates when nobody is playing
+- Automatic connection when Chrome remembers the trains
+- Experimental stop when a train gets stuck

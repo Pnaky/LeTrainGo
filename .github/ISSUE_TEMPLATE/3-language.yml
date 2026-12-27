@@ -1,0 +1,11 @@
+name: Language / Jazyk
+description: A mistake in a text or a new language
+labels: [language]
+body:
+  - type: input
+    id: lang
+    attributes: { label: Language }
+    validations: { required: true }
+  - type: textarea
+    id: text
+    attributes: { label: What should change, description: "New languages: see docs/translating.md" }
