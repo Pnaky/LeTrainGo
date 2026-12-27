@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 dist/
 .DS_Store
+*.code-workspace
 tools/pictures/assets/
 tools/pictures/app/
 tools/pictures/*.png
@@ -11,4 +12,3 @@ tools/pictures/home.json
 # made by tools/languages.py
 site/??/
 site/sitemap.xml
-*.code-workspace
