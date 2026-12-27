@@ -11,3 +11,4 @@ tools/pictures/home.json
 # made by tools/languages.py
 site/??/
 site/sitemap.xml
+*.code-workspace
