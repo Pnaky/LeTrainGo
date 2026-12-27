@@ -1,5 +1,10 @@
 # Changelog
 
+## Website – 2026-12-27
+
+- Every language has its own address, title and link preview, for example letraingo.app/cs/
+- Visits are counted with Google Analytics, only with consent. The app still measures nothing
+
 ## 1.2.0 – 2026-12-27
 
 - Pictures for 60470 Arctic Polar Express, 60508 Police Train Heist and 10277 Crocodile and 60511 Vintage Steam Train

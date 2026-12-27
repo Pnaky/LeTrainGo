@@ -197,6 +197,8 @@
     "g6end": "Průvodce najdete kdykoli v Nastavení."
   },
   "website": {
+    "title": "Le Train Go – ovládání vlaků Powered Up z telefonu",
+    "desc": "Bezplatná webová aplikace pro řízení až šesti vlaků LEGO® Powered Up z jednoho telefonu nebo tabletu s Androidem. Bez instalace a bez účtu. Neoficiální fanouškovský projekt.",
     "nF": "Funkce",
     "nS": "Podporované vlaky",
     "nB": "První spuštění",
@@ -259,7 +261,7 @@
     "x5": "Jen pro první spuštění a aktualizace",
     "x6t": "Jazyky",
     "x7t": "Data",
-    "x7": "Zůstávají v prohlížeči vašeho zařízení. Nic se nesleduje. Záloha do souboru",
+    "x7": "Aplikace je ukládá do prohlížeče vašeho zařízení a nic nesleduje. Záloha do souboru",
     "x8t": "Licence",
     "x8": "MIT, otevřený zdrojový kód",
     "src": "Zdrojový kód na GitHubu",
@@ -303,6 +305,13 @@
     "set_60509": "Přístavní nákladní vlak",
     "set_60511": "Historický parní vlak",
     "set_10277": "Lokomotiva Krokodýl",
-    "set_own": "Vlastní model"
+    "set_own": "Vlastní model",
+    "ck": "Můžeme počítat návštěvy? Google Analytics nám ukáže, jak lidé tento web najdou. Spustí se, jen když to povolíte.",
+    "ckY": "Povolit",
+    "ckN": "Ne, děkuji",
+    "prH": "Soukromí a cookies",
+    "pr1": "Aplikace nic neměří. Vaše vlaky, fotky a nastavení zůstávají v prohlížeči.",
+    "pr2": "Pokud to povolíte, tento web počítá návštěvy pomocí Google Analytics. Google pak ve vašem prohlížeči uloží cookies až na dva roky a dostane adresu stránky, typ zařízení a přibližnou polohu. Bez souhlasu se od Googlu nic nenačte. Web provozuje Jan Pňakovič, kontakt je na odkazované stránce níže.",
+    "prB": "Změnit nastavení cookies"
   }
 }

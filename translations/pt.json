@@ -197,6 +197,8 @@
     "g6end": "Você encontra este guia em Configurações quando quiser."
   },
   "website": {
+    "title": "Le Train Go – controle trens Powered Up pelo celular",
+    "desc": "Aplicativo web gratuito para dirigir até seis trens LEGO® Powered Up com um celular ou tablet Android. Sem instalação e sem conta. Projeto de fã não oficial.",
     "nF": "Recursos",
     "nS": "Trens compatíveis",
     "nB": "Primeiros passos",
@@ -259,7 +261,7 @@
     "x5": "Só na primeira vez e nas atualizações",
     "x6t": "Idiomas",
     "x7t": "Dados",
-    "x7": "Ficam no navegador do seu aparelho. Sem rastreamento. Backup em arquivo",
+    "x7": "O app os guarda no navegador do seu aparelho e não rastreia nada. Backup em arquivo",
     "x8t": "Licença",
     "x8": "MIT, código aberto",
     "src": "Código-fonte no GitHub",
@@ -303,6 +305,13 @@
     "set_60509": "Trem de carga do porto",
     "set_60511": "Trem a vapor clássico",
     "set_10277": "Locomotiva Crocodilo",
-    "set_own": "Seu próprio modelo"
+    "set_own": "Seu próprio modelo",
+    "ck": "Podemos contar as visitas? O Google Analytics nos mostra como as pessoas encontram este site. Ele só funciona se você permitir.",
+    "ckY": "Permitir",
+    "ckN": "Não, obrigado",
+    "prH": "Privacidade e cookies",
+    "pr1": "O app não mede nada. Seus trens, fotos e configurações ficam no seu navegador.",
+    "pr2": "Se você permitir, este site conta as visitas com o Google Analytics. O Google então guarda cookies no seu navegador por até dois anos e recebe o endereço da página, o tipo de aparelho e a localização aproximada. Sem o seu consentimento, nada é carregado do Google. O site é mantido por Jan Pňakovič, o contato está na página do link abaixo.",
+    "prB": "Alterar configurações de cookies"
   }
 }

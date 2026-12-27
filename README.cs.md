@@ -110,7 +110,9 @@ Vlaky s Power Functions (infračervené), na 9 V a DUPLO ne. Vlak na běžné ko
 
 ## Soukromí
 
-Aplikace komunikuje jen s vlaky a se serverem, ze kterého se načetla. Jména, fotky a nastavení zůstávají v prohlížeči. Nic se neměří ani nesleduje.
+Aplikace komunikuje jen s vlaky a se serverem, ze kterého se načetla. Jména, fotky a nastavení zůstávají v prohlížeči. V aplikaci se nic neměří ani nesleduje.
+
+Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte.
 
 ## Jazyky
 

@@ -1,9 +1,11 @@
 """Puts the texts from translations/*.json into the website and the app.
 
 python tools/languages.py           writes the texts into site/index.html and site/play/index.html
+                                    and makes site/<language>/index.html and site/sitemap.xml
 python tools/languages.py --check   only checks the files, for tests
 python tools/languages.py --new it Italiano   prepares a file for a new language
 """
+import html
 import json
 import pathlib
 import re
@@ -13,6 +15,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ROOT / 'translations'
 PAGES = {'website': ROOT / 'site/index.html', 'app': ROOT / 'site/play/index.html'}
 START, END = '/* texts: made by tools/languages.py from translations/ */', '/* end of texts */'
+HEAD = '<!-- texts: made by tools/languages.py from translations/ -->', '<!-- end of texts -->'
+ADDRESS = 'https://letraingo.app/'
+LOCALES = {'en': 'en_US', 'cs': 'cs_CZ', 'pt': 'pt_BR'}  # the others are like de_DE
 
 
 def load():
@@ -60,10 +65,79 @@ def block(part, languages):
     return f'{START}\nconst LANGUAGES = {names};\nconst TEXT = {{\n' + ',\n'.join(rows) + f'\n}};\n{END}'
 
 
-def build(part, languages):
+def address(code):
+    return ADDRESS if code == 'en' else f'{ADDRESS}{code}/'
+
+
+def head(code, languages):
+    """Title, description and link preview: search engines and social networks do not run the script of the page."""
+    text = {**languages['en']['website'], **{k: v for k, v in languages[code]['website'].items() if v}}
+    locale = lambda c: LOCALES.get(c, f'{c}_{c.upper()}')
+    say = lambda t: html.escape(t, quote=True)
+    data = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebSite', 'name': 'Le Train Go', 'url': ADDRESS},
+        {'@type': 'WebApplication', 'name': 'Le Train Go', 'url': ADDRESS + 'play/', 'description': text['desc'], 'image': ADDRESS + 'img/share.jpg',
+         'applicationCategory': 'EntertainmentApplication', 'operatingSystem': 'Android, Windows, macOS', 'browserRequirements': 'Chrome or Edge with Web Bluetooth',
+         'inLanguage': list(languages), 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'},
+         'license': 'https://opensource.org/license/mit', 'author': {'@type': 'Person', 'name': 'Jan Pňakovič', 'url': 'https://www.janpnakovic.cz/en/'}}]}
+    rows = [f'<title>{html.escape(text["title"], quote=False)}</title>',
+            f'<meta name="description" content="{say(text["desc"])}">',
+            f'<link rel="canonical" href="{address(code)}">',
+            *(f'<link rel="alternate" hreflang="{c}" href="{address(c)}">' for c in languages),
+            f'<link rel="alternate" hreflang="x-default" href="{ADDRESS}">',
+            '<meta property="og:type" content="website">',
+            '<meta property="og:site_name" content="Le Train Go">',
+            f'<meta property="og:title" content="{say(text["title"])}">',
+            f'<meta property="og:description" content="{say(text["desc"])}">',
+            f'<meta property="og:url" content="{address(code)}">',
+            f'<meta property="og:locale" content="{locale(code)}">',
+            *(f'<meta property="og:locale:alternate" content="{locale(c)}">' for c in languages if c != code),
+            f'<meta property="og:image" content="{ADDRESS}img/share.jpg">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta property="og:image:alt" content="{say(text["heroAlt"])}">',
+            '<meta name="twitter:card" content="summary_large_image">',
+            '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>']
+    return HEAD[0] + '\n' + '\n'.join(rows) + '\n' + HEAD[1]
+
+
+def put(page, text, marks):
+    a, b = page.index(marks[0]), page.index(marks[1]) + len(marks[1])
+    return page[:a] + text + page[b:]
+
+
+def translate(page, code, languages):
+    """The page with the texts in one language, so that it can be read without the script."""
+    text = {**languages['en']['website'], **{k: v for k, v in languages[code]['website'].items() if v}}
+    plain = lambda key: html.escape(text[key], quote=False)
+    page = page.replace('<html lang="en">', f'<html lang="{code}">', 1)
+    page = re.sub(r'(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=</\2>)', lambda m: m[1] + plain(m[3]), page)
+    page = re.sub(r'(<li data-h="(\w+)">).*?(?=</li>)', lambda m: m[1] + text[m[2]], page)
+    page = re.sub(r'alt="[^"]*"( data-alt="(\w+)")', lambda m: f'alt="{html.escape(text[m[2]])}"{m[1]}', page)
+    return re.sub(r'(data-label="(\w+)" aria-label=")[^"]*', lambda m: m[1] + html.escape(text[m[2]]), page)
+
+
+def build(part, languages, code='en'):
     page = PAGES[part].read_text(encoding='utf-8')
-    a, b = page.index(START), page.index(END) + len(END)
-    return page[:a] + block(part, languages) + page[b:]
+    if part == 'website':
+        page = put(page, head(code, languages), HEAD)
+        page = translate(page, code, languages)
+    return put(page, block(part, languages), (START, END))
+
+
+def sitemap(languages):
+    rows = [f'<url><loc>{a}</loc></url>' for a in [*map(address, languages), ADDRESS + 'play/']]
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(rows) + '\n</urlset>\n'
+
+
+def make_pages(languages):
+    """A page for every language and the sitemap. They are not in the repository."""
+    site = PAGES['website'].parent
+    files = {site / code / 'index.html': build('website', languages, code) for code in languages if code != 'en'}
+    for path, text in {**files, site / 'sitemap.xml': sitemap(languages)}.items():
+        path.parent.mkdir(exist_ok=True)
+        if not path.exists() or path.read_text(encoding='utf-8') != text:
+            path.write_text(text, encoding='utf-8')
 
 
 def main(args):
@@ -91,6 +165,8 @@ def main(args):
                 sys.exit(f'{path.relative_to(ROOT)} is not up to date, run python tools/languages.py')
         else:
             path.write_text(page, encoding='utf-8')
+    if '--check' not in args:
+        make_pages(languages)
 
 
 if __name__ == '__main__':

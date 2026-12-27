@@ -197,6 +197,8 @@
     "g6end": "Diese Anleitung findest du jederzeit in den Einstellungen."
   },
   "website": {
+    "title": "Le Train Go – Powered Up Züge mit dem Handy steuern",
+    "desc": "Kostenlose Web-App: Steuere bis zu sechs LEGO® Powered Up Züge mit einem Android-Handy oder -Tablet. Keine Installation, kein Konto. Inoffizielles Fanprojekt.",
     "nF": "Funktionen",
     "nS": "Unterstützte Züge",
     "nB": "Erste Schritte",
@@ -259,7 +261,7 @@
     "x5": "Nur für den ersten Start und Updates",
     "x6t": "Sprachen",
     "x7t": "Daten",
-    "x7": "Bleiben im Browser auf deinem Gerät. Kein Tracking. Sicherung in eine Datei",
+    "x7": "Die App speichert sie im Browser auf deinem Gerät und trackt nichts. Sicherung in eine Datei",
     "x8t": "Lizenz",
     "x8": "MIT, Open Source",
     "src": "Quellcode auf GitHub",
@@ -303,6 +305,13 @@
     "set_60509": "Hafen-Güterzug",
     "set_60511": "Historischer Dampfzug",
     "set_10277": "Krokodil-Lokomotive",
-    "set_own": "Eigenes Modell"
+    "set_own": "Eigenes Modell",
+    "ck": "Dürfen wir Besuche zählen? Google Analytics zeigt uns, wie Leute diese Website finden. Es läuft nur, wenn du es erlaubst.",
+    "ckY": "Erlauben",
+    "ckN": "Nein, danke",
+    "prH": "Datenschutz und Cookies",
+    "pr1": "Die App misst nichts. Deine Züge, Fotos und Einstellungen bleiben in deinem Browser.",
+    "pr2": "Wenn du es erlaubst, zählt diese Website Besuche mit Google Analytics. Google speichert dann bis zu zwei Jahre lang Cookies in deinem Browser und erhält die Adresse der Seite, den Gerätetyp und den ungefähren Standort. Ohne deine Zustimmung wird nichts von Google geladen. Betreiber der Website ist Jan Pňakovič, den Kontakt findest du auf der unten verlinkten Seite.",
+    "prB": "Cookie-Einstellungen ändern"
   }
 }

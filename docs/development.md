@@ -7,7 +7,9 @@
 | `site/play/index.html` | The whole app: styles, page, texts, code |
 | `site/play/sw.js` | Service worker: server first, saved copy when offline |
 | `site/play/manifest.json`, `site/play/icon.png` | Home screen icon |
-| `site/index.html`, `site/img`, `site/fonts` | The website, Czech and English in one page |
+| `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
+| `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
+| `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
 | `translations/` | Texts of the app and the website, one file per language |
 | `tools/languages.py` | Checks the texts and puts them into both pages |
@@ -19,6 +21,7 @@ The app is one file on purpose. An update is then a single upload, and a phone c
 ## Run it
 
 ```
+python tools/languages.py
 python -m http.server 8000 --directory site
 ```
 
@@ -73,6 +76,12 @@ The list of supported sets is in `READY` and `UPGRADE` at the end of `site/index
 ## Languages
 
 The texts are in [`translations`](../translations), one file per language. `python tools/languages.py` checks them and puts them into `site/index.html` and `site/play/index.html`, so do not edit them there. See [Translating](translating.md).
+
+Social networks and most search engines read a page without running its script. The tool therefore also makes a page for every language, for example `/cs/`, with its own title, description and link preview. The preview picture is `site/img/share.jpg`, made by `tools/pictures/cards.py`.
+
+## Measuring visits
+
+The website loads the Google tag (`TAG` at the end of `site/index.html`) only after the visitor allows it. The choice is in `localStorage` as `web-consent` and can be changed in the footer. The event `open_app` counts taps on the Play button. The app in `/play/` measures nothing. In a copy of the project set `TAG` to an empty text, the question then disappears.
 
 ## Add a train drawing
 

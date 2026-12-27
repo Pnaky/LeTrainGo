@@ -8,3 +8,6 @@ tools/pictures/app/
 tools/pictures/*.png
 tools/pictures/*.ttf
 tools/pictures/home.json
+# made by tools/languages.py
+site/??/
+site/sitemap.xml

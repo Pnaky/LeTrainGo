@@ -197,6 +197,8 @@
     "g6end": "You can open this guide any time in Settings."
   },
   "website": {
+    "title": "Le Train Go – control Powered Up trains from your phone",
+    "desc": "Free web app to drive up to six LEGO® Powered Up trains from one Android phone or tablet. Nothing to install, no account. Unofficial fan project.",
     "nF": "Features",
     "nS": "Supported trains",
     "nB": "Getting started",
@@ -259,7 +261,7 @@
     "x5": "Only for the first start and updates",
     "x6t": "Languages",
     "x7t": "Data",
-    "x7": "Stay in the browser on your device. Nothing is tracked. Backup to a file",
+    "x7": "The app keeps them in the browser on your device and tracks nothing. Backup to a file",
     "x8t": "License",
     "x8": "MIT, open source",
     "src": "Source code on GitHub",
@@ -303,6 +305,13 @@
     "set_60509": "Harbor Freight Train with Crane & Truck",
     "set_60511": "Vintage Steam Train",
     "set_10277": "Crocodile Locomotive",
-    "set_own": "Your own model"
+    "set_own": "Your own model",
+    "ck": "May we count visits? Google Analytics shows us how people find this website. It only runs if you allow it.",
+    "ckY": "Allow",
+    "ckN": "No, thanks",
+    "prH": "Privacy and cookies",
+    "pr1": "The app measures nothing. Your trains, photos and settings stay in your browser.",
+    "pr2": "If you allow it, this website counts visits with Google Analytics. Google then stores cookies in your browser for up to two years and receives the address of the page, the type of device and an approximate location. Without your consent nothing is loaded from Google. The website is run by Jan Pňakovič, the contact is on the linked page below.",
+    "prB": "Change cookie settings"
   }
 }

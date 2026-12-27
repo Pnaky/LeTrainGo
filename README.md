@@ -110,7 +110,9 @@ Not those with Power Functions (infrared), 9 V or DUPLO. A train for the standar
 
 ## Privacy
 
-The app talks only to the trains and to the server it was loaded from. Names, photos and settings stay in the browser. Nothing is measured or tracked.
+The app talks only to the trains and to the server it was loaded from. Names, photos and settings stay in the browser. Nothing is measured or tracked in the app.
+
+The website letraingo.app counts visits with Google Analytics, but only after the visitor allows it. Without consent nothing is loaded from Google.
 
 ## Languages
 

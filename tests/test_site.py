@@ -3,11 +3,14 @@ import functools
 import http.server
 import pathlib
 import re
+import sys
 import threading
 
 import pytest
 
 SITE = pathlib.Path(__file__).parent.parent / 'site'
+sys.path.insert(0, str(SITE.parent / 'tools'))
+import languages as tool  # noqa: E402
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -17,6 +20,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 @pytest.fixture(scope='module')
 def url():
+    tool.make_pages(tool.load())
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(SITE)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f'http://127.0.0.1:{server.server_port}/'
@@ -110,3 +114,58 @@ def test_train_on_the_page(browser, url):
     page.wait_for_selector('#bar:not(.on)', state='attached')
     assert page.get_attribute('#author', 'href') == 'https://www.janpnakovic.cz/'
     page.close()
+
+
+def test_every_language_has_its_own_address_and_preview(browser, url):
+    languages = tool.load()
+    context = browser.new_context(java_script_enabled=False)  # social networks do not run scripts
+    page = context.new_page()
+    for code, data in languages.items():
+        page.goto(url + ('' if code == 'en' else code + '/'))
+        get = lambda s, a='content': page.get_attribute(s, a)
+        assert get('html', 'lang') == code and page.title() == data['website']['title'] == get('meta[property="og:title"]')
+        assert get('meta[name=description]') == data['website']['desc'] == get('meta[property="og:description"]')
+        assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
+        assert page.locator('link[hreflang]').count() == len(languages) + 1
+        assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
+        image = get('meta[property="og:image"]')
+        assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
+    context.close()
+    page = browser.new_page(locale='cs-CZ')
+    page.goto(url + '?utm_source=x#sets')  # the address follows the language on the screen
+    assert page.url == url + 'cs/?utm_source=x#sets'
+    page.goto(url + 'de/')  # a shared link wins over the language of the browser
+    assert page.inner_text('#features h2') == 'Funktionen' and page.url == url + 'de/'
+    page.close()
+
+
+def test_nothing_is_measured_without_consent(browser, url):
+    context = browser.new_context(locale='en-US')
+    asked = []
+    context.route(lambda u: not u.startswith(url), lambda r: (asked.append(r.request.url), r.fulfill(body='')))
+    page = context.new_page()
+    page.goto(url)
+    page.wait_for_load_state('networkidle')
+    assert page.locator('#ask').is_visible() and asked == []
+    page.click('#ask [value=denied]')
+    page.reload()
+    page.wait_for_load_state('networkidle')
+    assert page.locator('#ask').is_hidden() and asked == []
+    page.click('#privacy summary')
+    page.click('#cookies')  # the choice can be changed
+    with page.expect_request('https://www.googletagmanager.com/**'):
+        page.click('#ask [value=granted]')
+    page.reload()
+    page.wait_for_load_state('networkidle')
+    assert len(asked) == 2 and page.locator('#ask').is_hidden()
+    page.evaluate("document.cookie = '_ga=1;path=/'")
+    page.click('#privacy summary')
+    page.click('#cookies')
+    with page.expect_navigation():
+        page.click('#ask [value=denied]')
+    page.wait_for_load_state('networkidle')
+    assert '_ga' not in page.evaluate('document.cookie') and len(asked) == 2
+    page.goto(url + 'play/')
+    page.wait_for_load_state('networkidle')
+    assert len(asked) == 2  # never in the app
+    context.close()

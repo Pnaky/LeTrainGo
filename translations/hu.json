@@ -197,6 +197,8 @@
     "g6end": "Ezt az útmutatót bármikor megtalálod a Beállításokban."
   },
   "website": {
+    "title": "Le Train Go – Powered Up vonatok irányítása telefonról",
+    "desc": "Ingyenes webalkalmazás: irányíts akár hat LEGO® Powered Up vonatot egyetlen androidos telefonról vagy tabletről. Telepítés és fiók nélkül. Nem hivatalos rajongói projekt.",
     "nF": "Funkciók",
     "nS": "Támogatott vonatok",
     "nB": "Első lépések",
@@ -259,7 +261,7 @@
     "x5": "Csak az első indításhoz és a frissítésekhez",
     "x6t": "Nyelvek",
     "x7t": "Adatok",
-    "x7": "Az eszközöd böngészőjében maradnak. Nincs követés. Mentés fájlba",
+    "x7": "Az alkalmazás az eszközöd böngészőjében tárolja őket, és semmit sem követ. Mentés fájlba",
     "x8t": "Licenc",
     "x8": "MIT, nyílt forráskód",
     "src": "Forráskód a GitHubon",
@@ -303,6 +305,13 @@
     "set_60509": "Kikötői tehervonat",
     "set_60511": "Régi gőzvonat",
     "set_10277": "Krokodil mozdony",
-    "set_own": "Saját modell"
+    "set_own": "Saját modell",
+    "ck": "Számolhatjuk a látogatásokat? A Google Analytics megmutatja, hogyan találnak ránk. Csak akkor indul el, ha engedélyezed.",
+    "ckY": "Engedélyezem",
+    "ckN": "Nem, köszönöm",
+    "prH": "Adatvédelem és sütik",
+    "pr1": "Az alkalmazás semmit sem mér. A vonataid, fotóid és beállításaid a böngésződben maradnak.",
+    "pr2": "Ha engedélyezed, ez a webhely a Google Analytics segítségével számolja a látogatásokat. A Google ekkor legfeljebb két évre sütiket tárol a böngésződben, és megkapja az oldal címét, az eszköz típusát és a hozzávetőleges helyet. Hozzájárulás nélkül semmi sem töltődik be a Google-tól. A webhelyet Jan Pňakovič üzemelteti, az elérhetőség a lent hivatkozott oldalon található.",
+    "prB": "Sütibeállítások módosítása"
   }
 }

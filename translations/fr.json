@@ -197,6 +197,8 @@
     "g6end": "Ce guide reste disponible dans les Réglages."
   },
   "website": {
+    "title": "Le Train Go – pilotez vos trains Powered Up au téléphone",
+    "desc": "Application web gratuite pour conduire jusqu’à six trains LEGO® Powered Up depuis un téléphone ou une tablette Android. Sans installation ni compte. Projet de fan non officiel.",
     "nF": "Fonctions",
     "nS": "Trains compatibles",
     "nB": "Premiers pas",
@@ -259,7 +261,7 @@
     "x5": "Seulement pour le premier lancement et les mises à jour",
     "x6t": "Langues",
     "x7t": "Données",
-    "x7": "Elles restent dans le navigateur de votre appareil. Aucun suivi. Sauvegarde dans un fichier",
+    "x7": "L’application les garde dans le navigateur de votre appareil, sans aucun suivi. Sauvegarde dans un fichier",
     "x8t": "Licence",
     "x8": "MIT, open source",
     "src": "Code source sur GitHub",
@@ -303,6 +305,13 @@
     "set_60509": "Train de fret du port",
     "set_60511": "Train à vapeur d’époque",
     "set_10277": "Locomotive Crocodile",
-    "set_own": "Votre propre modèle"
+    "set_own": "Votre propre modèle",
+    "ck": "Pouvons-nous compter les visites ? Google Analytics nous montre comment on trouve ce site. Il ne démarre que si vous l’autorisez.",
+    "ckY": "Autoriser",
+    "ckN": "Non, merci",
+    "prH": "Confidentialité et cookies",
+    "pr1": "L’application ne mesure rien. Vos trains, photos et réglages restent dans votre navigateur.",
+    "pr2": "Si vous l’autorisez, ce site compte les visites avec Google Analytics. Google enregistre alors des cookies dans votre navigateur pendant deux ans au maximum et reçoit l’adresse de la page, le type d’appareil et une position approximative. Sans votre accord, rien n’est chargé depuis Google. Le site est géré par Jan Pňakovič, le contact se trouve sur la page en lien ci-dessous.",
+    "prB": "Modifier les réglages des cookies"
   }
 }
