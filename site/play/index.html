@@ -155,6 +155,8 @@ dialog{max-height:calc(100dvh - 24px)}
 .pair{display:flex;gap:10px;margin-top:10px}
 .pair button{flex:1;height:50px;border-radius:14px;background:#2e3a4e;font-size:16px;font-weight:700}
 .pair .main{background:#2f6fde}
+.field #check.new{background:#fff;color:#143823}
+#check:disabled{opacity:.35}
 #checked{margin:4px 0 0;font-size:14px;color:#c6d0e0}
 #checked:empty{display:none}
 .bottom{position:sticky;bottom:-16px;margin:0 -20px -16px;padding:6px 20px 16px;background:#1b2432}
@@ -305,7 +307,7 @@ main{max-width:1000px}
 <footer><button type="button" id="stop" data-t="stopAll"></button></footer>
 <script>
 'use strict';
-const VERSION = '1.3.0'; // bump on every release: running apps compare it with the server and offer an update
+const VERSION = '1.3.1'; // bump on every release: running apps compare it with the server and offer an update
 const APP = 'Le Train Go';
 
 /* ---------- Constants ---------- */
@@ -1171,7 +1173,7 @@ function drawSettings() {
   }
   $('autostate').textContent = T(canRemember() ? 'autoOn' : 'autoNot');
   $('version').textContent = T('version', { v: VERSION });
-  $('checked').textContent = '';
+  drawCheck();
   $('help').checked = !!play;
   drawOrder();
 }
@@ -1251,10 +1253,17 @@ $('backup').addEventListener('change', async () => {
   $('backup').value = '';
   if (file) await importBackup(file);
 });
+// The bar with the update is behind the settings, so the button there installs it too
+function drawCheck() {
+  $('check').textContent = T(newVersion ? 'update' : 'check');
+  $('check').classList.toggle('new', !!newVersion);
+  $('checked').textContent = newVersion ? T('updateReady', { v: newVersion }) : '';
+}
 $('check').addEventListener('click', async () => {
+  if (newVersion) { $('check').disabled = true; applyUpdate(); return; }
   $('checked').textContent = T('checking');
   const found = await checkUpdate();
-  $('checked').textContent = found === null ? T('checkFailed') : found ? T('updateReady', { v: found }) : T('latest');
+  if (!found) $('checked').textContent = T(found === null ? 'checkFailed' : 'latest');
 });
 
 /* ---------- Guide ---------- */
@@ -1347,6 +1356,7 @@ async function checkUpdate() {
     newVersion = newer(found[1], VERSION) ? found[1] : null;
   } catch (e) { return null; }
   $('update').hidden = !newVersion;
+  drawCheck();
   if (newVersion) $('newversion').textContent = T('updateReady', { v: newVersion });
   return newVersion || '';
 }

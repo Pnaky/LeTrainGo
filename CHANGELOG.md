@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 – 2026-12-28
+
+- *Check for updates* in the settings turns into *Update* when there is a new version. Until now the button to install it was hidden behind the settings
+
 ## 1.3.0 – 2026-12-28
 
 - A new train asks which one it is right after connecting. The choice fills in its name and direction, the color is up to you

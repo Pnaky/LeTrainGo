@@ -381,6 +381,36 @@ def test_running_app_only_offers_the_update_during_play(start, site):
     page.wait_for_function("typeof VERSION !== 'undefined' && VERSION === '9.0.0'", timeout=8000)
 
 
+def test_settings_install_the_update(start, site):
+    page = start(trains=1)
+    page.click('#gear')
+    page.click('#check')
+    page.wait_for_function("document.querySelector('#checked').textContent === 'Máte nejnovější verzi.'")
+    assert page.inner_text('#check') == 'Zkontrolovat aktualizace'
+    publish(site, '9.0.0')
+    page.click('#check')
+    page.wait_for_function("document.querySelector('#check').textContent === 'Aktualizovat'")
+    assert '9.0.0' in page.inner_text('#checked') and page.evaluate('VERSION') != '9.0.0'  # nothing is installed without another tap
+    page.click('#settings button.primary')
+    page.click('#gear')
+    assert page.inner_text('#check') == 'Aktualizovat' and '9.0.0' in page.inner_text('#checked')  # still offered after reopening
+    page.click('#check')
+    page.wait_for_function("typeof VERSION !== 'undefined' && VERSION === '9.0.0'", timeout=8000)
+    assert names(page) == ['Vlak 1']
+
+
+def test_settings_offer_an_update_found_in_the_background(start, site):
+    page = start(trains=1)
+    page.click('#gear')
+    publish(site, '9.0.0')
+    page.evaluate('lastCheck = 0')
+    page.evaluate(RETURN)
+    page.wait_for_function("document.querySelector('#check').textContent === 'Aktualizovat'")
+    page.locator('[data-pref=lang]').select_option(label='English')
+    assert page.inner_text('#check') == 'Update'
+    assert page.evaluate("(() => { const d = document.querySelector('#settings'); return d.scrollWidth <= d.clientWidth })()")
+
+
 def test_stale_server_copy_does_not_cause_a_reload_loop(start, site):
     page = start()
     loads = []

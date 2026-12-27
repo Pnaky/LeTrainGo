@@ -49,7 +49,7 @@ The tests of the counter also need Node.js.
 2. Add the changes to `CHANGELOG.md`.
 3. Push to `main`, or upload the `site` folder to your server.
 
-Running apps read `VERSION` from the server when they open, when they return from the background and every 30 minutes. With no train connected they reload by themselves, otherwise they show an **Update** button. Without a higher number they do not notice the change until the next full start.
+Running apps read `VERSION` from the server when they open, when they return from the background and every 30 minutes. With no train connected they reload by themselves, otherwise they show an **Update** button, also in the settings. Without a higher number they do not notice the change until the next full start.
 
 ## Publishing
 
