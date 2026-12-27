@@ -9,6 +9,7 @@
 | `site/play/manifest.json`, `site/play/icon.png` | Home screen icon |
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
+| `site/story`, `site/pribeh` | The article about how it was made, in English and Czech. Written by hand, the pictures and styles are in `site/story` |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
 | `translations/` | Texts of the app and the website, one file per language |

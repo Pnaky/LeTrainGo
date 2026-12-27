@@ -17,6 +17,7 @@ PAGES = {'website': ROOT / 'site/index.html', 'app': ROOT / 'site/play/index.htm
 START, END = '/* texts: made by tools/languages.py from translations/ */', '/* end of texts */'
 HEAD = '<!-- texts: made by tools/languages.py from translations/ -->', '<!-- end of texts -->'
 ADDRESS = 'https://letraingo.app/'
+STORIES = {'en': 'story/', 'cs': 'pribeh/'}  # the article, site/story and site/pribeh are written by hand
 LOCALES = {'en': 'en_US', 'cs': 'cs_CZ', 'pt': 'pt_BR'}  # the others are like de_DE
 
 
@@ -111,6 +112,7 @@ def translate(page, code, languages):
     text = {**languages['en']['website'], **{k: v for k, v in languages[code]['website'].items() if v}}
     plain = lambda key: html.escape(text[key], quote=False)
     page = page.replace('<html lang="en">', f'<html lang="{code}">', 1)
+    page = page.replace('href="/story/"', f'href="/{STORIES.get(code, STORIES["en"])}"', 1)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=</\2>)', lambda m: m[1] + plain(m[3]), page)
     page = re.sub(r'(<li data-h="(\w+)">).*?(?=</li>)', lambda m: m[1] + text[m[2]], page)
     page = re.sub(r'alt="[^"]*"( data-alt="(\w+)")', lambda m: f'alt="{html.escape(text[m[2]])}"{m[1]}', page)
@@ -126,7 +128,7 @@ def build(part, languages, code='en'):
 
 
 def sitemap(languages):
-    rows = [f'<url><loc>{a}</loc></url>' for a in [*map(address, languages), ADDRESS + 'play/']]
+    rows = [f'<url><loc>{a}</loc></url>' for a in [*map(address, languages), ADDRESS + 'play/', *(ADDRESS + s for s in STORIES.values())]]
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(rows) + '\n</urlset>\n'
 
 

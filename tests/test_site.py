@@ -139,6 +139,29 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
     page.close()
 
 
+@pytest.mark.parametrize('lang,other', [('cs', 'en'), ('en', 'cs')])
+def test_story(browser, url, lang, other):
+    page = browser.new_page(viewport={'width': 340, 'height': 700}, locale=lang)
+    problems = []
+    page.on('request', lambda r: problems.append(r.url) if not r.url.startswith(url) else None)  # nothing from other servers
+    page.on('response', lambda r: problems.append(r.url) if r.status >= 400 else None)
+    page.goto(url + ('' if lang == 'en' else lang + '/'))
+    page.click('#ask [value=denied]')  # the question covers the footer on a phone
+    page.click('#story')
+    assert page.url == url + tool.STORIES[lang]
+    page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
+    page.wait_for_load_state('networkidle')
+    assert problems == [] and page.evaluate("[...document.images].every((i) => i.naturalWidth > 0)")
+    assert page.evaluate('document.documentElement.scrollWidth') <= 340
+    get = lambda s, a='content': page.get_attribute(s, a)
+    here = tool.ADDRESS + tool.STORIES[lang]
+    assert get('html', 'lang') == lang and page.title() == page.inner_text('h1').replace('\xa0', ' ') == get('meta[property="og:title"]')
+    assert get('link[rel=canonical]', 'href') == here == get('meta[property="og:url"]') and f'<loc>{here}</loc>' in tool.sitemap(tool.load())
+    page.click('nav [hreflang]')
+    assert page.url == url + tool.STORIES[other]
+    page.close()
+
+
 def test_nothing_is_measured_without_consent(browser, url):
     context = browser.new_context(locale='en-US')
     asked = []

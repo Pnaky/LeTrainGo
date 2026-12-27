@@ -312,6 +312,7 @@
     "prH": "Adatvédelem és sütik",
     "pr1": "Az alkalmazás semmit sem mér. A vonataid, fotóid és beállításaid a böngésződben maradnak.",
     "pr2": "Ha engedélyezed, ez a webhely a Google Analytics segítségével számolja a látogatásokat. A Google ekkor legfeljebb két évre sütiket tárol a böngésződben, és megkapja az oldal címét, az eszköz típusát és a hozzávetőleges helyet. Hozzájárulás nélkül semmi sem töltődik be a Google-tól. A webhelyet Jan Pňakovič üzemelteti, az elérhetőség a lent hivatkozott oldalon található.",
-    "prB": "Sütibeállítások módosítása"
+    "prB": "Sütibeállítások módosítása",
+    "story": "Így készült (EN)"
   }
 }
