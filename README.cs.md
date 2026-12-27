@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.3.1-FF7A00" alt="Verze 1.3.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.4.0-FF7A00" alt="Verze 1.4.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -32,6 +32,7 @@
 - 💡 **Světla** naplno, ztlumená, nebo vypnutá, a světlo na hubu v barvě vlaku.
 - 🧒 **Omezení nejvyšší rychlosti** pro menší děti.
 - 📴 **Automatické zastavení**, když zhasne displej nebo se otevře jiná aplikace.
+- 📶 **Varování při slabém signálu**, dřív než vlak odjede z dosahu.
 - 🔋 **Stav baterie** u každého vlaku a vypnutí hubu z aplikace.
 - 📷 **Kresba podle setu**, nebo vlastní fotka vlaku.
 - 💾 **Záloha** pro přenos na jiné zařízení.
@@ -110,7 +111,7 @@ Vlaky s Power Functions (infračervené), na 9 V a DUPLO ne. Vlak na běžné ko
 
 ## Soukromí
 
-Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Jména vlaků, fotky a nastavení zůstávají v prohlížeči.
+Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Jména vlaků, fotky a nastavení zůstávají v prohlížeči. Jméno se na přání uloží i do hubu vlaku.
 
 Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Žádné cookies ani identifikátory.
 

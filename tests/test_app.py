@@ -7,6 +7,9 @@ def powers(page, n):
     return page.evaluate("n => fake.log.filter(x => x.n === n && x.power !== null).map(x => x.power)", n)
 
 
+BRAKE = 127
+
+
 def names(page):
     return page.locator('.name').all_inner_texts()
 
@@ -38,7 +41,7 @@ def test_choosing_a_train_sets_the_direction_of_its_motor(start):
     choose('60509')
     assert swapped.is_checked()
     page.wait_for_timeout(150)
-    assert powers(page, 1)[-1] == 0  # a running train stops first
+    assert powers(page, 1)[-1] == BRAKE  # a running train stops first
     page.click('#done')
     page.locator('input[type=range]').fill('30')
     page.wait_for_function("fake.log.some(x => x.power === -30)")
@@ -65,7 +68,16 @@ def test_speed_changes_smoothly_and_stop_is_immediate(start):
     assert max(b - a for a, b in zip([0] + ramp, ramp)) <= 13
     page.click('.halt')
     page.wait_for_timeout(150)
-    assert powers(page, 1)[-1] == 0 and powers(page, 1)[-2] == 60
+    assert powers(page, 1)[-2:] == [60, BRAKE]
+    page.wait_for_timeout(1200)
+    assert powers(page, 1)[-2:] == [BRAKE, 0]  # the train can be pushed by hand again
+    page.locator('input[type=range]').fill('20')
+    page.wait_for_function("fake.log.at(-1).power === 20")
+    page.click('.halt')
+    page.wait_for_timeout(300)
+    page.locator('input[type=range]').fill('20')  # leaves before the brake is released
+    page.wait_for_timeout(1500)
+    assert powers(page, 1)[-1] == 20 and 0 not in powers(page, 1)[-3:]
 
 
 def test_stop_button_is_red_only_while_the_train_moves(start):
@@ -90,7 +102,7 @@ def test_stop_all_and_hidden_page_stop_every_train(start):
         page.wait_for_timeout(900)
         page.evaluate(stop)
         page.wait_for_timeout(200)
-        assert powers(page, 1)[-1] == 0 and powers(page, 2)[-1] == 0
+        assert powers(page, 1)[-1] == BRAKE and powers(page, 2)[-1] == BRAKE
 
 
 def test_station_stop_leaves_by_itself(start):
@@ -125,7 +137,103 @@ def test_held_train_is_stopped_and_free_train_is_not(start):
     assert powers(page, 1)[-1] == 40
     page.evaluate('fake.stall = 1')
     page.wait_for_function("document.querySelector('.stuck')", timeout=4000)
-    assert powers(page, 1)[-1] == 0
+    assert powers(page, 1)[-1] == BRAKE
+
+
+def test_weak_signal_warns_and_never_stops_the_train(start):
+    page = start(trains=2)
+    far = page.locator('#far')
+    signal = lambda dbm: page.evaluate('x => { for (let i = 0; i < 6; i++) fake.signal(1, x); }', dbm)
+    state = lambda: page.locator('.state').nth(0).inner_text()
+    signal(-95)
+    assert state() == 'slabý signál' and far.is_hidden()  # a standing train says it only on its card
+    page.locator('input[type=range]').nth(0).fill('40')
+    page.wait_for_timeout(900)
+    assert 'Vlak 1 je skoro mimo dosah' in far.inner_text() and powers(page, 1)[-1] == 40
+    assert page.evaluate("document.querySelector('#far').getBoundingClientRect().bottom <= document.querySelector('#stop').getBoundingClientRect().top")
+    signal(-85)  # a little better is not enough, the warning would flicker
+    assert far.is_visible()
+    signal(0)  # the hub does not know
+    assert far.is_visible()
+    signal(-60)
+    assert far.is_hidden() and '77' in state()
+    signal(-95)
+    page.locator('.halt').nth(0).click()
+    assert far.is_hidden()
+
+
+def test_lost_connection_tells_how_to_stop_the_train(start):
+    page = start(trains=2)
+    far = page.locator('#far')
+    page.evaluate('trains[1].device.gatt.disconnect()')
+    assert far.is_hidden()  # it was standing
+    page.locator('input[type=range]').nth(0).fill('40')
+    page.evaluate('trains[0].device.gatt.disconnect()')
+    assert 'Vlak 1 ztratil spojení' in far.inner_text() and 'zeleným tlačítkem' in far.inner_text()
+    page.locator('.again').nth(0).click()
+    page.wait_for_function("trains[0].connected")
+    page.wait_for_function("document.querySelector('#far').hidden")
+    page.locator('input[type=range]').nth(0).fill('40')
+    page.evaluate('trains[0].device.gatt.disconnect()')
+    far.click()
+    assert far.is_hidden()
+
+
+def test_turning_the_hub_off_by_its_button_is_no_lost_connection(start):
+    page = start(trains=1)
+    page.locator('input[type=range]').fill('40')
+    page.evaluate('fake.button(1)')
+    page.wait_for_selector('.card.offline')
+    assert page.locator('#far').is_hidden()
+
+
+# --- name in the hub ---
+
+def test_name_is_saved_in_the_hub(start):
+    page = start()
+    hub = lambda: page.evaluate('fake.names[1] ?? null')
+    page.click('#add')
+    page.locator('#sets .setrow', has_text='60509').click()
+    assert page.locator('#hubname').is_checked() and page.inner_text('#hubnote') == 'v seznamu při připojení bude „Pristavni“'
+    page.fill('#ename', 'Žluťoučký kůň 12345')
+    assert page.inner_text('#hubnote') == 'v seznamu při připojení bude „Zlutoucky kun“'
+    assert hub() is None  # nothing is written before the dialog closes
+    page.click('#done')
+    page.wait_for_function("fake.names[1] === 'Zlutoucky kun'")
+    assert names(page) == ['Žluťoučký kůň 12345']
+
+    page.click('.name')
+    page.locator('#hubname').set_checked(False, force=True)
+    assert page.inner_text('#hubnote') == 'hub si nechá dosavadní jméno'
+    page.fill('#ename', 'Jiný')
+    page.click('#done')
+    page.wait_for_timeout(200)
+    assert hub() == 'Zlutoucky kun'
+
+    page.click('.name')  # renamed without a connection, written when the train connects
+    page.locator('#hubname').set_checked(True, force=True)
+    page.evaluate('trains[0].device.gatt.disconnect()')
+    page.fill('#ename', 'Expres')
+    page.click('#done')
+    page.wait_for_timeout(200)
+    assert hub() == 'Zlutoucky kun'
+    page.click('.again')
+    page.wait_for_function("fake.names[1] === 'Expres'")
+
+
+def test_name_in_the_hub_of_a_saved_train_stays_until_allowed(start):
+    page = start(trains=1)
+    page.evaluate("const old = JSON.parse(localStorage.getItem('vlaky')); delete old[0].hubName; localStorage.setItem('vlaky', JSON.stringify(old)); localStorage.setItem('fake-names', '{\"1\":\"HUB NO.4\"}')")
+    page.reload()  # saved by a version that did not know this
+    page.evaluate('fake.pick = 1')
+    page.click('.again')
+    page.wait_for_selector('.card:not(.offline)')
+    page.click('.name')
+    assert not page.locator('#hubname').is_checked()
+    page.fill('#ename', 'Expres')
+    page.click('#done')
+    page.wait_for_timeout(200)
+    assert page.evaluate('fake.names[1]') == 'HUB NO.4'
 
 
 # --- settings ---

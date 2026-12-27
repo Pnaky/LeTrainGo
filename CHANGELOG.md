@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0 – 2026-12-28
+
+- A stop brakes the motor. Until now the train only rolled out
+- Warning before the connection is lost: *weak signal* on the card and a message while the train runs. The app does not stop the train by itself
+- When the connection is lost while a train runs, the app says how to stop it
+- The name of a train can be saved in its hub, the list when connecting then shows it. On for new trains, off for trains already saved
+
 ## 1.3.1 – 2026-12-28
 
 - *Check for updates* in the settings turns into *Update* when there is a new version. Until now the button to install it was hidden behind the settings

@@ -11,11 +11,14 @@ Every message starts with its length and a zero byte. Both are left out below.
 
 | Bytes | Meaning |
 |---|---|
-| `81 port 11 51 00 power` | Motor power, −100 to 100 as a signed byte, 0 = stop |
+| `81 port 11 51 00 power` | Motor power, −100 to 100 as a signed byte, 0 = roll out, 127 = brake |
 | `81 port 11 51 00 level` | Lights, 0 to 100 |
 | `81 32 11 51 00 color` | Hub light, color index 0 to 10 |
 | `01 0d 05` | Ask for the MAC address |
 | `01 06 02` | Subscribe to the battery level |
+| `01 05 02` | Subscribe to the signal strength |
+| `01 01 05` | Ask for the name of the hub |
+| `01 01 01 …` | Save the name of the hub, at most 14 characters |
 | `41 3b 00 03 00 00 00 01` | Report the current on every change of 3 units or more (last byte `00` = off) |
 | `02 01` | Turn the hub off |
 
@@ -27,6 +30,9 @@ Every message starts with its length and a zero byte. Both are left out below.
 | `04 port 00` | Something was unplugged |
 | `01 0d 06 …` | MAC address, 6 bytes |
 | `01 06 06 percent` | Battery level |
+| `01 05 06 dBm` | Signal the hub hears, a signed byte, 0 = not known |
+| `01 01 06 …` | Name of the hub |
+| `02 30` | The hub is turning off, for example by its button |
 | `45 3b low high` | Current: mA = value × 2444 / 4095 |
 
 External ports are 0 and 1. Port `0x32` is the hub light, `0x3b` the current sensor.

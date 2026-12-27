@@ -143,9 +143,13 @@ Everything is in `localStorage` of the page's origin:
 ## How stopping works
 
 - Speed changes go out in steps every 50 ms. Only the latest target speed counts, older ones are never queued.
-- A stop skips the steps and is sent as the next command.
+- A stop skips the steps and is sent as the next command. It brakes the motor, after a second the wheels turn freely again.
 - When the page is hidden, every train is stopped. Android may pause a hidden page, so it could not stop them later.
 - If the connection is lost while a train runs, the app can no longer stop it. Use the button on the hub.
+
+## Weak signal
+
+The hub reports how strong it hears the phone. Under `SIGNAL.weak` (−88 dBm) the card says *weak signal*, over `SIGNAL.good` (−82 dBm) the warning ends. **Both numbers are an estimate, nobody has measured them on a train yet.** To measure: switch on *Stop when stuck*, drive away until the connection is lost, then tap *Send log* and read the column `signal dBm`.
 
 ## Stop when stuck
 

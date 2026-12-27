@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.3.1-FF7A00" alt="Version 1.3.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.4.0-FF7A00" alt="Version 1.4.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -32,6 +32,7 @@
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
 - 🧒 **Top speed limit** for younger children.
 - 📴 **Automatic stop** when the screen turns off or another app opens.
+- 📶 **Warning about a weak signal**, before the train gets out of range.
 - 🔋 **Battery level** of every train, and the hub can be turned off from the app.
 - 📷 **A drawing by set**, or your own photo of the train.
 - 💾 **Backup** for moving to another device.
@@ -110,7 +111,7 @@ Not those with Power Functions (infrared), 9 V or DUPLO. A train for the standar
 
 ## Privacy
 
-The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. Names of trains, photos and settings stay in the browser.
+The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. Names of trains, photos and settings stay in the browser. If you want, the name is also saved in the hub of the train.
 
 When the app opens, it lets the counter know. The counter stores only sums per day: country, type of device and whether it was the first time on that device. No cookies and no identifiers.
 
