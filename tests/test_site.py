@@ -18,10 +18,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 64  # a busy computer refused some pictures with the usual 5
+
+
 @pytest.fixture(scope='module')
 def url():
     tool.make_pages(tool.load())
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(SITE)))
+    server = Server(('127.0.0.1', 0), functools.partial(Quiet, directory=str(SITE)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f'http://127.0.0.1:{server.server_port}/'
     server.shutdown()
@@ -37,9 +41,10 @@ def test_page(browser, url, lang, open_app, size):
     page.goto(url)
     page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_load_state('networkidle')
+    page.wait_for_function('[...document.images].every((i) => i.complete)')
     assert problems == []
     assert page.evaluate('document.documentElement.scrollWidth') <= size[0]
-    assert page.evaluate("[...document.images].every((i) => i.naturalWidth > 0)")
+    assert page.evaluate("[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)") == []
     assert 'undefined' not in page.inner_text('body')
     assert page.locator('#github').is_visible() == bool(re.search(r"const REPO = '.+'", (SITE / 'index.html').read_text(encoding='utf-8')))
     assert page.inner_text('.corner .go') == open_app
@@ -154,7 +159,8 @@ def test_story(browser, url, lang, other):
     assert page.url == url + tool.STORIES[lang]
     page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_load_state('networkidle')
-    assert problems == [] and page.evaluate("[...document.images].every((i) => i.naturalWidth > 0)")
+    page.wait_for_function('[...document.images].every((i) => i.complete)')
+    assert problems == [] and page.evaluate("[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)") == []
     assert page.evaluate('document.documentElement.scrollWidth') <= 340
     get = lambda s, a='content': page.get_attribute(s, a)
     here = tool.ADDRESS + tool.STORIES[lang]

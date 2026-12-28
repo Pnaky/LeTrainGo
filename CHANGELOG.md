@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.0 – 2026-12-28
+
+- Animated ride: air flows around a moving train by its speed, sleepers run under it, and on a tablet a platform with a countdown arrives at a station stop. Can be switched off in the settings, off by itself where the system limits animations
+- The station button shows the countdown
+- Braking with the motor, added in 1.4.0, is now an experimental switch in the settings and is off by default. A stop lets the train roll out again
+- The opening screen of the installed app is blue all over, no longer a blue square on black
+- The guide asks about *Help with development* too, until now the question came only after a longer ride. Nothing is chosen in advance
+- Holding a finger or tapping quickly no longer selects texts and pictures or opens a menu of the browser
+
 ## 1.4.0 – 2026-12-28
 
 - A stop brakes the motor. Until now the train only rolled out

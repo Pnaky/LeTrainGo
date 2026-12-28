@@ -41,7 +41,7 @@ def test_choosing_a_train_sets_the_direction_of_its_motor(start):
     choose('60509')
     assert swapped.is_checked()
     page.wait_for_timeout(150)
-    assert powers(page, 1)[-1] == BRAKE  # a running train stops first
+    assert powers(page, 1)[-1] == 0  # a running train stops first
     page.click('#done')
     page.locator('input[type=range]').fill('30')
     page.wait_for_function("fake.log.some(x => x.power === -30)")
@@ -66,6 +66,22 @@ def test_speed_changes_smoothly_and_stop_is_immediate(start):
     page.wait_for_function("fake.log.some(x => x.power === 60)")
     ramp = powers(page, 1)
     assert max(b - a for a, b in zip([0] + ramp, ramp)) <= 13
+    page.click('.halt')
+    page.wait_for_timeout(1300)
+    assert powers(page, 1)[-2:] == [60, 0]  # no braking with the motor unless switched on
+
+
+def test_braking_with_the_motor_is_optional(start):
+    page = start(trains=1)
+    page.click('#gear')
+    assert not page.locator('[data-pref=brake]').is_checked()
+    page.locator('[data-pref=brake]').check()
+    page.reload()
+    page.evaluate('fake.pick = 1')
+    page.click('.again')
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 1")
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function("fake.log.some(x => x.power === 60)")
     page.click('.halt')
     page.wait_for_timeout(150)
     assert powers(page, 1)[-2:] == [60, BRAKE]
@@ -102,7 +118,7 @@ def test_stop_all_and_hidden_page_stop_every_train(start):
         page.wait_for_timeout(900)
         page.evaluate(stop)
         page.wait_for_timeout(200)
-        assert powers(page, 1)[-1] == BRAKE and powers(page, 2)[-1] == BRAKE
+        assert powers(page, 1)[-1] == 0 and powers(page, 2)[-1] == 0
 
 
 def test_station_stop_leaves_by_itself(start):
@@ -137,7 +153,7 @@ def test_held_train_is_stopped_and_free_train_is_not(start):
     assert powers(page, 1)[-1] == 40
     page.evaluate('fake.stall = 1')
     page.wait_for_function("document.querySelector('.stuck')", timeout=4000)
-    assert powers(page, 1)[-1] == BRAKE
+    assert powers(page, 1)[-1] == 0
 
 
 def test_weak_signal_warns_and_never_stops_the_train(start):
@@ -223,6 +239,7 @@ def test_name_is_saved_in_the_hub(start):
 
 def test_name_in_the_hub_of_a_saved_train_stays_until_allowed(start):
     page = start(trains=1)
+    page.wait_for_function("fake.log.filter(x => x.m.slice(0, 3).join() === '1,1,1').length === 2")  # the name of the new train is written twice
     page.evaluate("const old = JSON.parse(localStorage.getItem('vlaky')); delete old[0].hubName; localStorage.setItem('vlaky', JSON.stringify(old)); localStorage.setItem('fake-names', '{\"1\":\"HUB NO.4\"}')")
     page.reload()  # saved by a version that did not know this
     page.evaluate('fake.pick = 1')
@@ -404,6 +421,7 @@ def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
     assert page.evaluate('navigator.clipboard.readText()') == 'chrome://flags/#enable-web-bluetooth-new-permissions-backend'
     page.click('#gnext')
     page.click('#gnext')
+    page.click('#gnext')
     assert not page.locator('#guide').is_visible()
     page.reload()
     assert not page.locator('#guide').is_visible() and names(page) == ['Expres']
@@ -454,6 +472,95 @@ def test_four_trains_fill_a_phone_and_more_are_added_in_settings(start):
         page.click('#done')
     page.click('#gear')
     assert not page.locator('#addmore').is_visible()
+
+
+RIDE = '''() => { const t = trains[0], q = s => t.el.querySelector(s), big = !!t.scene.width, wind = q(big ? '.pic .wind' : '.card > .wind');
+  return { big, air: Number(wind.children[2].style.opacity), back: wind.classList.contains('back'), rails: q(big ? '.pic .rails' : '.badge .rails').style.transform,
+           platform: getComputedStyle(q('.platform')).visibility === 'visible' && getComputedStyle(q('.platform')).display !== 'none', far: new DOMMatrix(getComputedStyle(q('.platform')).transform).e, frame }; }'''
+
+
+@pytest.mark.parametrize('size', [(384, 692), (1280, 800)])
+def test_air_flows_around_a_moving_train(start, size):
+    page = start(size=size, trains=1)
+    page.wait_for_function('frame === 0')  # nothing is redrawn while everything stands
+    assert page.evaluate(RIDE)['air'] == 0
+    page.locator('input[type=range]').fill('30')
+    page.wait_for_timeout(900)
+    slow = page.evaluate(RIDE)
+    page.locator('input[type=range]').fill('100')
+    page.wait_for_timeout(1500)
+    fast = page.evaluate(RIDE)
+    assert slow['big'] == (size[0] == 1280) and 0 < slow['air'] < fast['air'] and not fast['back'] and slow['rails'] != fast['rails']
+    page.locator('input[type=range]').fill('-50')
+    page.wait_for_timeout(2700)
+    assert page.evaluate(RIDE)['back']
+    page.click('.halt')
+    page.wait_for_function('frame === 0 && trains[0].scene.now === 0')
+    assert page.evaluate(RIDE)['air'] == 0
+
+    page.click('#gear')
+    page.locator('[data-pref=motion]').uncheck()
+    page.locator('#settings .closer').click()
+    page.locator('input[type=range]').fill('80')
+    page.wait_for_timeout(700)
+    off = page.evaluate(RIDE)
+    assert off['air'] == 0 and off['rails'] == ''
+    page.reload()
+    assert page.evaluate('prefs.motion') is False
+
+
+def test_platform_arrives_with_the_train_and_counts_down(start):
+    page = start(size=(1280, 800), trains=1)
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_timeout(1300)
+    assert not page.evaluate(RIDE)['platform']
+    page.click('.wait')
+    page.wait_for_timeout(300)
+    coming = page.evaluate(RIDE)
+    assert coming['platform'] and coming['far'] > 0
+    page.wait_for_function('trains[0].station && trains[0].station.arrived !== null')
+    page.wait_for_timeout(300)
+    assert abs(page.evaluate(RIDE)['far']) < 1
+    assert page.inner_text('.board b') == page.inner_text('.wait') and int(page.inner_text('.board b')) >= 9
+    page.click('.wait')  # leaves right away
+    page.wait_for_timeout(400)
+    leaving = page.evaluate(RIDE)
+    assert leaving['far'] < 0 and page.locator('.board').is_hidden() and page.inner_text('.wait') == ''
+    page.wait_for_timeout(3000)
+    assert not page.evaluate(RIDE)['platform']
+
+
+def test_opening_screen_is_one_color(start):
+    """Android puts the icon in the middle of background_color, so the edge of the icon must not be seen."""
+    edge, color = start().evaluate("""async () => {
+      const image = await createImageBitmap(await (await fetch('icon.png')).blob()), n = image.width - 1;
+      const pen = new OffscreenCanvas(n + 1, n + 1).getContext('2d');
+      pen.drawImage(image, 0, 0);
+      const at = (x, y) => '#' + [...pen.getImageData(x, y, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
+      return [[at(0, 0), at(n, 0), at(0, n), at(n, n), at(n >> 1, 0), at(0, n >> 1)], (await (await fetch('manifest.json')).json()).background_color]; }""")
+    assert set(edge) == {color}
+
+
+def test_animation_is_off_for_those_who_do_not_want_motion(start):
+    page = start(trains=1)
+    page.evaluate("localStorage.removeItem('vlaky-settings')")
+    page.emulate_media(reduced_motion='reduce')
+    page.reload()
+    assert page.evaluate('prefs.motion') is False
+
+
+def test_nothing_can_be_selected_by_a_child(start):
+    page = start(trains=1)
+    selected = 'getSelection().toString().trim()'
+    page.locator('h1').dblclick()
+    page.click('.name')
+    assert page.evaluate(selected) == ''
+    page.keyboard.press('Control+a')
+    page.fill('#ename', 'Rychlík')  # writing a name still works
+    page.locator('#ename').dblclick()
+    assert page.evaluate("document.activeElement.selectionEnd - document.activeElement.selectionStart") == 7
+    menu = "s => !document.querySelector(s).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))"
+    assert page.evaluate(menu, '.pic') and page.evaluate(menu, 'input[type=range]') and not page.evaluate(menu, '#ename')
 
 
 # --- updates and offline ---
