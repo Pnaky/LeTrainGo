@@ -96,7 +96,7 @@ GitHub Pages shows no access logs, so the app sends short messages to a small Cl
 
 **Openings, everybody.** At a start with internet the app sends `{"opened":"first"}`, or `"start"` when it already ran on that device (`vlaky-version` is saved). The Worker adds the country and the type of device from the request. Clearing the browser data makes a device new again. A reload and a start without internet are not counted, and some ad blockers may stop the message.
 
-**Plays, only with consent.** When the page is hidden, the app sends one summary. Without internet or when the page is closing, it is saved and sent next time, it then counts for the day it arrives. The Worker takes only the values it knows (`summary` in `worker.mjs`), so a new counter has to be added in the app, in the Worker, in `tools/usage.py` and in the privacy texts. The question comes after the first ride longer than 30 seconds, so people who never manage to connect a train are missing in these numbers.
+**Plays, only with consent.** When the page is hidden, the app sends one summary. Without internet or when the page is closing, it is saved and sent next time, it then counts for the day it arrives. The Worker takes only the values it knows (`summary` in `worker.mjs`), so a new counter has to be added in the app, in the Worker, in `tools/usage.py` and in the privacy texts. The guide asks on its own page, and who did not answer there is asked after the first ride longer than 30 seconds, so people who never manage to connect a train are missing in these numbers.
 
 The address of the counter is in `USAGE` in `site/play/index.html`. The app counts only on the address in `HOME`, the Worker accepts only messages from `APP`. A copy of the project counts nothing until both are changed.
 

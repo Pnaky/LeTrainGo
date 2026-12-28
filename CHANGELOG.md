@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1 – 2026-12-28
+
+- The guide asks about *Help with development* too, until now the question came only after a longer ride. Nothing is chosen in advance
+- After the first start the guide goes through all its pages. Opened later from the settings, it can be closed on every page, and *Automatic connection* in the settings opens only its own page instead of the rest of the guide
+
 ## 1.6.0 – 2026-12-28
 
 - Five and more trains fit on one screen, on phones and tablets, and nothing scrolls. On a phone each train has a small card with its lights, station stop, ◀ ▶ and ■, a tap on the picture opens a large one with the slider

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     for loc,tag in (('cs-CZ','cs'),('en-US','en')):
         c=b.new_context(viewport={'width':384,'height':836},device_scale_factor=2,locale=loc); c.add_init_script(F); g=c.new_page(); g.route(lambda u:'127.0.0.1' not in u,lambda x:x.abort()); g.goto(f'http://127.0.0.1:{srv.server_port}/index.html'); g.wait_for_timeout(400)
         T="document.querySelector('h1').textContent='Le Train Go'"
-        g.evaluate(T); g.evaluate('document.activeElement.blur()'); g.screenshot(path=O+f'guide-{tag}.png'); g.click('#gprev')
+        g.evaluate(T); g.evaluate('document.activeElement.blur()'); g.screenshot(path=O+f'guide-{tag}.png'); g.evaluate("document.querySelector('#guide').close()")
         kinds=['60337','60336','60470','60508','71044','60509']; sp=[60,0,-30,0,40,0]; bat=[82,77,64,18,91,55]
         def add(i):
             g.evaluate('connectTrain(null)'); g.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length==={i+1}")

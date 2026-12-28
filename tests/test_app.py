@@ -398,7 +398,10 @@ def test_backup_moves_trains_to_another_device(start, tmp_path):
 
 def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
     page = start(guide=True)
+    for _ in range(3):
+        page.keyboard.press('Escape')
     assert page.locator('#guide').is_visible()
+    assert not page.locator('#gclose').is_visible() and not page.locator('#gprev').is_visible()  # it has to be read to the end
     page.click('[data-lang=en]')
     assert page.inner_text('#gbody h2') == 'Welcome!'
     page.click('[data-lang=cs]')
@@ -421,9 +424,38 @@ def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
     assert page.evaluate('navigator.clipboard.readText()') == 'chrome://flags/#enable-web-bluetooth-new-permissions-backend'
     page.click('#gnext')
     page.click('#gnext')
+    page.click('#gnext')
     assert not page.locator('#guide').is_visible()
     page.reload()
     assert not page.locator('#guide').is_visible() and names(page) == ['Expres']
+
+
+def test_guide_can_be_closed_on_every_page(start):
+    page = start()
+    for at in range(page.evaluate('PAGES.length')):
+        page.evaluate('(at) => openGuide(at)', at)
+        assert page.evaluate("(() => { const h = document.querySelector('#gbody h2').getBoundingClientRect(), x = document.querySelector('#gclose').getBoundingClientRect(); return h.right <= x.left || h.top >= x.bottom })()"), at
+        page.click('#gclose')
+        assert not page.locator('#guide').is_visible()
+
+
+def test_settings_open_only_the_page_about_automatic_connection(start):
+    page = start()
+    page.click('#gear')
+    page.click('#openauto')
+    assert page.inner_text('#gbody h2') == 'Ať se připojují samy' and page.inner_text('#gnext') == 'Zavřít'
+    assert not any(page.locator(x).is_visible() for x in ('#gprev', '#gdots'))
+    page.click('#gnext')
+    assert not page.locator('#guide').is_visible()
+    page.click('#gear')
+    page.click('#openauto')
+    page.click('#gclose')
+    assert not page.locator('#guide').is_visible()
+    page.click('#gear')
+    page.click('#openguide')  # the whole guide again
+    assert page.inner_text('#gnext') == 'Další' and page.locator('#gdots').is_visible()
+    page.keyboard.press('Escape')
+    assert not page.locator('#guide').is_visible()
 
 
 def test_guide_explains_a_browser_without_bluetooth(start):
