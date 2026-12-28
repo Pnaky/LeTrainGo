@@ -31,6 +31,7 @@
 - 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
 - 💨 **Animated ride:** air flows around the train by its speed, on a tablet a platform arrives at a station stop. Can be switched off.
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
+- 👨‍👩‍👧 **Play together:** up to eight more phones or tablets join with a QR code and everyone drives their own trains, children with big buttons, adults with the usual control. An iPhone can join too.
 - 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
 - 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.
 - 📴 **Automatic stop** when the screen turns off or another app opens.
@@ -85,7 +86,13 @@ A train listens to one device at a time. Close the app on the others and keep th
 <details>
 <summary><b>Which devices work?</b></summary>
 
-Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. iPhone and iPad are not supported, Safari and Chrome have no access to Bluetooth there.
+Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. iPhone and iPad cannot connect trains, Safari and Chrome have no access to Bluetooth there. They can join a game of another phone.
+</details>
+
+<details>
+<summary><b>How do more phones play together?</b></summary>
+
+One phone connects all the trains and stays near the track with the app open. On it tap ▷ and **Play together**. The others scan the QR code, or open letraingo.app/join and type the number. All of them need the internet, on Wi-Fi or on mobile data, but not Bluetooth.
 </details>
 
 <details>
@@ -115,9 +122,11 @@ Not those with Power Functions (infrared), 9 V or DUPLO. A train for the standar
 
 ## Privacy
 
-The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. Names of trains, photos and settings stay in the browser. If you want, the name is also saved in the hub of the train.
+The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. When more phones play together, also to our server at Cloudflare. Names of trains, photos and settings stay in the browser. If you want, the name is also saved in the hub of the train.
 
 When the app opens, it lets the counter know. The counter stores only sums per day: country, type of device and whether it was the first time on that device. No cookies and no identifiers.
+
+While more phones play together, the names, drawings, speeds and batteries of the trains and the chosen characters pass through that server. It only passes them on. Until the game ends it keeps a random key of the game and anonymous marks of the phones that were removed from it. Photos are not sent.
 
 After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
 

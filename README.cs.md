@@ -31,6 +31,7 @@
 - 🚉 **Zastávka:** vlak zabrzdí, počká 5 až 60 sekund a sám odjede.
 - 💨 **Animace jízdy:** kolem vlaku proudí vzduch podle rychlosti a na tabletu přijede do zastávky nástupiště. Jde vypnout.
 - 💡 **Světla** naplno, ztlumená, nebo vypnutá, a světlo na hubu v barvě vlaku.
+- 👨‍👩‍👧 **Hrajeme spolu:** přidá se až osm dalších telefonů nebo tabletů přes QR kód a každý řídí své vlaky, děti velkými tlačítky, dospělí běžným ovládáním. Přidat se může i iPhone.
 - 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
 - 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.
 - 📴 **Automatické zastavení**, když zhasne displej nebo se otevře jiná aplikace.
@@ -85,7 +86,13 @@ Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a p
 <details>
 <summary><b>Na čem to běží?</b></summary>
 
-Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone a iPad podporované nejsou, Safari ani Chrome tam k Bluetooth nepustí.
+Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone a iPad vlaky nepřipojí, Safari ani Chrome tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu.
+</details>
+
+<details>
+<summary><b>Jak hrát na více telefonech?</b></summary>
+
+Jeden telefon připojí všechny vlaky a zůstane s otevřenou aplikací u kolejí. Na něm klepněte na ▷ a **Hrajeme spolu**. Ostatní načtou QR kód, nebo otevřou letraingo.app/join a napíšou číslo. Všechny potřebují internet, přes Wi-Fi nebo mobilní data, ale ne Bluetooth.
 </details>
 
 <details>
@@ -115,9 +122,11 @@ Vlaky s Power Functions (infračervené), na 9 V a DUPLO ne. Vlak na běžné ko
 
 ## Soukromí
 
-Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Jména vlaků, fotky a nastavení zůstávají v prohlížeči. Jméno se na přání uloží i do hubu vlaku.
+Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Při hře na více telefonech i s naším serverem tamtéž. Jména vlaků, fotky a nastavení zůstávají v prohlížeči. Jméno se na přání uloží i do hubu vlaku.
 
 Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Žádné cookies ani identifikátory.
+
+Při hře na více telefonech jdou přes tento server jména, kresby, rychlosti a baterie vlaků a vybrané postavičky. Server je jen předává. Do konce hry si nechává náhodný klíč hry a anonymní značky telefonů, které jste z ní odebrali. Fotky se neposílají.
 
 Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
 

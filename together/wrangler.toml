@@ -1,0 +1,24 @@
+# Setup: docs/development.md, "Playing together"
+name = "letraingo-together"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = true # the address in TOGETHER in site/play/index.html
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "GAMES"
+class_name = "Game"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Game"]
+
+# At most 60 connections a minute from one address, so that nobody can guess the codes. Cloudflare keeps the address only for this.
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+
+# New workers log requests with the visitor's address by default. Off, nothing about single visits may be kept.
+[observability]
+enabled = false

@@ -79,6 +79,29 @@ def test_every_language_fits(browser, url, width):
     page.close()
 
 
+@pytest.mark.parametrize('width', [390, 700, 1000, 1150, 1240, 1440, 1800, 2200])
+def test_pictures_are_aligned_and_the_train_passes_below_the_phones(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='cs-CZ')
+    page.goto(url)
+    found = page.evaluate("""() => {
+      const box = (q) => document.querySelector(q).getBoundingClientRect();
+      const train = Math.min(...[...document.querySelectorAll('.passing img')].map((e) => e.getBoundingClientRect().top));
+      return { c: [box('.c .fr').top, box('.c .fr').bottom], d: [box('.d .fr').top, box('.d .fr').bottom], train,
+        phones: Math.max(...[...document.querySelectorAll('.devices img')].map((e) => e.getBoundingClientRect().bottom)) };
+    }""")
+    if width > 620:
+        assert found['c'] == pytest.approx(found['d'], abs=1)
+    assert found['phones'] <= found['train'], found
+    page.close()
+
+
+def test_news_start_with_the_version_of_the_app():
+    app, page = ((SITE / name).read_text(encoding='utf-8') for name in ('play/index.html', 'index.html'))
+    version = re.search(r"const VERSION = '(\d+\.\d+)", app)[1]
+    listed = re.findall(r'<i>(\d+\.\d+)\.\d+</i>', page[page.index('id="news"'):])
+    assert listed[0] == version and listed == sorted(listed, key=lambda v: [int(n) for n in v.split('.')], reverse=True)
+
+
 def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page = browser.new_page(locale='en-US')
     page.goto(url)

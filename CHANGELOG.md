@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 – 2026-12-28
+
+- **Play together:** up to eight more phones or tablets join with a QR code or a six-digit number and drive the trains connected to the main phone. They need only the internet, not Bluetooth, so an iPhone or iPad can join too. It works on Wi-Fi and on mobile data
+- Everybody who joins picks a brick character and takes one or more free trains. A train that belongs to somebody or is moving cannot be taken, only the main phone gives it to somebody else, and it can keep trains for itself
+- **A child** has big buttons with three speeds. **An adult** has the usual control with the slider, lights and station stop, can stop all trains and allow driving again. The main phone decides who is an adult
+- After *Stop all* the children wait until an adult allows driving again, a switch turns this off
+- When a phone loses its connection, its trains go on and the main phone can stop them
+- The website introduces the game and lists what is new in the last versions
+- The names, pictures and speeds of the trains pass through a small server at Cloudflare that does not store them
+
 ## 1.7.0 – 2026-12-28
 
 - New button *Play* in the header with the end of play, child mode and turning all trains off. It replaces the button that turned the trains off

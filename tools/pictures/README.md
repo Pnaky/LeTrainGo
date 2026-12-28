@@ -9,6 +9,7 @@ python boxart.py passenger 1 30  # station; also front, side1, side2, sidetrack,
 python parts.py p-hub 1 28       # p-hub, p-motor, p-medium, p-light
 python screens.py                # screenshots of the app for the phone and for the README
 python act.py phone 1 40
+python together.py                # phones that play together, for the home page
 python export.py                 # finishes the pictures and saves them to site/img
 python layers.py                 # train, track and trees of the playable part
 python cards.py                  # share picture and README banner

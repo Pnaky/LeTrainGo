@@ -15,6 +15,8 @@
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
 | `counter/` | Cloudflare Worker that counts how the app is used, see [Counting](#counting) |
+| `together/` | Cloudflare Worker that passes messages when more phones play together, see [Playing together](#playing-together) |
+| `site/join` | Leads to the app with the field for the number of a game |
 | `tools/usage.py` | Shows the counted numbers |
 | `translations/` | Texts of the app and the website, one file per language |
 | `tools/languages.py` | Checks the texts and puts them into both pages |
@@ -40,15 +42,16 @@ playwright install chromium
 pytest tests
 ```
 
-The tests of the counter also need Node.js.
+The tests of the counter and of playing together also need Node.js.
 
 `tests/fake_hub.js` replaces Web Bluetooth with simulated hubs, so no train is needed. It reports which commands were sent, can turn hubs off and can "hold" a motor. It does not prove anything about a real hub: try driving, stopping and reconnecting on a train before a release.
 
 ## Release
 
 1. Raise `VERSION` in `site/play/index.html`.
-2. Add the changes to `CHANGELOG.md`.
-3. Push to `main`, or upload the `site` folder to your server.
+2. Add the changes to `CHANGELOG.md`. For a new minor version also put it on top of *What's new* on the home page (`nw1`–`nw3` in `translations/`), a test compares the number.
+3. When `together/worker.mjs` changed, deploy it first, see [Playing together](#playing-together).
+4. Push to `main`, or upload the `site` folder to your server.
 
 Running apps read `VERSION` from the server when they open, when they return from the background and every 30 minutes. With no train connected they reload by themselves, otherwise they show an **Update** button, also in the settings. Without a higher number they do not notice the change until the next full start.
 
@@ -119,6 +122,27 @@ To stop counting, delete the Worker in the Cloudflare dashboard. The app does no
 python tools/usage.py 30
 ```
 
+## Playing together
+
+A hub accepts one connection, so one phone keeps all the trains and the others tell it what they want. They run the same page as `/play/#<number>`. Their trains have `remote: true` and the usual cards, only `go`, `halt`, `station` and `setLight` send a wish instead of a command. The phone with the trains checks every wish (`fromGuest`): only an owner drives a train, only a free one can be taken, and only it decides who is an adult.
+
+The messages pass through a Worker (`together/worker.mjs`) with one Durable Object per game. It does not read them. It keeps a random key of the game and the marks of removed phones, and forgets both when the game ends, two hours after the phone with the trains left at the latest. A child without a connection leaves its trains running, a phone with the trains that lost the internet still drives them over Bluetooth.
+
+The address of the Worker is in `TOGETHER` in `site/play/index.html`. The Worker accepts only pages from `APP`, in a copy of the project change both.
+
+### Set it up
+
+The Worker has to run before a version of the app that uses it is published. In `together/`:
+
+```
+npx wrangler login
+npx wrangler deploy                   # also after every change of worker.mjs
+```
+
+The free plan is enough. Over its daily limit Cloudflare refuses connections until midnight UTC and charges nothing. The limit is shared with the counter.
+
+To try a version on phones before a release, deploy the Worker with `[assets]` that hold a copy of the app and with `APP` set to its own address, then deploy it again without them.
+
 ## Add a train drawing
 
 1. In `tools/drawings.py` write a function that draws the train and add a row to `SETS` with the middle of the locomotive and of the whole train (a test checks it). Draw the type of train in a simple way, do not copy the look of a real product.
@@ -139,6 +163,8 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-settings` | Settings |
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
 | `vlaky-end` | When the play ends and how long it was set to |
+| `vlaky-game` | The game on more phones that runs here: number, key, people and their trains |
+| `vlaky-joined` | The game this phone joined and what it proves itself with |
 | `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
 | `vlaky-unsent` | Summaries waiting to be sent, at most 50 |
 
