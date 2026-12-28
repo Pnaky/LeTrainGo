@@ -48,7 +48,7 @@ The tests of the counter and of playing together also need Node.js.
 
 ## Release
 
-1. Raise `VERSION` in `site/play/index.html`.
+1. Raise `VERSION` in `site/play/index.html` and the number in the badge of `README.md` and `README.cs.md`.
 2. Add the changes to `CHANGELOG.md`. For a new minor version also put it on top of *What's new* on the home page (`nw1`–`nw3` in `translations/`), a test compares the number.
 3. When `together/worker.mjs` changed, deploy it first, see [Playing together](#playing-together).
 4. Push to `main`, or upload the `site` folder to your server.

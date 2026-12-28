@@ -102,6 +102,12 @@ def test_news_start_with_the_version_of_the_app():
     assert listed[0] == version and listed == sorted(listed, key=lambda v: [int(n) for n in v.split('.')], reverse=True)
 
 
+def test_readme_shows_the_version_of_the_app():
+    version = re.search(r"const VERSION = '([\d.]+)'", (SITE / 'play/index.html').read_text(encoding='utf-8'))[1]
+    for name in ('README.md', 'README.cs.md'):
+        assert re.findall(r'badge/\w+-([\d.]+)-FF7A00', (SITE.parent / name).read_text(encoding='utf-8')) == [version], name
+
+
 def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page = browser.new_page(locale='en-US')
     page.goto(url)
