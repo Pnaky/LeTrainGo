@@ -86,7 +86,7 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     assert all(a.get_attribute('href').endswith('/' + a.inner_text()) for a in page.locator('a.num').all()) and page.locator('.line a.num').count() == len(listed)
     notes = (SITE / 'llms.txt').read_text(encoding='utf-8')  # the summary for AI assistants knows the same sets and its links work
     assert listed == set(re.findall(r'\b(?:60|71|10)\d{3}\b', notes))
-    assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/]*)', notes))
+    assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/-]*)', notes))
     page.goto(url + 'play/')
     assert listed == set(page.evaluate('SETS.map((x) => x.num)'))
     page.close()
@@ -136,6 +136,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
         assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
         assert page.locator('link[hreflang]').count() == len(languages) + 1
         assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
+        assert page.locator('.line a.num').count() == 10 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
         image = get('meta[property="og:image"]')
         assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
     context.close()
@@ -147,27 +148,30 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
     page.close()
 
 
+@pytest.mark.parametrize('name', tool.ARTICLES)
 @pytest.mark.parametrize('lang,other', [('cs', 'en'), ('en', 'cs')])
-def test_story(browser, url, lang, other):
+def test_article(browser, url, lang, other, name):
     page = browser.new_page(viewport={'width': 340, 'height': 700}, locale=lang)
     problems = []
     page.on('request', lambda r: problems.append(r.url) if not r.url.startswith(url) else None)  # nothing from other servers
     page.on('response', lambda r: problems.append(r.url) if r.status >= 400 else None)
     page.goto(url + ('' if lang == 'en' else lang + '/'))
     page.click('#ask [value=denied]')  # the question covers the footer on a phone
-    page.click('#story')
-    assert page.url == url + tool.STORIES[lang]
+    page.click('#' + name)
+    assert page.url == url + tool.ARTICLES[name][lang]
     page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_load_state('networkidle')
     page.wait_for_function('[...document.images].every((i) => i.complete)')
     assert problems == [] and page.evaluate("[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)") == []
     assert page.evaluate('document.documentElement.scrollWidth') <= 340
     get = lambda s, a='content': page.get_attribute(s, a)
-    here = tool.ADDRESS + tool.STORIES[lang]
+    here = tool.ADDRESS + tool.ARTICLES[name][lang]
     assert get('html', 'lang') == lang and page.title() == page.inner_text('h1').replace('\xa0', ' ') == get('meta[property="og:title"]')
     assert get('link[rel=canonical]', 'href') == here == get('meta[property="og:url"]') and f'<loc>{here}</loc>' in tool.sitemap(tool.load())
+    inside = page.evaluate("[...document.querySelectorAll('article a, nav a, footer a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))")
+    assert all((SITE / h.split('#')[0].strip('/') / 'index.html').exists() for h in inside)
     page.click('nav [hreflang]')
-    assert page.url == url + tool.STORIES[other]
+    assert page.url == url + tool.ARTICLES[name][other]
     page.close()
 
 

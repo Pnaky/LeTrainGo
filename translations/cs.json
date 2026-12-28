@@ -219,13 +219,13 @@
     "g6end": "Průvodce najdete kdykoli v Nastavení."
   },
   "website": {
-    "title": "Le Train Go – ovládání vlaků Powered Up z telefonu",
-    "desc": "Bezplatná webová aplikace pro řízení až šesti vlaků LEGO® Powered Up z jednoho telefonu nebo tabletu s Androidem. Bez instalace a bez účtu. Neoficiální fanouškovský projekt.",
+    "title": "Ovládání vlaků LEGO Powered Up z mobilu | Le Train Go",
+    "desc": "Webová aplikace, která zdarma řídí až šest vlaků LEGO® Powered Up z jednoho mobilu nebo tabletu s Androidem. Bez instalace a bez účtu. Neoficiální fanouškovský projekt.",
     "nF": "Funkce",
     "nS": "Podporované vlaky",
     "nB": "První spuštění",
     "nD": "Technické údaje",
-    "lead": "Ovládání vlaků Powered Up z telefonu nebo tabletu",
+    "lead": "Ovládejte vlaky LEGO® Powered Up z telefonu nebo tabletu",
     "open": "Hrát",
     "i1": "vlaků současně",
     "i2": "potřebný hub",
@@ -286,6 +286,8 @@
     "x7": "V prohlížeči vašeho zařízení, zálohovat jdou do souboru. Počítáme, kolikrát se aplikace otevře, bez jmen a bez sledování",
     "x8t": "Licence",
     "x8": "MIT, otevřený zdrojový kód",
+    "x9t": "Vznik",
+    "x9": "Claude to napsal jako PoC, tedy rychlý pokus, jestli to vůbec půjde. Zvrhlo se to v pěkný projektík",
     "src": "Zdrojový kód na GitHubu",
     "wH": "Důležité informace",
     "w1": "Když se během jízdy přeruší Bluetooth, aplikace už vlak nezastaví. Použijte zelené tlačítko na hubu, nebo vlak zvedněte z kolejí.",
@@ -335,6 +337,8 @@
     "pr1": "Když se aplikace otevře, dá vědět našemu počítadlu u Cloudflare. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Bez cookies a bez čehokoli, podle čeho by šlo poznat vás. Když to v aplikaci povolíte, pošle po hraní i souhrn, třeba jak dlouho jste hráli a s jakými druhy vlaků. Jména vlaků, fotky a nastavení zůstávají v prohlížeči.",
     "pr2": "Pokud to povolíte, tento web počítá návštěvy pomocí Google Analytics. Google pak ve vašem prohlížeči uloží cookies až na dva roky a dostane adresu stránky, typ zařízení a přibližnou polohu. Bez souhlasu se od Googlu nic nenačte. Web provozuje Jan Pňakovič, kontakt je na odkazované stránce níže.",
     "prB": "Změnit nastavení cookies",
-    "story": "Jak to vzniklo"
+    "story": "Jak to vzniklo",
+    "many": "Jak ovládat víc vlaků najednou",
+    "fix": "Vlak se nepřipojí?"
   }
 }

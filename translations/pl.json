@@ -219,13 +219,13 @@
     "g6end": "Ten przewodnik znajdziesz zawsze w Ustawieniach."
   },
   "website": {
-    "title": "Le Train Go – steruj pociągami Powered Up z telefonu",
+    "title": "Sterowanie pociągami LEGO Powered Up z telefonu | Le Train Go",
     "desc": "Darmowa aplikacja internetowa do sterowania maksymalnie sześcioma pociągami LEGO® Powered Up z telefonu lub tabletu z Androidem. Bez instalacji i konta. Nieoficjalny projekt fanowski.",
     "nF": "Funkcje",
     "nS": "Obsługiwane pociągi",
     "nB": "Pierwsze kroki",
     "nD": "Dane techniczne",
-    "lead": "Steruj pociągami Powered Up z telefonu lub tabletu",
+    "lead": "Steruj pociągami LEGO® Powered Up z telefonu lub tabletu",
     "open": "Graj",
     "i1": "pociągów naraz",
     "i2": "potrzebny hub",
@@ -286,6 +286,8 @@
     "x7": "W przeglądarce na twoim urządzeniu, z kopią do pliku. Liczymy, ile razy aplikacja jest otwierana, bez nazw i śledzenia",
     "x8t": "Licencja",
     "x8": "MIT, otwarty kod",
+    "x9t": "Geneza",
+    "x9": "Claude napisał to jako PoC, czyli szybką próbę. Wymknęło się spod kontroli i wyszedł z tego fajny projekcik",
     "src": "Kod źródłowy na GitHubie",
     "wH": "Ważne informacje",
     "w1": "Jeśli podczas jazdy zerwie się Bluetooth, aplikacja nie zatrzyma już pociągu. Użyj zielonego przycisku na hubie albo podnieś pociąg z torów.",
@@ -335,6 +337,8 @@
     "pr1": "Po otwarciu aplikacja daje znać naszemu licznikowi w Cloudflare. Zapisuje on tylko sumy dzienne: kraj, typ urządzenia i to, czy było to na nim pierwsze otwarcie. Bez plików cookie i bez niczego, co by cię identyfikowało. Jeśli pozwolisz na to w aplikacji, po zabawie wyśle też podsumowanie, na przykład jak długo trwała zabawa i jakimi rodzajami pociągów. Nazwy pociągów, zdjęcia i ustawienia zostają w przeglądarce.",
     "pr2": "Jeśli na to pozwolisz, ta strona liczy odwiedziny za pomocą Google Analytics. Google zapisuje wtedy w twojej przeglądarce pliki cookie na okres do dwóch lat i otrzymuje adres strony, typ urządzenia i przybliżoną lokalizację. Bez twojej zgody nic nie jest wczytywane z Google. Stronę prowadzi Jan Pňakovič, kontakt jest na stronie, do której prowadzi link poniżej.",
     "prB": "Zmień ustawienia cookie",
-    "story": "Jak to powstało (EN)"
+    "story": "Jak to powstało (EN)",
+    "many": "Jak sterować kilkoma pociągami naraz (EN)",
+    "fix": "Pociąg się nie łączy? (EN)"
   }
 }

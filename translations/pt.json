@@ -219,13 +219,13 @@
     "g6end": "Você encontra este guia em Configurações quando quiser."
   },
   "website": {
-    "title": "Le Train Go – controle trens Powered Up pelo celular",
+    "title": "Controle trens LEGO Powered Up pelo celular | Le Train Go",
     "desc": "Aplicativo web gratuito para dirigir até seis trens LEGO® Powered Up com um celular ou tablet Android. Sem instalação e sem conta. Projeto de fã não oficial.",
     "nF": "Recursos",
     "nS": "Trens compatíveis",
     "nB": "Primeiros passos",
     "nD": "Dados técnicos",
-    "lead": "Controle trens Powered Up pelo celular ou tablet",
+    "lead": "Controle trens LEGO® Powered Up pelo celular ou tablet",
     "open": "Jogar",
     "i1": "trens ao mesmo tempo",
     "i2": "hub necessário",
@@ -286,6 +286,8 @@
     "x7": "No navegador do seu aparelho, com backup em arquivo. Contamos quantas vezes o app é aberto, sem nomes nem rastreamento",
     "x8t": "Licença",
     "x8": "MIT, código aberto",
+    "x9t": "Origem",
+    "x9": "O Claude escreveu como prova de conceito. Saiu do controle e virou um projetinho bem legal",
     "src": "Código-fonte no GitHub",
     "wH": "Informações importantes",
     "w1": "Se o Bluetooth cair durante a viagem, o app não consegue mais parar o trem. Use o botão verde do hub ou tire o trem do trilho.",
@@ -335,6 +337,8 @@
     "pr1": "Quando o app é aberto, ele avisa nosso contador na Cloudflare. Ele guarda apenas somas por dia: país, tipo de aparelho e se foi a primeira vez nele. Sem cookies e sem nada que identifique você. Se você permitir no app, ele também envia um resumo depois da brincadeira, por exemplo quanto tempo durou e com que tipos de trens. Os nomes dos trens, as fotos e as configurações ficam no seu navegador.",
     "pr2": "Se você permitir, este site conta as visitas com o Google Analytics. O Google então guarda cookies no seu navegador por até dois anos e recebe o endereço da página, o tipo de aparelho e a localização aproximada. Sem o seu consentimento, nada é carregado do Google. O site é mantido por Jan Pňakovič, o contato está na página do link abaixo.",
     "prB": "Alterar configurações de cookies",
-    "story": "Como foi feito (EN)"
+    "story": "Como foi feito (EN)",
+    "many": "Como controlar vários trens ao mesmo tempo (EN)",
+    "fix": "O trem não conecta? (EN)"
   }
 }

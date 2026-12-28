@@ -219,13 +219,13 @@
     "g6end": "Ce guide reste disponible dans les Réglages."
   },
   "website": {
-    "title": "Le Train Go – pilotez vos trains Powered Up au téléphone",
+    "title": "Piloter un train LEGO Powered Up au téléphone | Le Train Go",
     "desc": "Application web gratuite pour conduire jusqu’à six trains LEGO® Powered Up depuis un téléphone ou une tablette Android. Sans installation ni compte. Projet de fan non officiel.",
     "nF": "Fonctions",
     "nS": "Trains compatibles",
     "nB": "Premiers pas",
     "nD": "Caractéristiques",
-    "lead": "Pilotez les trains Powered Up depuis un téléphone ou une tablette",
+    "lead": "Pilotez les trains LEGO® Powered Up depuis un téléphone ou une tablette",
     "open": "Jouer",
     "i1": "trains à la fois",
     "i2": "hub nécessaire",
@@ -286,6 +286,8 @@
     "x7": "Dans le navigateur de votre appareil, avec sauvegarde dans un fichier. Nous comptons les ouvertures de l’application, sans noms ni suivi",
     "x8t": "Licence",
     "x8": "MIT, open source",
+    "x9t": "Origine",
+    "x9": "Claude l’a écrite comme preuve de concept. Ça a dérapé en joli petit projet",
     "src": "Code source sur GitHub",
     "wH": "Informations importantes",
     "w1": "Si le Bluetooth se coupe en route, l’application ne peut plus arrêter le train. Utilisez le bouton vert du hub ou soulevez le train.",
@@ -335,6 +337,8 @@
     "pr1": "À l’ouverture, l’application le signale à notre compteur chez Cloudflare. Il n’enregistre que des totaux par jour : pays, type d’appareil et s’il s’agissait de la première fois. Sans cookies et sans rien qui vous identifie. Si vous l’autorisez dans l’application, elle envoie aussi un résumé après le jeu, par exemple la durée et les types de trains utilisés. Les noms des trains, les photos et les réglages restent dans votre navigateur.",
     "pr2": "Si vous l’autorisez, ce site compte les visites avec Google Analytics. Google enregistre alors des cookies dans votre navigateur pendant deux ans au maximum et reçoit l’adresse de la page, le type d’appareil et une position approximative. Sans votre accord, rien n’est chargé depuis Google. Le site est géré par Jan Pňakovič, le contact se trouve sur la page en lien ci-dessous.",
     "prB": "Modifier les réglages des cookies",
-    "story": "Les coulisses (EN)"
+    "story": "Les coulisses (EN)",
+    "many": "Piloter plusieurs trains à la fois (EN)",
+    "fix": "Le train ne se connecte pas ? (EN)"
   }
 }

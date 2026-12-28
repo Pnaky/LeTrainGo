@@ -1,5 +1,11 @@
 # Changelog
 
+## Website – 2026-12-28
+
+- Two guides: how to control several trains at once and what to do when a train does not connect, in English and Czech
+- The list of sets is in the page itself, so search engines read it without the script
+- Titles say what the app is for in the words people search for
+
 ## 1.5.0 – 2026-12-28
 
 - Animated ride: air flows around a moving train by its speed, sleepers run under it, and on a tablet a platform with a countdown arrives at a station stop. Can be switched off in the settings, off by itself where the system limits animations

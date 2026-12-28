@@ -254,14 +254,14 @@ chrome://flags/#enable-experimental-web-platform-features
 <p><strong>Simulated hubs.</strong> A file called <code>fake_hub.js</code> replaces the browser's Bluetooth with seven pretend hubs. They answer with the same bytes as real ones, record the commands they receive, can be switched off and can pretend that the motor is held. The tests then click the buttons in a real Chromium and check what reached the hub. There are 53 of them for the app, the website and the translations. They run on every change, and a new version isn't published until they pass.</p>
 <p><strong>A recording from a real train.</strong> The measured current was replayed through the actual detection code, as if the train were running again.</p>
 <p><strong>A train on the track.</strong> Only this showed that the train didn't stop at 20% and that automatic connection didn't work. A simulation says nothing about radio, range or how Chrome behaves on a particular phone.</p>
-<p>On real hardware I have tested set 60337 with the 88011 motor. The other sets and motors were added from the protocol, and only the simulator has run six trains at once so far. If you have a different train, let me know how it runs.</p>
+<p>On real hardware I have tested set 60337 with the 88011 motor. The other sets and motors were added from the protocol, and only the simulator has run six trains at once so far. If you have a different train, let me know how it runs. The steps are in <a href="/multiple-trains/">How to control multiple trains at once</a>.</p>
 <h2>What you need</h2>
 <ul>
 <li>an Android phone or tablet with Chrome, or a Windows or macOS computer with Chrome or Edge</li>
 <li>a train with an 88009 hub; the <a href="/#sets">list of sets and motors</a> is on the website</li>
 <li>the official app closed, because a hub accepts only one connection</li>
 </ul>
-<p>It doesn't work on iPhone or iPad, because browsers there can't use Bluetooth. Older Power Functions, 9V and DUPLO trains aren't supported either. Automatic connection also relies on experimental Chrome features that may change. Without it, you simply pick the train from the list after opening the app.</p>
+<p>It doesn't work on iPhone or iPad, because browsers there can't use Bluetooth. Older Power Functions, 9V and DUPLO trains aren't supported either. Automatic connection also relies on experimental Chrome features that may change. Without it, you simply pick the train from the list after opening the app. If the train isn't there, go through these <a href="/train-not-connecting/">eight checks</a>.</p>
 <p>You can try the controls without a train at <a href="/">letraingo.app</a>. If a train or motor is missing, tell me on <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>. One idea is already waiting: two Express trains joined into one, with a locomotive at each end, under a single slider. I doubt we'll stop at four.</p>
 <p><a href="https://www.janpnakovic.cz/en/">Jan Pňakovič</a>, <time datetime="2026-12-27">December 27, 2026</time></p>
 <p>Written about us: <a href="https://chiptron.cz/stante-se-vypravcim-lego-vlaku-ovladejte-je-z-prohlizece/" hreflang="cs">Chiptron.cz</a> (in Czech)</p>

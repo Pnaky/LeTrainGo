@@ -219,13 +219,13 @@
     "g6end": "Ezt az útmutatót bármikor megtalálod a Beállításokban."
   },
   "website": {
-    "title": "Le Train Go – Powered Up vonatok irányítása telefonról",
+    "title": "LEGO Powered Up vonatok irányítása telefonról | Le Train Go",
     "desc": "Ingyenes webalkalmazás: irányíts akár hat LEGO® Powered Up vonatot egyetlen androidos telefonról vagy tabletről. Telepítés és fiók nélkül. Nem hivatalos rajongói projekt.",
     "nF": "Funkciók",
     "nS": "Támogatott vonatok",
     "nB": "Első lépések",
     "nD": "Műszaki adatok",
-    "lead": "Powered Up vonatok irányítása telefonról vagy tabletről",
+    "lead": "LEGO® Powered Up vonatok irányítása telefonról vagy tabletről",
     "open": "Játék",
     "i1": "vonat egyszerre",
     "i2": "hub szükséges",
@@ -286,6 +286,8 @@
     "x7": "Az eszközöd böngészőjében, fájlba menthetők. Számoljuk, hányszor nyitják meg az alkalmazást, nevek és követés nélkül",
     "x8t": "Licenc",
     "x8": "MIT, nyílt forráskód",
+    "x9t": "Eredet",
+    "x9": "Claude írta, csak kipróbálásnak (PoC). Aztán elszabadult, és egy helyes kis projekt lett belőle",
     "src": "Forráskód a GitHubon",
     "wH": "Fontos tudnivalók",
     "w1": "Ha menet közben megszakad a Bluetooth, az alkalmazás már nem tudja megállítani a vonatot. Használd a hub zöld gombját, vagy emeld le a vonatot a sínről.",
@@ -335,6 +337,8 @@
     "pr1": "Megnyitáskor az alkalmazás jelez a Cloudflare-nél futó számlálónknak. Ez csak napi összegeket tárol: ország, eszköztípus, és hogy azon először nyitották-e meg. Sütik nélkül, és semmi olyat nem tárolunk, ami azonosítana. Ha az alkalmazásban engedélyezed, játék után összegzést is küld, például hogy mennyi ideig és milyen típusú vonatokkal játszottatok. A vonatok neve, a fotók és a beállítások a böngésződben maradnak.",
     "pr2": "Ha engedélyezed, ez a webhely a Google Analytics segítségével számolja a látogatásokat. A Google ekkor legfeljebb két évre sütiket tárol a böngésződben, és megkapja az oldal címét, az eszköz típusát és a hozzávetőleges helyet. Hozzájárulás nélkül semmi sem töltődik be a Google-tól. A webhelyet Jan Pňakovič üzemelteti, az elérhetőség a lent hivatkozott oldalon található.",
     "prB": "Sütibeállítások módosítása",
-    "story": "Így készült (EN)"
+    "story": "Így készült (EN)",
+    "many": "Több vonat irányítása egyszerre (EN)",
+    "fix": "Nem csatlakozik a vonat? (EN)"
   }
 }

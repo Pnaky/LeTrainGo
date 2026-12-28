@@ -10,6 +10,7 @@
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
 | `site/story`, `site/pribeh` | The article about how it was made, in English and Czech. Written by hand, the pictures and styles are in `site/story` |
+| `site/multiple-trains`, `site/train-not-connecting` | Guides in English, in Czech `site/vice-vlaku-najednou` and `site/vlak-se-nepripoji`. Written by hand like the article, the addresses are in `ARTICLES` in `tools/languages.py` |
 | `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets, a test compares them |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
@@ -77,7 +78,7 @@ Changing the address later means that everyone has to connect their trains again
 
 The pictures and the logo are made by the scripts in [`tools/pictures`](../tools/pictures/README.md).
 
-The list of supported sets is in `READY` and `UPGRADE` at the end of `site/index.html`. A test checks that every listed set has a drawing in the app.
+The list of supported sets is in the section `sets` of `site/index.html`, one row per set, the names are in `translations/` as `set_<number>`. A test checks that every listed set has a drawing in the app.
 
 ## Languages
 

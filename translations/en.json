@@ -219,13 +219,13 @@
     "g6end": "You can open this guide any time in Settings."
   },
   "website": {
-    "title": "Le Train Go – control Powered Up trains from your phone",
+    "title": "Control LEGO Powered Up trains from your phone | Le Train Go",
     "desc": "Free web app to drive up to six LEGO® Powered Up trains from one Android phone or tablet. Nothing to install, no account. Unofficial fan project.",
     "nF": "Features",
     "nS": "Supported trains",
     "nB": "Getting started",
     "nD": "Specifications",
-    "lead": "Control Powered Up trains from your phone or tablet",
+    "lead": "Control LEGO® Powered Up trains from your phone or tablet",
     "open": "Play",
     "i1": "trains at the same time",
     "i2": "hub required",
@@ -286,6 +286,8 @@
     "x7": "In the browser on your device, with a backup to a file. We count how often the app is opened, without names or tracking",
     "x8t": "License",
     "x8": "MIT, open source",
+    "x9t": "Origin",
+    "x9": "Claude wrote it as a proof of concept. It got out of hand and turned into a nice little project",
     "src": "Source code on GitHub",
     "wH": "Important information",
     "w1": "If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.",
@@ -335,6 +337,8 @@
     "pr1": "When the app opens, it lets our counter at Cloudflare know. The counter stores only sums per day: country, type of device and whether it was the first time on it. No cookies and nothing that identifies you. If you allow it in the app, it also sends a summary after playing, for example how long you played and what kind of trains you used. Names of trains, photos and settings stay in your browser.",
     "pr2": "If you allow it, this website counts visits with Google Analytics. Google then stores cookies in your browser for up to two years and receives the address of the page, the type of device and an approximate location. Without your consent nothing is loaded from Google. The website is run by Jan Pňakovič, the contact is on the linked page below.",
     "prB": "Change cookie settings",
-    "story": "How it was made"
+    "story": "How it was made",
+    "many": "How to control several trains at once",
+    "fix": "Train not connecting?"
   }
 }

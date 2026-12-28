@@ -219,13 +219,13 @@
     "g6end": "Puedes abrir esta guía cuando quieras en Ajustes."
   },
   "website": {
-    "title": "Le Train Go – controla trenes Powered Up desde el móvil",
+    "title": "Controla trenes LEGO Powered Up desde el móvil | Le Train Go",
     "desc": "Aplicación web gratuita para conducir hasta seis trenes LEGO® Powered Up desde un móvil o tableta Android. Sin instalación ni cuenta. Proyecto de fans no oficial.",
     "nF": "Funciones",
     "nS": "Trenes compatibles",
     "nB": "Primeros pasos",
     "nD": "Datos técnicos",
-    "lead": "Controla trenes Powered Up desde el móvil o la tableta",
+    "lead": "Controla trenes LEGO® Powered Up desde el móvil o la tableta",
     "open": "Jugar",
     "i1": "trenes a la vez",
     "i2": "hub necesario",
@@ -286,6 +286,8 @@
     "x7": "En el navegador de tu dispositivo, con copia en un archivo. Contamos cuántas veces se abre la app, sin nombres ni seguimiento",
     "x8t": "Licencia",
     "x8": "MIT, código abierto",
+    "x9t": "Origen",
+    "x9": "Claude la escribió como prueba de concepto. Se nos fue de las manos y acabó siendo un bonito proyectito",
     "src": "Código fuente en GitHub",
     "wH": "Información importante",
     "w1": "Si el Bluetooth se corta en marcha, la app ya no puede parar el tren. Usa el botón verde del hub o levanta el tren de la vía.",
@@ -335,6 +337,8 @@
     "pr1": "Cuando se abre la app, avisa a nuestro contador en Cloudflare. Solo guarda sumas por día: país, tipo de dispositivo y si era la primera vez en él. Sin cookies y sin nada que te identifique. Si lo permites en la app, también envía un resumen después de jugar, por ejemplo cuánto se ha jugado y con qué tipos de trenes. Los nombres de los trenes, las fotos y los ajustes se quedan en tu navegador.",
     "pr2": "Si lo permites, este sitio cuenta las visitas con Google Analytics. Google guarda entonces cookies en tu navegador hasta dos años y recibe la dirección de la página, el tipo de dispositivo y la ubicación aproximada. Sin tu consentimiento no se carga nada de Google. El sitio lo gestiona Jan Pňakovič, el contacto está en la página enlazada abajo.",
     "prB": "Cambiar ajustes de cookies",
-    "story": "Cómo se hizo (EN)"
+    "story": "Cómo se hizo (EN)",
+    "many": "Cómo controlar varios trenes a la vez (EN)",
+    "fix": "¿El tren no se conecta? (EN)"
   }
 }
