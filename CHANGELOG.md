@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.3 – 2026-12-28
+
+- The guide says that the app runs in Chrome on phones, tablets and computers, not only on Android. A browser without Bluetooth shows where to open the page instead
+
 ## Website – 2026-12-28, eight trains
 
 - The home page shows at first sight, in the features and in the specifications that up to eight trains is an experimental feature. The comparison in the guides and the article say it too
