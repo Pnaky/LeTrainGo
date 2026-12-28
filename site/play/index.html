@@ -289,15 +289,16 @@ dialog{width:420px}
 .many .row{gap:8px}
 .many .speed{margin-left:6px}
 .many .lamp,.many .wait{width:60px;padding:12px 14px}
+.many .card .halt{width:68px}
 }
 @media (min-width:600px) and (min-height:1100px) and (orientation:portrait),(min-width:900px) and (min-height:680px) and (orientation:portrait){
 .many #list{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,290px))}
 .more #list{grid-template-rows:repeat(4,minmax(0,290px))}
 .many .num{display:none}
-.many .row{gap:8px}
-.many .speed{margin-left:6px}
-.many :is(.lamp,.wait){width:54px;padding:12px}
-.many .card .halt{width:64px}
+.many .row{gap:7px}
+.many .speed{margin-left:6px;font-size:18px}
+.many :is(.lamp,.wait){width:50px;padding:11px}
+.many .card .halt{width:56px}
 }
 /* Narrow cards: the name has a line of its own above the buttons */
 @media (min-width:900px) and (max-width:1199px) and (min-height:680px) and (orientation:landscape){
