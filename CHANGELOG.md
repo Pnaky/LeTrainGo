@@ -6,7 +6,6 @@
 - The station button shows the countdown
 - Braking with the motor, added in 1.4.0, is now an experimental switch in the settings and is off by default. A stop lets the train roll out again
 - The opening screen of the installed app is blue all over, no longer a blue square on black
-- The guide asks about *Help with development* too, until now the question came only after a longer ride. Nothing is chosen in advance
 - Holding a finger or tapping quickly no longer selects texts and pictures or opens a menu of the browser
 
 ## 1.4.0 – 2026-12-28

@@ -135,40 +135,6 @@ def test_switch_in_settings(start, site):
     assert page.evaluate("[play, localStorage.getItem('vlaky-help'), localStorage.getItem('vlaky-unsent')]") == [None, 'no', None]
 
 
-def open_question(page):
-    for _ in range(5):
-        page.click('#gnext')
-    return page.evaluate("[...document.querySelectorAll('[data-help]')].map((b) => b.getAttribute('aria-pressed'))")
-
-
-def test_guide_asks_too(start, site):
-    page = start(guide=True)
-    assert open_question(page) == ['false', 'false']  # nothing is chosen in advance
-    page.click('[data-help=yes]')
-    assert page.evaluate("[!!play, localStorage.getItem('vlaky-help')]") == [True, 'yes']
-    assert page.get_attribute('[data-help=yes]', 'aria-pressed') == 'true' and 'Děkujeme' in page.inner_text('#gmsg')
-    page.click('[data-help=no]')
-    assert page.evaluate("[play, localStorage.getItem('vlaky-help')]") == [None, 'no'] and page.inner_text('#gmsg') == ''
-
-
-def test_guide_without_an_answer_leaves_the_question_for_later(start, site):
-    page = start(guide=True)
-    open_question(page)
-    page.click('#gnext')
-    page.click('#gnext')
-    assert page.evaluate("[play, localStorage.getItem('vlaky-help')]") == [None, None]
-    page.evaluate('offerHelp()')
-    assert page.locator('#helpask').is_visible()
-
-
-def test_question_in_the_guide_fits_in_every_language(start):
-    page = start(size=(360, 640), guide=True)
-    open_question(page)
-    for lang in page.evaluate('Object.keys(LANGUAGES)'):
-        page.evaluate('(l) => { prefs.lang = l; applyPrefs(); }', lang)
-        assert page.evaluate("(() => { const d = document.querySelector('#guide'); return d.scrollWidth <= d.clientWidth && document.querySelectorAll('[data-help]').length === 2 })()"), lang
-
-
 def test_question_fits_in_every_language(start):
     from test_app import fits
     for size in ((360, 640), (384, 692), (1280, 728), (1024, 768), (800, 1208), (962, 601)):
@@ -196,6 +162,5 @@ def test_a_copy_on_another_address_counts_nothing(start, site):
     long_ride(page)
     page.wait_for_timeout(400)
     assert page.locator('#helpask').is_hidden() and site.server.opened == []
-    assert page.evaluate('PAGES.length') == 6  # no question in the guide either
     page.click('#gear')
     assert page.locator('#helprow').is_hidden()

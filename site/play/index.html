@@ -190,7 +190,6 @@ dialog{max-height:calc(100dvh - 24px)}
 #guide h2{font-size:22px;margin:4px 0 10px}
 #guide p,#guide li{margin:9px 0;font-size:16px;line-height:1.4}
 #guide ol,#guide ul{margin:0;padding-left:22px}
-#guide .small{font-size:14px;color:#aab6c8}
 #guide .ok{color:#97d163}
 #guide .no{color:#ffe9a8}
 #gmsg{padding:10px 12px;border-radius:12px;background:#5a2320}
@@ -1534,10 +1533,6 @@ $('gbody').addEventListener('click', async (e) => {
   const button = e.target.closest('button');
   if (!button) return;
   if (button.dataset.lang) { prefs.lang = button.dataset.lang; applyPrefs(); }
-  if (button.dataset.help) {
-    setHelp(button.dataset.help === 'yes');
-    $('gbody').querySelector('[data-help=' + helpAnswer + ']').focus();
-  }
   if (button.dataset.act === 'add') connectTrain(null);
   if (button.dataset.act === 'edit') openEdit(trains.filter((t) => t.connected).pop());
   if (button.dataset.act === 'install' && installEvent) { installEvent.prompt(); installEvent = null; }
@@ -1674,13 +1669,7 @@ function setHelp(yes) {
   if (!yes) saveUnsent([]);
   $('helpask').hidden = true;
   $('help').checked = yes;
-  say(yes ? T('helpThanks') : '', true);
-  if ($('guide').open) drawGuide();
 }
-// The guide asks too, before the page about the icon. No answer is chosen in advance, without one the question comes after a ride.
-if (canHelp) PAGES.splice(5, 0, () => '<h2>' + T('help') + '</h2><p>' + T('helpAsk') + '</p><div class="langs">' +
-  [['yes', 'helpYes'], ['no', 'helpNo']].map(([id, key]) => '<button type="button" data-help="' + id + '" aria-pressed="' + (id === helpAnswer) + '">' + T(key) + '</button>').join('') +
-  '</div><p class="small">' + T('helpNote') + '</p>');
 // Asked after a longer ride until answered, only while everything stands still
 function offerHelp() {
   if (canHelp && !helpAnswer && !document.hidden && !trains.some((t) => t.speed !== 0) && !document.querySelector('dialog[open]')) $('helpask').hidden = false;
@@ -1688,7 +1677,7 @@ function offerHelp() {
 $('helprow').hidden = !canHelp;
 $('help').addEventListener('change', () => setHelp($('help').checked));
 $('helpno').addEventListener('click', () => setHelp(false));
-$('helpyes').addEventListener('click', () => setHelp(true));
+$('helpyes').addEventListener('click', () => { setHelp(true); say(T('helpThanks'), true); });
 $('helpmore').addEventListener('click', () => { $('gear').click(); $('helprow').scrollIntoView({ block: 'center' }); $('help').focus(); });
 
 /* ---------- Start ---------- */

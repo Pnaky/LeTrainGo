@@ -421,7 +421,6 @@ def test_guide_opens_only_on_the_first_start_and_connects_a_train(start):
     assert page.evaluate('navigator.clipboard.readText()') == 'chrome://flags/#enable-web-bluetooth-new-permissions-backend'
     page.click('#gnext')
     page.click('#gnext')
-    page.click('#gnext')
     assert not page.locator('#guide').is_visible()
     page.reload()
     assert not page.locator('#guide').is_visible() and names(page) == ['Expres']
