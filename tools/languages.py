@@ -119,7 +119,7 @@ def translate(page, code, languages):
         page = re.sub(rf'(<a id="{name}" href=")[^"]*', rf'\g<1>/{paths.get(code, paths["en"])}', page)
     page = re.sub(r'(<dd id="langs">)[^<]*', lambda m: m[1] + ', '.join(d['language'] for d in languages.values()), page)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=</\2>)', lambda m: m[1] + plain(m[3]), page)
-    page = re.sub(r'(<li data-h="(\w+)">).*?(?=</li>)', lambda m: m[1] + text[m[2]], page)
+    page = re.sub(r'(<(\w+)\b[^>]*\sdata-h="(\w+)"[^>]*>).*?(?=</\2>)', lambda m: m[1] + text[m[3]], page)
     page = re.sub(r'alt="[^"]*"( data-alt="(\w+)")', lambda m: f'alt="{html.escape(text[m[2]])}"{m[1]}', page)
     return re.sub(r'(data-label="(\w+)" aria-label=")[^"]*', lambda m: m[1] + html.escape(text[m[2]]), page)
 

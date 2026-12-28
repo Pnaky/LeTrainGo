@@ -1,6 +1,8 @@
 """The files in translations/."""
 import copy
+import html
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent.parent / 'tools'))
@@ -31,3 +33,10 @@ def test_missing_texts_stay_in_english():
     assert tool.problems(part) == []
     text = tool.block('app', part)
     assert 'de: {"train":"Zug {n}"}' in text
+
+
+def test_pages_of_languages_are_whole_without_the_script():
+    keys = re.findall(r'data-[th]="(\w+)"', tool.PAGES['website'].read_text(encoding='utf-8'))
+    for code in FILES:
+        shown = html.unescape(tool.build('website', FILES, code).split('<body', 1)[-1].split('<script', 1)[0])
+        assert [k for k in keys if FILES[code]['website'].get(k) and '>' + FILES[code]['website'][k] + '<' not in shown] == [], code
