@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.6.3-FF7A00" alt="Verze 1.6.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.7.0-FF7A00" alt="Verze 1.7.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -31,10 +31,13 @@
 - 🚉 **Zastávka:** vlak zabrzdí, počká 5 až 60 sekund a sám odjede.
 - 💨 **Animace jízdy:** kolem vlaku proudí vzduch podle rychlosti a na tabletu přijede do zastávky nástupiště. Jde vypnout.
 - 💡 **Světla** naplno, ztlumená, nebo vypnutá, a světlo na hubu v barvě vlaku.
-- 🧒 **Omezení nejvyšší rychlosti** pro menší děti.
+- 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
+- 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.
 - 📴 **Automatické zastavení**, když zhasne displej nebo se otevře jiná aplikace.
 - 📶 **Varování při slabém signálu**, dřív než vlak odjede z dosahu.
 - 🔋 **Stav baterie** u každého vlaku a vypnutí hubu z aplikace.
+- 🔦 **Najdi vlak:** jeho hub zabliká, takže víte, který připojujete.
+- 🔗 **Dva motory** na jednom hubu jedou společně, krátká zkouška zjistí směr každého z nich.
 - 📷 **Kresba podle setu**, nebo vlastní fotka vlaku.
 - 💾 **Záloha** pro přenos na jiné zařízení.
 

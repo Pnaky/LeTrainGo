@@ -1,11 +1,11 @@
-"""Generates the train drawings in site/play/index.html.
+"""Generates the train drawings in site/play/index.html and the locomotive on the control in site/index.html.
 
 The drawings are original and simplified by train type, not copies of real sets. Every train faces right (forward ▶).
 Coordinates: rails at y = 54, the locomotive ends around x = 310, wagons continue to the left. All trains share one scale.
 The train color stays in the output as {c} (with darker shades {d} and {e}) and the app fills it in.
 
-    python tools/drawings.py          write the drawings into site/play/index.html
-    python tools/drawings.py --check  only verify that site/play/index.html is up to date
+    python tools/drawings.py          write the drawings into the app and the website
+    python tools/drawings.py --check  only verify that they are up to date
 """
 import json
 import pathlib
@@ -13,6 +13,7 @@ import re
 import sys
 
 APP = pathlib.Path(__file__).parent.parent / 'site' / 'play' / 'index.html'
+SITE = APP.parent.parent / 'index.html'
 # light body, windows, chassis, metal, headlights
 L,W,K,G,Y='#e6ebf3','#1d2a3d','#46566f','#93a2b8','#ffe9a8'
 def shade(h,f):
@@ -141,14 +142,21 @@ def main():
     block = 'const SETS = [\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in rows) + '\n];'
     html = APP.read_text(encoding='utf-8')
     new = re.sub(r'const SETS = \[\n.*?\n\];', lambda _: block, html, count=1, flags=re.S)
+    # the train on the website: its control has the same picture as the card in the app
+    paint = lambda r, c: r.replace('{c}', c).replace('{d}', shade(c, .72)).replace('{e}', shade(c, .75))
+    train = next(r for r in rows if r['num'] == '60336')
+    loco = f'<svg viewBox="{train["loco"]}" aria-hidden="true">{paint(train["art"], "#ff9446")}</svg>'
+    page = SITE.read_text(encoding='utf-8')
+    new_page = re.sub(r'(<!-- locomotive: [^>]*-->).*?(?=<!-- end of locomotive -->)', lambda m: m[1] + loco, page, count=1, flags=re.S)
     if '--check' in sys.argv:
-        sys.exit(0 if new == html else 'site/play/index.html is out of date, run python tools/drawings.py')
+        sys.exit(0 if new == html and new_page == page else 'site/play/index.html or site/index.html is out of date, run python tools/drawings.py')
     APP.write_text(new, encoding='utf-8')
+    SITE.write_text(new_page, encoding='utf-8')
     folder = APP.parent.parent / 'img' / 'sets'
     folder.mkdir(exist_ok=True)
     for r in rows: # the same pictures for the website, in the colors of the sets
         c = COLORS[r['num']]
-        svg = (r['wagons'] + r['art']).replace('{c}', c).replace('{d}', shade(c, .72)).replace('{e}', shade(c, .75))
+        svg = paint(r['wagons'] + r['art'], c)
         (folder / (r['num'] + '.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEW}">{svg}</svg>\n', encoding='utf-8')
     print(len(rows), 'drawings written')
 

@@ -92,6 +92,40 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page.close()
 
 
+def test_control_on_the_page_looks_like_the_app(browser, url):
+    """The website shows the control of the app, so a change of the card has to come to both."""
+    fake = (pathlib.Path(__file__).parent / 'fake_hub.js').read_text(encoding='utf-8').replace('__REMEMBER__', 'false')
+    context = browser.new_context(viewport={'width': 1700, 'height': 900}, locale='cs-CZ')
+    site = context.new_page()
+    site.goto(url)
+    app = browser.new_page(viewport={'width': 500, 'height': 800}, locale='cs-CZ')
+    app.add_init_script(fake + "\nlocalStorage.setItem('vlaky-guide', '1')")
+    app.goto(url + 'play/')
+    app.click('#add')
+    app.locator('#sets .setrow', has_text='60336').click()
+    app.click('#colors .pick:nth-child(2)')
+    app.click('#done')
+    pairs = {'.card': '#card', '.badge': '#card .badge', '.badge svg': '#card .badge svg', '.badge .rails': '#card .rails', '.name': '#card b', '.info': '#card .info',
+             '.lamp': '#light', '.wait': '#wait', '.halt': '#halt', '.back': '#back', '.fwd': '#ahead', 'input': '#speed',
+             **{f'.card > .wind i:nth-child({i})': f'#card .wind i:nth-child({i})' for i in (1, 2, 3)}}
+    style = '''(all) => all.map((s) => { const c = getComputedStyle(document.querySelector(s));
+      return ['height', 'backgroundColor', 'backgroundImage', 'borderRadius', 'opacity'].map((k) => c[k]).join('|'); })'''
+    differ = lambda: [(a, x, y) for (a, b), x, y in zip(pairs.items(), app.evaluate(style, list(pairs)), site.evaluate(style, list(pairs.values()))) if x != y]
+    assert not differ()
+    drawing = "(s) => document.querySelector(s).innerHTML"
+    assert app.evaluate(drawing, '.badge svg') == site.evaluate(drawing, '#card .badge svg')
+    for page, forward, clock in ((app, '.fwd', '.wait'), (site, '#ahead', '#wait')):
+        page.click(forward)
+        page.click(clock)
+    for page, ring in ((app, '.wait .ring'), (site, '#wait .ring')):
+        page.wait_for_selector(ring)
+    pairs['.ring svg'] = '#wait .ring svg'  # the countdown on the button
+    assert not differ()
+    assert app.inner_text('.state') == site.inner_text('#state')
+    app.close()
+    context.close()
+
+
 def test_train_on_the_page(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 800}, locale='cs-CZ')
     page.goto(url)
@@ -113,7 +147,7 @@ def test_train_on_the_page(browser, url):
     page.wait_for_timeout(500)
     assert page.inner_text('#now') == '◀20' and way() != here
     page.click('#wait')
-    page.wait_for_function("document.getElementById('state').textContent.startsWith('odjezd za')")
+    page.wait_for_function("document.getElementById('state').textContent === 'v zastávce' && /^(10|9)$/.test(document.getElementById('wait').textContent)")
     page.click('#wait')  # a second tap leaves right away
     assert page.inner_text('#now') == '◀20'
     levels = [page.click('#light') or page.get_attribute('#light', 'data-level') for _ in range(3)]

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.7.0 – 2026-12-28
+
+- New button *Play* in the header with the end of play, child mode and turning all trains off. It replaces the button that turned the trains off
+- **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep until the next day. The time left is in the header and a note appears two minutes before. An adult adds five minutes by holding a button
+- **Child mode:** big buttons and three speeds up to 60 %. Settings, editing and adding trains are locked, holding the lock opens them
+- **Find the train:** a button in the window of the train blinks the light on its hub. A new train blinks by itself while you choose which one it is
+- **Two motors** on one hub drive together. A short test finds out which way each of them turns. Tested only with simulated hubs so far
+- The control on the website looks like the one in the app again
+
 ## 1.6.3 – 2026-12-28
 
 - The guide says that the app runs in Chrome on phones, tablets and computers, not only on Android. A browser without Bluetooth shows where to open the page instead

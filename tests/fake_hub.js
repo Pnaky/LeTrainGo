@@ -1,10 +1,10 @@
 // Pretends to be Web Bluetooth with several City Hubs, so the app can be tested without trains.
-// window.fake: { on, log, pick, stall, motor, names, signal(n, dBm), button(n) } lets a test switch hubs on and off, read sent commands,
-// hold a motor, read the names saved in the hubs, change the signal and turn a hub off by its button.
+// window.fake: { on, log, pick, stall, motor, twin, names, signal(n, dBm), button(n) } lets a test switch hubs on and off, read sent commands,
+// hold a motor, give a hub a second motor instead of lights (twin: [1]), read the names saved in the hubs, change the signal and turn a hub off by its button.
 (() => {
   const REMEMBER = __REMEMBER__;
   const store = (key, value) => value === undefined ? JSON.parse(localStorage.getItem('fake-' + key) || 'null') : localStorage.setItem('fake-' + key, JSON.stringify(value));
-  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true }, log: [], pick: null, stall: null, motor: 2, devices: {}, names: store('names') || {}, emit: {} };
+  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true }, log: [], pick: null, stall: null, motor: 2, twin: [], devices: {}, names: store('names') || {}, emit: {} };
   fake.signal = (n, dBm) => fake.emit[n]([6, 0, 1, 5, 6, dBm & 255]);
   fake.button = (n) => { fake.emit[n]([4, 0, 2, 0x30]); fake.on[n] = false; setTimeout(() => fake.devices[n].gatt.disconnect(), 50); };
   const signed = (x) => x > 127 ? x - 256 : x;
@@ -14,7 +14,8 @@
     let up = false, power = 0, timer = null;
     const channel = { startNotifications: async () => {
       emit([15, 0, 4, 0, 1, fake.motor, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-      if (n <= 2) emit([15, 0, 4, 1, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+      if (fake.twin.includes(n)) emit([15, 0, 4, 1, 1, fake.motor, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+      else if (n <= 2) emit([15, 0, 4, 1, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     } };
     const emit = (bytes) => channel.oncharacteristicvaluechanged && channel.oncharacteristicvaluechanged({ target: { value: new DataView(new Uint8Array(bytes).buffer) } });
     fake.emit[n] = emit;

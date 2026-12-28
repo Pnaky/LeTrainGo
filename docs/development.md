@@ -138,6 +138,7 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-foto-<mac>` | Photo of a train |
 | `vlaky-settings` | Settings |
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
+| `vlaky-end` | When the play ends and how long it was set to |
 | `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
 | `vlaky-unsent` | Summaries waiting to be sent, at most 50 |
 

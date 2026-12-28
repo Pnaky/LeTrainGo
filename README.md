@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.6.3-FF7A00" alt="Version 1.6.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.7.0-FF7A00" alt="Version 1.7.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -31,10 +31,13 @@
 - 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
 - 💨 **Animated ride:** air flows around the train by its speed, on a tablet a platform arrives at a station stop. Can be switched off.
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
-- 🧒 **Top speed limit** for younger children.
+- 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
+- 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.
 - 📴 **Automatic stop** when the screen turns off or another app opens.
 - 📶 **Warning about a weak signal**, before the train gets out of range.
 - 🔋 **Battery level** of every train, and the hub can be turned off from the app.
+- 🔦 **Find the train:** its hub blinks, so you know which one you are connecting.
+- 🔗 **Two motors** on one hub drive together, a short test finds the direction of each.
 - 📷 **A drawing by set**, or your own photo of the train.
 - 💾 **Backup** for moving to another device.
 

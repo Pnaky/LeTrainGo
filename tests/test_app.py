@@ -473,7 +473,8 @@ def test_trains_reconnect_by_themselves_when_chrome_remembers_them(start):
     page = start(remember=True, trains=2)
     page.reload()
     page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 2", timeout=6000)
-    page.click('#off')
+    page.click('#play')
+    page.click('#offall')
     page.wait_for_function("document.querySelectorAll('.offline').length === 2", timeout=6000)
     page.wait_for_timeout(3300)
     assert page.locator('.state').nth(0).inner_text() == 'zapněte vlak'
@@ -827,3 +828,233 @@ def test_every_train_has_a_name_and_a_drawing(start):
     long = page.evaluate("Object.values(TEXT).flatMap((t) => SETS.map((x) => t['set_' + x.id] ?? '')).filter((name) => name.length > 10)")
     assert long == []  # it is also the name on the card, longer ones do not fit there
     assert {'60470', '60508', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511'} == set(page.evaluate('SETS.map((x) => x.num)'))
+
+
+# --- finding a train, two motors, the end of the play and the child mode ---
+
+def sent(page, n, port):
+    """Everything sent to one port of a hub, the last byte of each message."""
+    return page.evaluate("([n, port]) => fake.log.filter(x => x.n === n && x.m[0] === 0x81 && x.m[1] === port).map(x => x.m[5] > 127 ? x.m[5] - 256 : x.m[5])", [n, port])
+
+
+def test_light_of_the_hub_shows_which_train_it_is(start):
+    page = start(trains=1)
+    page.click('.name')
+    before = len(sent(page, 1, 0x32))
+    page.click('#find')
+    page.wait_for_timeout(1200)
+    colors = sent(page, 1, 0x32)[before:]
+    assert len(colors) >= 3 and set(colors) == {0, 7}  # off and the color of the train
+    page.click('#done')
+    page.wait_for_timeout(400)
+    assert sent(page, 1, 0x32)[-1] == 7
+    count = len(sent(page, 1, 0x32))
+    page.wait_for_timeout(500)
+    assert len(sent(page, 1, 0x32)) == count
+
+    page.evaluate('connectTrain(null)')  # a new one blinks by itself until it is chosen
+    page.wait_for_selector('#picker.blinks')
+    page.wait_for_timeout(700)
+    assert 0 in sent(page, 2, 0x32)
+    page.locator('#sets .setrow', has_text='60337').click()
+    page.wait_for_selector('#edit[open]:not(.blinks)')
+    page.wait_for_timeout(300)
+    assert sent(page, 2, 0x32)[-1] == 8
+
+
+def test_two_motors_are_tried_and_then_pull_together(start):
+    page = start()
+    page.evaluate('fake.twin = [1]')
+    page.click('#add')
+    page.locator('#sets .setrow', has_text='60337').click()
+    assert page.locator('#motors').is_visible() and not page.locator('#edit').is_visible()
+    page.keyboard.press('Escape')
+    assert page.locator('#motors').is_visible()
+    page.click('#mnext')
+    assert page.locator('#mfwd').is_disabled()  # the train is just moving
+    page.wait_for_selector('#mfwd:enabled')
+    moves = lambda port: [x for x in sent(page, 1, port) if x]
+    assert moves(0) == [35] and moves(1) == [] and sent(page, 1, 0)[-1] == 0  # only one of them moves
+    page.click('#mnone')
+    assert 'kabel motoru 1' in page.inner_text('#mtext')
+    page.click('#magain')
+    page.wait_for_selector('#mfwd:enabled')
+    page.click('#mfwd')
+    page.wait_for_selector('#mback:enabled')
+    assert moves(1) == [35] and sent(page, 1, 1)[-1] == 0
+    page.click('#mback')  # the second one is built in the other way round
+    page.click('#mnext')
+    page.wait_for_selector('#edit')
+    assert page.inner_text('#etitle') == 'Nový vlak' and page.locator('#motrow').is_visible()
+    page.click('#done')
+    assert not page.locator('.lamp').is_visible() and '77' in page.inner_text('.state')
+
+    before = [len(sent(page, 1, port)) for port in (0, 1)]
+    page.locator('input[type=range]').fill('40')
+    page.wait_for_function("trains[0].sent === 40")
+    a, b = sent(page, 1, 0)[before[0]:], sent(page, 1, 1)[before[1]:]
+    assert a[-1] == 40 and b == [-x for x in a]
+    page.click('.halt')
+    page.wait_for_timeout(200)
+    assert sent(page, 1, 0)[-1] == 0 and sent(page, 1, 1)[-1] == 0
+
+    page.click('.fwd')
+    page.wait_for_timeout(300)
+    page.evaluate('fake.emit[1]([5, 0, 4, 1, 0])')  # a cable came out, the other motor goes on
+    page.click('.fwd')
+    page.wait_for_function("trains[0].sent === 20")
+    assert sent(page, 1, 0)[-1] == 20
+
+    page.reload()  # the directions are remembered
+    page.evaluate('fake.twin = [1]; fake.pick = 1')
+    page.click('.again')
+    page.wait_for_function("document.querySelectorAll('.card:not(.offline)').length === 1")
+    assert page.locator('dialog[open]').count() == 0
+    page.click('.fwd')
+    page.wait_for_function("trains[0].sent === 10")
+    assert sent(page, 1, 0)[-1] == 10 and sent(page, 1, 1)[-1] == -10
+
+
+def test_second_motor_waits_until_it_is_tried(start):
+    page = start(trains=1)
+    page.reload()
+    page.evaluate('fake.twin = [1]; fake.pick = 1')
+    page.click('.again')
+    page.wait_for_function("document.querySelector('.state').textContent === 'vyzkoušejte motory'")
+    page.click('.fwd')
+    page.wait_for_function("trains[0].sent === 10")
+    assert [any(sent(page, 1, port)) for port in (0, 1)] == [False, True]  # like before: the one reported last
+    page.click('.halt')
+    page.click('.name')
+    page.click('#motrow')
+    page.click('#mnext')
+    page.wait_for_selector('#mfwd:enabled')
+    page.click('#mfwd')
+    page.wait_for_selector('#mfwd:enabled')
+    page.click('#mfwd')
+    page.click('#mnext')
+    assert page.locator('dialog[open]').count() == 0 and page.evaluate('trains[0].flips') == [False, False]
+
+
+def pass_time(page, minutes):
+    page.evaluate('m => { const now = Date.now, ahead = m * 60000; Date.now = () => now() + ahead; }', minutes)
+
+
+def test_play_ends_and_an_adult_can_add_five_minutes(start):
+    page = start(trains=2)
+    page.locator('.fwd').nth(0).click()
+    page.click('#play')
+    page.locator('#ends button', has_text='20').click()
+    page.click('#playbox .closer')
+    assert page.inner_text('#summary') == 'Zbývá 20 min'
+    pass_time(page, 18.2)
+    page.wait_for_selector('#summary.soon')
+    assert page.inner_text('#msg') == 'Za dvě minuty končíme.'
+    assert powers(page, 1)[-1] == 10  # still driving
+    pass_time(page, 1.9)
+    page.wait_for_selector('#sleep[open]')
+    page.wait_for_timeout(500)
+    assert powers(page, 1)[-1] == 0
+    for _ in range(3):
+        page.keyboard.press('Escape')
+        page.wait_for_timeout(60)
+    assert page.locator('#sleep').is_visible()
+    page.click('#more5')  # a tap is not enough
+    assert page.locator('#sleep').is_visible()
+    page.reload()  # neither is loading the app again
+    pass_time(page, 21)
+    page.wait_for_selector('#sleep[open]')
+    page.locator('#more5').hover()
+    page.mouse.down()
+    page.wait_for_selector('#sleep', state='hidden')
+    page.mouse.up()
+    assert page.inner_text('#summary') == 'Zbývá 5 min'
+    page.click('#play')
+    page.locator('#ends button').first.click()
+    page.click('#playbox .closer')
+    assert page.inner_text('#summary') == 'V pohybu 0 z 2'
+
+
+def test_trains_are_awake_the_next_day(start):
+    page = start(trains=1)
+    page.evaluate("localStorage.setItem('vlaky-end', JSON.stringify({ at: Date.now() - 24 * 3600000, minutes: 20 }))")
+    page.reload()
+    page.wait_for_timeout(500)
+    assert not page.locator('#sleep').is_visible() and page.inner_text('#summary') == 'V pohybu 0 z 1'
+
+
+def test_child_mode_has_three_speeds_and_no_settings(start):
+    page = start(trains=2)
+    page.locator('input[type=range]').nth(0).fill('100')
+    page.click('#play')
+    page.click('#kidon')
+    assert page.evaluate('trains[0].speed') == 60  # a fast train slows down
+    for hidden in ('#gear', '#play', '#add', '.lamp', '.wait', 'input[type=range]'):
+        assert not page.locator(hidden).first.is_visible(), hidden
+    page.locator('.badge').first.click(force=True)
+    assert page.locator('dialog[open]').count() == 0
+    speeds = []
+    for _ in range(4):
+        page.locator('.fwd').nth(1).click(force=True)
+        speeds.append(page.evaluate('trains[1].speed'))
+    for _ in range(4):
+        page.locator('.back').nth(1).click()
+        speeds.append(page.evaluate('trains[1].speed'))
+    assert speeds == [30, 45, 60, 60, 45, 30, 0, -30]
+    page.locator('.halt').nth(1).click()
+    assert page.evaluate('trains[1].speed') == 0
+    page.reload()  # stays locked
+    assert page.locator('#lock').is_visible() and page.locator('.again').first.is_visible()
+    page.click('#lock')
+    assert page.locator('#lock').is_visible() and 'Podržte' in page.inner_text('#msg')
+    page.locator('#lock').hover()
+    page.mouse.down()
+    page.wait_for_selector('#gear')
+    page.mouse.up()
+    assert not page.locator('#lock').is_visible()
+
+
+@pytest.mark.parametrize('size', [(360, 600), (384, 692), (800, 360), (768, 1024), (800, 1208), (1024, 768), (1280, 800)])
+def test_child_mode_fits(start, size):
+    page = start(size=size, trains=1)
+    page.click('#play')
+    page.click('#kidon')
+    # enough cards without connecting real ones
+    for n in (1, 2, 4, 5, 6, 8):
+        page.evaluate("""(n) => { while (trains.length < n) { const t = newTrain({ mac: 'x' + trains.length, name: 'Historický', set: 'historicky', color: trains.length, icon: 0 });
+          trains.push(t); createCard(t); Object.assign(t, { connected: trains.length % 3 > 0, port: 0, battery: 50, characteristic: { writeValueWithResponse: async () => {} } }); render(t); } }""", n)
+        page.wait_for_timeout(50)
+        assert fits(page) == [], n
+        assert page.evaluate("document.querySelector('#list').lastElementChild.getBoundingClientRect().bottom <= document.querySelector('#stop').getBoundingClientRect().top + 1"), n
+        small = page.evaluate("[...document.querySelectorAll('.card:not(.offline) :is(.step,.halt)')].filter((b) => b.offsetWidth < 44 || b.offsetHeight < 36).length")
+        assert small == 0, n
+
+
+@pytest.mark.parametrize('lang', ['cs', 'de', 'en', 'es', 'fr', 'hu', 'pl', 'pt'])
+def test_new_windows_fit_a_small_phone(start, lang):
+    page = start(size=(360, 600), lang=lang)
+    page.evaluate('fake.twin = [1]')
+    page.click('#add')
+    page.locator('#sets .setrow').first.click()
+    page.wait_for_selector('#motors')
+    inside = lambda box: page.evaluate("(s) => { const d = document.querySelector(s); return d.scrollHeight <= d.clientHeight + 1 && [...d.querySelectorAll('button')].every((b) => !b.offsetWidth || b.scrollWidth <= b.clientWidth + 1); }", box)
+    assert inside('#motors')
+    page.evaluate('trying.step = 2; drawMotors(T("mCable", { n: 2 }))')
+    assert inside('#motors')
+    page.evaluate('trying.step = 3; drawMotors()')
+    assert inside('#motors')
+    page.click('#mnext')
+    page.wait_for_selector('#edit')
+    page.click('#done')
+    page.click('#play')
+    assert inside('#playbox')
+    page.locator('#ends button').nth(3).click()
+    page.click('#playbox .closer')
+    head = "() => { const s = document.querySelector('#summary'); return document.documentElement.scrollWidth <= innerWidth && s.getClientRects().length === 1 && s.offsetHeight < 32; }"
+    for kid in ('false', 'true'):
+        page.evaluate(f'setKid({kid})')
+        for width in (384, 360):
+            page.set_viewport_size({'width': width, 'height': 600})
+            assert page.evaluate(head) and page.evaluate("document.querySelector('header').offsetHeight < 50"), (kid, width)
+    page.evaluate('setKid(false); goToSleep()')
+    assert inside('#sleep')

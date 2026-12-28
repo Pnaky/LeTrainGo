@@ -13,7 +13,7 @@ Every message starts with its length and a zero byte. Both are left out below.
 |---|---|
 | `81 port 11 51 00 power` | Motor power, −100 to 100 as a signed byte, 0 = roll out, 127 = brake |
 | `81 port 11 51 00 level` | Lights, 0 to 100 |
-| `81 32 11 51 00 color` | Hub light, color index 0 to 10 |
+| `81 32 11 51 00 color` | Hub light, color index 0 to 10, 0 = off |
 | `01 0d 05` | Ask for the MAC address |
 | `01 06 02` | Subscribe to the battery level |
 | `01 05 02` | Subscribe to the signal strength |
@@ -36,5 +36,7 @@ Every message starts with its length and a zero byte. Both are left out below.
 | `45 3b low high` | Current: mA = value × 2444 / 4095 |
 
 External ports are 0 and 1. Port `0x32` is the hub light, `0x3b` the current sensor.
+
+With two motors the app sends the power to both ports, one message after the other. Which way each of them runs is found out by a person: the app moves them one by one and asks. The result (`flips`, by port) is saved with the train.
 
 The browser allows only one write at a time per hub, so the app keeps a queue for each train.
