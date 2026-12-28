@@ -1,5 +1,10 @@
 # Changelog
 
+## Website – 2026-12-28, stopping
+
+- The train on the home page rolls to a stop after *Stop*, it no longer freezes at once. The app has not changed
+- The passing express has only whole carriages
+
 ## 1.8.0 – 2026-12-28
 
 - **Play together:** up to eight more phones or tablets join with a QR code or a six-digit number and drive the trains connected to the main phone. They need only the internet, not Bluetooth, so an iPhone or iPad can join too. It works on Wi-Fi and on mobile data

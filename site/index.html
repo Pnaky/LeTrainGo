@@ -138,7 +138,7 @@ header .in{min-height:56px;gap:16px}
 .devices .adult{height:calc(var(--main)*.92);right:-2%;transform:rotate(4deg);transform-origin:50% 100%;border-radius:24px;z-index:1}
 .passing{position:absolute;z-index:4;left:0;right:0;bottom:0;height:46px;background:url(/img/play-track.webp) repeat-x 0 0/467px 28px,linear-gradient(0deg,#8f8c86,#a9a69f)}
 .passing img{position:absolute;left:0;bottom:22px;width:var(--train);max-width:none;transform:translateX(4vw);animation:pass 30s linear infinite}
-.passing img+img{transform:translateX(-101%);animation-delay:-15s}
+.passing img+img{bottom:calc(22px - var(--train)*.003);clip-path:inset(0 0 24.2% 16.75%);transform:translateX(-101%);animation-delay:-15s} /* the picture starts in the middle of a carriage and has its own rails */
 @keyframes pass{from{transform:translateX(-101%)}to{transform:translateX(100vw)}}
 .corner .cta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 24px}
 .corner .cta a:not(.go){margin-top:18px;color:var(--yellow);font-weight:800;font-size:17px;padding:8px 0}
@@ -479,8 +479,8 @@ if (REPO) { all('[data-repo]').forEach((a) => { a.href = REPO; a.hidden = false;
 
 // The train on the page. The control behaves like the one in the app: same steps, starting, braking and station stop
 const el = (id) => document.getElementById(id), stage = el('stage'), far = stage.querySelector('.far'), rail = stage.querySelector('.rail'), train = stage.querySelector('.train');
-const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, WAIT = 10, RAMP = 60, NEXT_LIGHT = { 0: 100, 100: 30, 30: 0 };
-let speed = 0, sent = 0, way = 0, air = 0, last = 0, seen = false, touched = false, station = null, clock = '';
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, WAIT = 10, RAMP = 60, COAST = 140, NEXT_LIGHT = { 0: 100, 100: 30, 30: 0 };
+let speed = 0, sent = 0, coast = false, way = 0, air = 0, last = 0, seen = false, touched = false, station = null, clock = '';
 const loco = el('card').querySelector('.badge svg'), sleepers = el('card').querySelector('.rails'), wind = el('card').querySelector('.wind'), CLOCK = el('wait').innerHTML;
 function draw() {
   const color = '#ff9446', pos = (speed + 100) / 2, a = Math.min(50, pos), b = Math.max(50, pos);
@@ -502,8 +502,8 @@ function draw() {
   el('back').disabled = speed <= -100; el('ahead').disabled = speed >= 100;
 }
 function set(v) { speed = Math.max(-100, Math.min(100, v)); draw(); run(); }
-function drive(v) { touched = true; station = null; set(v); }
-function halt() { sent = 0; drive(0); }
+function drive(v) { touched = true; station = null; coast = false; set(v); }
+function halt() { drive(0); coast = true; } // the app turns the motor off at once and a real train still rolls a little
 function run() { if (!last && seen) { last = performance.now(); requestAnimationFrame(step); } }
 // The air and the sleepers on the card, drawRide() in the app
 let roll = 0;
@@ -522,7 +522,8 @@ function ride(dt, now) {
 }
 function step(now) {
   const dt = Math.min(.05, (now - last) / 1000), w = train.offsetWidth, before = sent;
-  sent += Math.max(-RAMP * dt, Math.min(RAMP * dt, speed - sent));
+  const most = (coast ? COAST : RAMP) * dt;
+  sent += Math.max(-most, Math.min(most, speed - sent));
   if (Math.abs(speed - sent) < .01) sent = speed;
   way += sent / 100 * w * .42 * dt;
   rail.style.backgroundPositionX = -(way % (w * .5)) + 'px';
@@ -540,7 +541,7 @@ el('ahead').addEventListener('click', () => drive(speed + 10));
 el('back').addEventListener('click', () => drive(speed - 10));
 el('halt').addEventListener('click', halt);
 el('all').addEventListener('click', halt);
-el('wait').addEventListener('click', () => { touched = true; if (station) drive(station.speed); else { station = { speed, arrived: null }; set(0); } });
+el('wait').addEventListener('click', () => { touched = true; if (station) drive(station.speed); else { station = { speed, arrived: null }; coast = false; set(0); } });
 el('light').addEventListener('click', () => { stage.dataset.light = el('light').dataset.level = NEXT_LIGHT[el('light').dataset.level]; });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !touched && !calm) { touched = true; set(30); } run(); }, { threshold: .3 }).observe(stage);
 draw();

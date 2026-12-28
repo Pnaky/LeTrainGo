@@ -161,7 +161,9 @@ def test_train_on_the_page(browser, url):
     page.wait_for_timeout(600)
     assert page.inner_text('#now') == '▶100' and page.is_disabled('#ahead') and way() != 0
     page.click('#halt')
-    page.wait_for_timeout(100)
+    here = way()
+    page.wait_for_function("(x) => parseFloat(document.querySelector('.rail').style.backgroundPositionX) !== x", arg=here)  # it rolls a little like a real train
+    page.wait_for_function("!document.getElementById('halt').classList.contains('go2')", timeout=2500)
     here = way()
     page.wait_for_timeout(300)
     assert way() == here and page.inner_text('#now') == '' and page.is_disabled('#wait')
