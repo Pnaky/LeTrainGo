@@ -3,6 +3,7 @@
 ## Website – 2026-12-28, eight trains
 
 - The home page shows at first sight, in the features and in the specifications that up to eight trains is an experimental feature. The comparison in the guides and the article say it too
+- The website says that the app runs in Chrome on phones, tablets and computers, not only on Android. iPhone and iPad still do not work
 
 ## 1.6.2 – 2026-12-28
 

@@ -1,10 +1,10 @@
 # Le Train Go
 
-> Free web app that drives up to six LEGO® Powered Up trains at once from one Android phone or tablet, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
+> Free web app that drives up to six LEGO® Powered Up trains at once from one phone, tablet or computer with Chrome, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
 
 Key facts:
 
-- The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows and macOS. After the first start it works offline.
+- The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows, macOS and ChromeOS. iPhone and iPad do not work. After the first start it works offline.
 - It does not work on iPhone or iPad, because browsers there cannot use Bluetooth.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared), 9 V and DUPLO trains are not supported.
 - Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.

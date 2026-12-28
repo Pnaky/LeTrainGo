@@ -81,7 +81,7 @@ def head(code, languages):
     data = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'WebSite', 'name': 'Le Train Go', 'url': ADDRESS},
         {'@type': 'WebApplication', 'name': 'Le Train Go', 'url': ADDRESS + 'play/', 'description': text['desc'], 'image': ADDRESS + 'img/share.jpg',
-         'applicationCategory': 'EntertainmentApplication', 'operatingSystem': 'Android, Windows, macOS', 'browserRequirements': 'Chrome or Edge with Web Bluetooth',
+         'applicationCategory': 'EntertainmentApplication', 'operatingSystem': 'Android, Windows, macOS, ChromeOS', 'browserRequirements': 'Chrome or Edge with Web Bluetooth',
          'inLanguage': list(languages), 'isAccessibleForFree': True, 'offers': {'@type': 'Offer', 'price': 0, 'priceCurrency': 'USD'},
          'license': 'https://opensource.org/license/mit', 'author': {'@type': 'Person', 'name': 'Jan Pňakovič', 'url': 'https://www.janpnakovic.cz/en/'}}]}
     rows = [f'<title>{html.escape(text["title"], quote=False)}</title>',

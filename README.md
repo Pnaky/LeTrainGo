@@ -17,7 +17,7 @@
 
 <p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a></p>
 
-**Le Train Go** drives Powered Up trains from an Android phone or tablet, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
+**Le Train Go** drives Powered Up trains from a phone, tablet or computer with Chrome, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
 
 > **Fan project.** LEGO® and Powered Up are trademarks of the LEGO Group of companies which does not sponsor, authorize or endorse this project.
 
@@ -71,7 +71,7 @@ Any model of your own with hub **88009** and motor **88011** works too. More mot
 
 ## Getting started
 
-1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome on Android. The guide starts by itself.
+1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome. The guide starts by itself.
 2. Press the green button on the hub, tap **Connect a train** and pick the hub from the list.
 3. Choose which train it is. The name and direction are filled in, pick a color. Tap the picture of the train to change them later.
 
@@ -82,7 +82,7 @@ A train listens to one device at a time. Close the app on the others and keep th
 <details>
 <summary><b>Which devices work?</b></summary>
 
-Android phones and tablets with Chrome, and Windows or macOS computers with Chrome or Edge. iPhone and iPad are not supported, Safari and Chrome have no access to Bluetooth there.
+Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. iPhone and iPad are not supported, Safari and Chrome have no access to Bluetooth there.
 </details>
 
 <details>

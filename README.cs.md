@@ -17,7 +17,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Čeština</b></p>
 
-**Le Train Go** ovládá vlaky Powered Up z telefonu nebo tabletu s Androidem, až šest najednou. Je to webová stránka: nic se neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
+**Le Train Go** ovládá vlaky Powered Up z telefonu, tabletu nebo počítače s Chromem, až šest najednou. Je to webová stránka: nic se neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
 
 > **Fanouškovský projekt.** LEGO® a Powered Up jsou ochranné známky skupiny LEGO Group, která tento projekt nesponzoruje, neautorizuje ani neschvaluje.
 
@@ -71,7 +71,7 @@ Funguje i každý vlastní model s hubem **88009** a motorem **88011**. Seznam d
 
 ## Jak začít
 
-1. Otevřete **[letraingo.app/play](https://letraingo.app/play/)** v Chromu na Androidu. Průvodce se spustí sám.
+1. Otevřete **[letraingo.app/play](https://letraingo.app/play/)** v Chromu. Průvodce se spustí sám.
 2. Stiskněte zelené tlačítko na hubu, klepněte na **Připojit vlak** a vyberte hub ze seznamu.
 3. Vyberte, který vlak to je. Jméno a směr se předvyplní, barvu si zvolíte. Později vše změníte klepnutím na obrázek vlaku.
 
@@ -82,7 +82,7 @@ Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a p
 <details>
 <summary><b>Na čem to běží?</b></summary>
 
-Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows nebo macOS a Chromem či Edgem. iPhone a iPad podporované nejsou, Safari ani Chrome tam k Bluetooth nepustí.
+Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone a iPad podporované nejsou, Safari ani Chrome tam k Bluetooth nepustí.
 </details>
 
 <details>
