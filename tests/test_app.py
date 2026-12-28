@@ -471,6 +471,56 @@ def test_four_trains_fill_a_phone_and_more_are_added_in_settings(start):
         page.click('#done')
     page.click('#gear')
     assert not page.locator('#addmore').is_visible()
+    page.locator('[data-pref=more]').check()
+    for count in (7, 8):
+        if not page.locator('#settings').is_visible():
+            page.click('#gear')
+        page.click('#addmore')
+        page.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length === {count}")
+        page.locator('#sets .setrow').last.click()
+        page.click('#done')
+    page.click('#gear')
+    assert not page.locator('#addmore').is_visible()
+    assert page.evaluate('new Set(trains.map(t => t.color)).size') == 8
+    page.locator('[data-pref=more]').uncheck()  # trains already saved stay
+    assert page.locator('.card').count() == 8
+
+
+def test_a_phone_that_cannot_hold_more_trains_says_so(start):
+    page = start(trains=6)
+    page.evaluate("prefs.more = true; fake.on[7] = false; fake.pick = 7; connectTrain(null)")
+    page.wait_for_function("document.querySelector('#msg').textContent.includes('hodinky')")
+
+
+def test_small_card_drives_and_opens_a_large_one(start):
+    page = start(trains=5)
+    first = page.locator('.card').first
+    assert first.locator('.lamp').is_visible() and not first.locator('input').is_visible()
+    place = page.locator('.card').nth(1).bounding_box()
+    first.locator('.fwd').click()
+    page.wait_for_function("fake.log.some(x => x.n === 1 && x.power === 10)")
+    first.locator('.badge').click()
+    assert first.locator('input').is_visible() and first.locator('.lamp').is_visible() and not page.locator('#edit').is_visible()
+    assert page.locator('.card').nth(1).bounding_box() == place  # the others do not move
+    first.locator('input').fill('50')
+    page.wait_for_function("fake.log.some(x => x.n === 1 && x.power === 50)")
+    page.click('#stop')  # stays within reach
+    page.wait_for_function("trains.every(t => t.speed === 0)")
+    first.locator('.pic').click()  # the picture of the large card opens the editing
+    page.click('#done')
+    first.locator('.all').click()
+    assert not first.locator('input').is_visible() and page.locator('.card').first.locator('.name').inner_text() == names(page)[0]
+    first.locator('.name').click()
+    page.mouse.click(190, 20)  # beside the card
+    assert not first.locator('input').is_visible() and page.locator('.hole').count() == 0
+    first.locator('.name').click()
+    page.keyboard.press('Escape')
+    assert not first.locator('input').is_visible()
+    first.locator('.name').click()
+    first.locator('.name').click()
+    page.click('#remove')
+    page.wait_for_function("document.querySelectorAll('.card').length === 4")
+    assert page.locator('#shade').is_hidden() and page.locator('input[type=range]').first.is_visible()
 
 
 RIDE = '''() => { const t = trains[0], q = s => t.el.querySelector(s), big = !!t.scene.width, wind = q(big ? '.pic .wind' : '.card > .wind');
@@ -538,6 +588,20 @@ def test_opening_screen_is_one_color(start):
       const at = (x, y) => '#' + [...pen.getImageData(x, y, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, '0')).join('');
       return [[at(0, 0), at(n, 0), at(0, n), at(n, n), at(n >> 1, 0), at(0, n >> 1)], (await (await fetch('manifest.json')).json()).background_color]; }""")
     assert set(edge) == {color}
+
+
+def test_round_mask_does_not_cut_the_logo(start):
+    """Android 12 and newer shows only a circle of the maskable icon, 80 % of its width."""
+    page = start()
+    icon = next(i for i in page.evaluate("fetch('manifest.json').then(r => r.json())")['icons'] if i['purpose'] == 'maskable')
+    outside = page.evaluate("""async (src) => {
+      const image = await createImageBitmap(await (await fetch(src)).blob()), n = image.width;
+      const pen = new OffscreenCanvas(n, n).getContext('2d');
+      pen.drawImage(image, 0, 0);
+      const data = pen.getImageData(0, 0, n, n).data, colors = new Set();
+      for (let i = 0; i < n * n; i++) if (Math.hypot(i % n - n / 2, Math.floor(i / n) - n / 2) > n * 0.4) colors.add([...data.slice(i * 4, i * 4 + 3)].map(v => v.toString(16).padStart(2, '0')).join(''));
+      return [...colors]; }""", icon['src'])
+    assert ['#' + c for c in outside] == [page.evaluate("fetch('manifest.json').then(r => r.json())")['background_color']]
 
 
 def test_animation_is_off_for_those_who_do_not_want_motion(start):
@@ -655,6 +719,29 @@ def test_six_trains_fit_on_tablets(start):
         page.evaluate("trains.forEach(t => { t.battery = 100; setSpeed(t, -100); })")
         assert fits(page) == [], size
         assert page.evaluate("[...document.querySelectorAll('.state')].every(e => e.scrollWidth <= e.clientWidth)"), size
+
+
+@pytest.mark.parametrize('size', [(360, 640), (384, 692), (412, 860), (740, 360), (962, 601), (700, 1000), (1280, 728), (1280, 800), (1024, 768), (800, 1208), (1600, 900), (1000, 1400)])
+def test_eight_trains_fit_without_scrolling(start, size):
+    page = start(size=size, trains=6)
+    page.evaluate("prefs.more = true")
+    for n in (7, 8):
+        page.evaluate('connectTrain(null)')
+        page.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length === {n}")
+        page.locator('#sets .setrow').last.click()
+        page.click('#done')
+    page.evaluate("trains.forEach(t => { t.battery = 100; setSpeed(t, -90); })")
+    for banner in ('', "$('update').hidden = false; $('newversion').textContent = T('updateReady', { v: '9.9.9' })"):
+        page.evaluate(banner)
+        assert fits(page) == []
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight")
+        boxes = page.evaluate("[...document.querySelectorAll('.card,footer')].map(e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom]; })")
+        assert all(a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1] for i, a in enumerate(boxes) for b in boxes[i + 1:])
+        small = page.evaluate("[...document.querySelectorAll('.card button')].filter(e => e.offsetHeight && !e.matches('.name,.badge,.pic')).map(e => Math.min(e.offsetWidth, e.offsetHeight)).sort((a, b) => a - b)[0]")
+        assert small >= 34, small
+        assert page.evaluate("[...document.querySelectorAll('.state')].every(e => e.scrollWidth <= e.clientWidth)")
+    if size == (384, 692):
+        page.click('#updatenow', trial=True)
 
 
 def test_everything_fits_on_common_screens(start):

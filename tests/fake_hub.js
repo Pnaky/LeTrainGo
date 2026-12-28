@@ -4,7 +4,7 @@
 (() => {
   const REMEMBER = __REMEMBER__;
   const store = (key, value) => value === undefined ? JSON.parse(localStorage.getItem('fake-' + key) || 'null') : localStorage.setItem('fake-' + key, JSON.stringify(value));
-  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true }, log: [], pick: null, stall: null, motor: 2, devices: {}, names: store('names') || {}, emit: {} };
+  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true }, log: [], pick: null, stall: null, motor: 2, devices: {}, names: store('names') || {}, emit: {} };
   fake.signal = (n, dBm) => fake.emit[n]([6, 0, 1, 5, 6, dBm & 255]);
   fake.button = (n) => { fake.emit[n]([4, 0, 2, 0x30]); fake.on[n] = false; setTimeout(() => fake.devices[n].gatt.disconnect(), 50); };
   const signed = (x) => x > 127 ? x - 256 : x;

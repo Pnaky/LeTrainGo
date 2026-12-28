@@ -6,7 +6,7 @@
 |---|---|
 | `site/play/index.html` | The whole app: styles, page, texts, code |
 | `site/play/sw.js` | Service worker: server first, saved copy when offline |
-| `site/play/manifest.json`, `site/play/icon.png` | Home screen icon |
+| `site/play/manifest.json`, `site/play/icon.png`, `site/play/icon-round.png` | Home screen icon. The second one has a smaller logo that fits into the circle Android cuts out. Its blue is the same as `background_color`, so the opening screen is blue all over. The name under the icon is drawn by Android 11 and older, a page cannot switch it off |
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
 | `site/story`, `site/pribeh` | The article about how it was made, in English and Czech. Written by hand, the pictures and styles are in `site/story` |
@@ -147,6 +147,12 @@ Everything is in `localStorage` of the page's origin:
 - A stop skips the steps and is sent as the next command. The motor is switched off and the train rolls out. With the experimental *Brake with the motor* it brakes, after a second the wheels turn freely again.
 - When the page is hidden, every train is stopped. Android may pause a hidden page, so it could not stop them later.
 - If the connection is lost while a train runs, the app can no longer stop it. Use the button on the hub.
+
+## How many trains
+
+A hub talks to one phone at a time, the limit is on the side of the phone. Android 13 and older hold seven Bluetooth LE connections, new versions promise at least eight (`GATT_MAX_PHY_CHANNEL` and `GATT_MAX_PHY_CHANNEL_FLOOR` in [bt_target.h](https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/system/internal_include/bt_target.h)), and a watch may take one of them. So six trains are the usual limit and *Up to 8 trains* is an experimental switch. Eight is also the number of colors, each train has its own. Nobody has tried more than one real train yet.
+
+All trains always fit on one screen. `#app` has the class `many` with five and more trains and `more` with seven and more. On a phone these are small cards made of the same elements, `enlarge()` opens one of them. The button that stops all trains is never covered.
 
 ## Weak signal
 

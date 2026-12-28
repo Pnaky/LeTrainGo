@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.5.0-FF7A00" alt="Version 1.5.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.6.0-FF7A00" alt="Version 1.6.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -25,7 +25,7 @@
 
 ## What it does
 
-- 🚂 **Up to six trains at once**, each with its own control, color and picture. Four fit on a phone without scrolling.
+- 🚂 **Up to six trains at once**, each with its own control, color and picture. All of them fit on a phone without scrolling.
 - 🎚️ **Smooth starting and braking** with a slider or buttons in steps of 5, 10 or 20 %.
 - 🛑 **Immediate stop** for one train or for all of them.
 - 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
@@ -136,7 +136,7 @@ I develop it together with [Claude Code](https://claude.com/claude-code), an AI 
 
 | Folder | Content |
 |---|---|
-| [`site/play`](site/play) | the app: four files, no build step |
+| [`site/play`](site/play) | the app: five files, no build step |
 | [`site`](site) | the website letraingo.app |
 | [`translations`](translations) | texts, one file per language |
 | [`tools`](tools) | train drawings, languages and 3D pictures |

@@ -3,7 +3,7 @@ const CACHE = 'letraingo-1';
 const PAGE = 'index.html';
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, 'manifest.json', 'icon.png'].map((url) => new Request(url, { cache: 'reload' })))));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, 'manifest.json', 'icon.png', 'icon-round.png'].map((url) => new Request(url, { cache: 'reload' })))));
 });
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const name of await caches.keys()) if (name.startsWith('letraingo-') && name !== CACHE) await caches.delete(name);

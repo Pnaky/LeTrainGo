@@ -30,3 +30,4 @@ DEF='<defs><radialGradient id="e" gradientUnits="userSpaceOnUse" cx="190" cy="12
 svg=lambda inner,vb:f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}"><title>Le Train Go</title>{DEF}{inner}</svg>\n'
 open('logo.svg','w').write(svg(mark(),'0 2 330 238'))
 open('icon.svg','w').write(svg('<rect width="512" height="512" fill="#006cb7"/><g transform="translate(26 84) scale(1.4)">'+mark()+'</g>','0 0 512 512'))
+open('icon-round.svg','w').write(svg('<rect width="512" height="512" fill="#006cb7"/><g transform="translate(87.9 132.6) scale(1.019)">'+mark()+'</g>','0 0 512 512')) # fits into the round mask of Android

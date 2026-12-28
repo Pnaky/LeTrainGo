@@ -6,7 +6,7 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternal
 // Everything the app may count, see count() in site/play/index.html
 const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled',
   'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off']);
-const MOST = { count: 1000, minutes: 600, trains: 6, size: 2000 };
+const MOST = { count: 1000, minutes: 600, trains: 8, size: 2000 };
 
 export default {
   async fetch(request, env) {

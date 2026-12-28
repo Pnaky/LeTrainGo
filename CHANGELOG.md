@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.0 – 2026-12-28
+
+- Five and more trains fit on one screen, on phones and tablets, and nothing scrolls. On a phone each train has a small card with its lights, station stop, ◀ ▶ and ■, a tap on the picture opens a large one with the slider
+- New experimental switch for up to eight trains at once. How many connect depends on the phone
+- The opening screen on Android 12 and newer no longer cuts the corners of the logo
+
 ## Website – 2026-12-28
 
 - Two guides: how to control several trains at once and what to do when a train does not connect, in English and Czech
