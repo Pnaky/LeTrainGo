@@ -867,7 +867,8 @@ def test_two_motors_are_tried_and_then_pull_together(start):
     page.evaluate('fake.twin = [1]')
     page.click('#add')
     page.locator('#sets .setrow', has_text='60337').click()
-    assert page.locator('#motors').is_visible() and not page.locator('#edit').is_visible()
+    page.wait_for_selector('#motors[open]')
+    assert not page.locator('#edit').is_visible()
     page.keyboard.press('Escape')
     assert page.locator('#motors').is_visible()
     page.click('#mnext')
@@ -949,7 +950,7 @@ def test_play_ends_and_an_adult_can_add_five_minutes(start):
     assert page.inner_text('#summary') == 'Zbývá 20 min'
     pass_time(page, 18.2)
     page.wait_for_selector('#summary.soon')
-    assert page.inner_text('#msg') == 'Za dvě minuty končíme.'
+    page.wait_for_function("document.getElementById('msg').textContent === 'Za dvě minuty končíme.'")
     assert powers(page, 1)[-1] == 10  # still driving
     pass_time(page, 1.9)
     page.wait_for_selector('#sleep[open]')
