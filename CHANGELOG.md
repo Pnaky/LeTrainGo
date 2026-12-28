@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2 – 2026-12-28
+
+- Trains stand in the middle of their picture, on tablets and in the large card on phones
+- The countdown at a station stop is shown only once, on the button with the clock. The line under the name says *at the station*
+- The question about *Help with development* in the guide says why it helps, and its buttons stay in view on small screens
+- The website, the guides and the README say that up to eight trains is an experimental feature
+
 ## 1.6.1 – 2026-12-28
 
 - The guide asks about *Help with development* too, until now the question came only after a longer ride. Nothing is chosen in advance

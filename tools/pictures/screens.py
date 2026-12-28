@@ -24,4 +24,5 @@ with sync_playwright() as p:
         for i in (4,5): add(i)
         g.set_viewport_size({'width':1280,'height':760}); g.wait_for_timeout(900); g.screenshot(path=O+f'tablet-{tag}.png')
         for n in ('guide','phone','settings','tablet'): Image.open(O+f'{n}-{tag}.png').convert('RGB').quantize(256,dither=Image.Dither.NONE).save(DOCS[tag]+n+'.png',optimize=True) # for the README
+        Image.open(O+f'tablet-{tag}.png').convert('RGB').resize((1600,950),Image.LANCZOS).save(ROOT+f'site/story/tablet-{tag}.webp',quality=86,method=6) # for the article and the guides
     b.close()

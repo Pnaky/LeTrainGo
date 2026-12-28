@@ -104,18 +104,18 @@ def polar(c): # 70 cm: 29 + 19 + 20
 
 
 VIEW = '-54 -9 372 66'  # the same for every train, so that lengths can be compared
-# id (saved in browsers, never rename), set number, drawing, middle of the locomotive
+# id (saved in browsers, never rename), set number, drawing, middle of the locomotive, middle of the whole train
 SETS = [
-    ('expres', '60337', express, 248),
-    ('osobni', '60197', passenger, 248),
-    ('nakladni', '60336', freight, 254),
-    ('diesel', '60198', logs, 254),
-    ('pristavni', '60509', harbor, 270),
-    ('parni', '71044', steam, 258),
-    ('historicky', '60511', vintage, 273),
-    ('polarni', '60470', polar, 254),
-    ('policejni', '60508', police, 255),
-    ('krokodyl', '10277', crocodile, 212),
+    ('expres', '60337', express, 248, 138),
+    ('osobni', '60197', passenger, 248, 158),
+    ('nakladni', '60336', freight, 254, 128),
+    ('diesel', '60198', logs, 254, 134),
+    ('pristavni', '60509', harbor, 270, 189),
+    ('parni', '71044', steam, 258, 145),
+    ('historicky', '60511', vintage, 273, 219),
+    ('polarni', '60470', polar, 254, 172),
+    ('policejni', '60508', police, 255, 144),
+    ('krokodyl', '10277', crocodile, 212, 212),
 ]
 
 # The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
@@ -135,9 +135,9 @@ def compact(svg):
 
 def main():
     rows = []
-    for i, num, art, x in SETS:
+    for i, num, art, x, middle in SETS:
         wagons, loco = art('{c}')
-        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), 'loco': loco_view(i, x), 'view': VIEW, 'wagons': compact(wagons), 'art': compact(loco)})
+        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), 'loco': loco_view(i, x), 'view': VIEW, 'card': f'{middle - 186} -9 372 66', 'wagons': compact(wagons), 'art': compact(loco)})
     block = 'const SETS = [\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in rows) + '\n];'
     html = APP.read_text(encoding='utf-8')
     new = re.sub(r'const SETS = \[\n.*?\n\];', lambda _: block, html, count=1, flags=re.S)

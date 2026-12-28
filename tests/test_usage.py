@@ -166,7 +166,7 @@ def test_question_in_the_guide_fits_in_every_language(start):
     open_question(page)
     for lang in page.evaluate('Object.keys(LANGUAGES)'):
         page.evaluate('(l) => { prefs.lang = l; applyPrefs(); }', lang)
-        assert page.evaluate("(() => { const d = document.querySelector('#guide'); return d.scrollWidth <= d.clientWidth && document.querySelectorAll('[data-help]').length === 2 })()"), lang
+        assert page.evaluate("(() => { const d = document.querySelector('#guide'); return d.scrollWidth <= d.clientWidth && document.querySelector('#gnext').getBoundingClientRect().top < d.getBoundingClientRect().bottom - 10 && document.querySelectorAll('[data-help]').length === 2 })()"), lang
 
 
 def test_question_fits_in_every_language(start):
@@ -199,3 +199,27 @@ def test_a_copy_on_another_address_counts_nothing(start, site):
     assert page.evaluate('PAGES.length') == 6  # no question in the guide either
     page.click('#gear')
     assert page.locator('#helprow').is_hidden()
+
+
+def test_a_copy_from_a_disk_only_shows_the_question(start, site):
+    page = start()
+    site.server.opened.clear()
+    page.goto((site.folder / 'index.html').as_uri())
+    page.evaluate('connectTrain(null)')
+    page.wait_for_selector('.card:not(.offline)')
+    page.locator('#sets .setrow').last.click()
+    page.click('#done')
+    assert page.evaluate('PAGES.length') == 7
+    page.evaluate('openGuide(5)')
+    page.click('[data-help=yes]')
+    assert page.get_attribute('[data-help=yes]', 'aria-pressed') == 'true'
+    page.click('#gclose')
+    page.click('#gear')
+    assert page.locator('#helprow').is_visible() and page.locator('#help').is_checked()
+    page.click('#settings .closer')
+    long_ride(page)
+    page.evaluate(HIDE)
+    page.reload()  # the answer is saved now
+    page.wait_for_timeout(300)
+    assert page.evaluate("[play, localStorage.getItem('vlaky-unsent')]") == [None, None]
+    assert site.server.opened == site.server.received == []

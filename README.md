@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.6.1-FF7A00" alt="Version 1.6.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.6.2-FF7A00" alt="Version 1.6.2"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -25,11 +25,11 @@
 
 ## What it does
 
-- 🚂 **Up to six trains at once**, each with its own control, color and picture. All of them fit on a phone without scrolling.
+- 🚂 **Up to six trains at once**, each with its own control, color and picture. All of them fit on a phone without scrolling. Up to eight as an experimental feature in the settings, how many connect depends on the phone.
 - 🎚️ **Smooth starting and braking** with a slider or buttons in steps of 5, 10 or 20 %.
 - 🛑 **Immediate stop** for one train or for all of them.
 - 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
-- 💨 **Animated ride:** air flows around the train by its speed, on a tablet a platform with a countdown arrives. Can be switched off.
+- 💨 **Animated ride:** air flows around the train by its speed, on a tablet a platform arrives at a station stop. Can be switched off.
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
 - 🧒 **Top speed limit** for younger children.
 - 📴 **Automatic stop** when the screen turns off or another app opens.

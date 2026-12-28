@@ -98,7 +98,7 @@ GitHub Pages shows no access logs, so the app sends short messages to a small Cl
 
 **Plays, only with consent.** When the page is hidden, the app sends one summary. Without internet or when the page is closing, it is saved and sent next time, it then counts for the day it arrives. The Worker takes only the values it knows (`summary` in `worker.mjs`), so a new counter has to be added in the app, in the Worker, in `tools/usage.py` and in the privacy texts. The guide asks on its own page, and who did not answer there is asked after the first ride longer than 30 seconds, so people who never manage to connect a train are missing in these numbers.
 
-The address of the counter is in `USAGE` in `site/play/index.html`. The app counts only on the address in `HOME`, the Worker accepts only messages from `APP`. A copy of the project counts nothing until both are changed.
+The address of the counter is in `USAGE` in `site/play/index.html`. The app counts only on the address in `HOME`, the Worker accepts only messages from `APP`. A copy of the project counts nothing until both are changed. `site/play/index.html` opened straight from a disk shows the question in the guide and the switch in the settings only to look at, it counts and sends nothing.
 
 ### Set it up
 
@@ -121,7 +121,7 @@ python tools/usage.py 30
 
 ## Add a train drawing
 
-1. In `tools/drawings.py` write a function that draws the train and add a row to `SETS`. Draw the type of train in a simple way, do not copy the look of a real product.
+1. In `tools/drawings.py` write a function that draws the train and add a row to `SETS` with the middle of the locomotive and of the whole train (a test checks it). Draw the type of train in a simple way, do not copy the look of a real product.
 2. Find the motor in the building instructions. If its cable points to the wagons, or the remote drives the train forward with the minus button, add the number to `REVERSED`. Choosing the train in the app then also sets *Swap forward and reverse*.
 3. Run `python tools/drawings.py`.
 4. Add its name, at most 10 letters so that it fits on the card, as `set_<id>` to `app` in `translations/en.json` (other languages can follow) and run `python tools/languages.py`.

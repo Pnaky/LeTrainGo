@@ -130,7 +130,7 @@ def test_station_stop_leaves_by_itself(start):
     page.wait_for_timeout(700)
     page.click('.wait')
     page.wait_for_timeout(1500)
-    assert 'odjezd za' in page.inner_text('.state') and powers(page, 1)[-1] == 0
+    assert page.inner_text('.state') == 'v zastávce' and powers(page, 1)[-1] == 0
     page.wait_for_timeout(5500)
     assert powers(page, 1)[-1] == 30
 
@@ -590,6 +590,29 @@ def test_air_flows_around_a_moving_train(start, size):
     assert page.evaluate('prefs.motion') is False
 
 
+def test_every_train_stands_in_the_middle_of_its_picture(start):
+    page = start(size=(1280, 800), trains=1)
+    off = page.evaluate("""() => SETS.map((set) => {
+      trains[0].set = set.id; render(trains[0]);
+      const pic = document.querySelector('.pic').getBoundingClientRect();
+      const parts = [...document.querySelectorAll('.view svg *')].map(e => e.getBoundingClientRect()).filter(b => b.width);
+      return [set.id, (Math.min(...parts.map(b => b.left)) + Math.max(...parts.map(b => b.right)) - pic.left - pic.right) / 2]; })""")
+    assert [x for x in off if abs(x[1]) > 3] == []
+
+
+def test_station_fits_in_every_language(start):
+    page = start(size=(1280, 800), trains=6)
+    page.evaluate("() => { prefs.wait = 60; for (const t of trains) go(t, 30); }")
+    page.wait_for_timeout(300)
+    page.evaluate("() => document.querySelectorAll('.wait').forEach(b => b.click())")
+    page.wait_for_function('trains.every(t => t.station && t.station.arrived !== null)')
+    for size in ((1280, 800), (800, 1208), (384, 692)):
+        page.set_viewport_size({'width': size[0], 'height': size[1]})
+        for lang in page.evaluate('Object.keys(LANGUAGES)'):
+            page.evaluate('(l) => { prefs.lang = l; applyPrefs(); }', lang)
+            assert fits(page) == [] and page.evaluate("[...document.querySelectorAll('.state')].every(e => e.scrollWidth <= e.clientWidth)"), (size, lang)
+
+
 def test_platform_arrives_with_the_train_and_counts_down(start):
     page = start(size=(1280, 800), trains=1)
     page.locator('input[type=range]').fill('60')
@@ -602,11 +625,12 @@ def test_platform_arrives_with_the_train_and_counts_down(start):
     page.wait_for_function('trains[0].station && trains[0].station.arrived !== null')
     page.wait_for_timeout(300)
     assert abs(page.evaluate(RIDE)['far']) < 1
-    assert page.inner_text('.board b') == page.inner_text('.wait') and int(page.inner_text('.board b')) >= 9
+    assert int(page.inner_text('.wait')) >= 9 and page.inner_text('.state') == 'v zastávce'
+    assert not re.search(r'\d', page.inner_text('.title .state') + page.inner_text('.pic'))  # the countdown is only on the button
     page.click('.wait')  # leaves right away
     page.wait_for_timeout(400)
     leaving = page.evaluate(RIDE)
-    assert leaving['far'] < 0 and page.locator('.board').is_hidden() and page.inner_text('.wait') == ''
+    assert leaving['far'] < 0 and page.inner_text('.wait') == ''
     page.wait_for_timeout(3000)
     assert not page.evaluate(RIDE)['platform']
 

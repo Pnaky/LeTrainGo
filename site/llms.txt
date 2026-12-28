@@ -10,7 +10,8 @@ Key facts:
 - Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
 - Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.
-- Tested on a real train: set 60337 with motor 88011. The other sets and motors are supported according to the protocol, and six trains at once have run only in a simulator.
+- Tested on a real train: set 60337 with motor 88011. The other sets and motors are supported according to the protocol, and six or more trains at once have run only in a simulator.
+- Up to eight trains at once is an experimental feature, switched on in the settings. How many connect depends on the phone.
 - Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, automatic stop when the screen turns off. It has no sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
 - A hub accepts one connection at a time, so the official app and the original remote have to be off.

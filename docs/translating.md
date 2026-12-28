@@ -34,7 +34,7 @@ Open the file of the language, click the pencil, change the text and propose the
 - `colors` and `icons` are lists, keep the number and the order of the words.
 - `title` and `desc` are shown in search results and in link previews. Keep `title` under 60 and `desc` under about 170 characters.
 - Leave a text empty (`""`) if you are not sure. English is shown instead.
-- Short texts are on buttons, keep them short too: `add`, `stopAll`, `connect`, `departs`, `stopping`, `lead`, `open`, `dAll`.
+- Short texts are on buttons, keep them short too: `add`, `stopAll`, `connect`, `atStation`, `stopping`, `lead`, `open`, `dAll`.
 - *Enabled* and *Relaunch* stay in English, Chrome shows them that way. For *Add to Home screen* use the words from Chrome in your language.
 - The names 88009, Powered Up, Bluetooth, Chrome and Le Train Go do not change.
 
