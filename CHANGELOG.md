@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-28, eight trains
+
+- The home page shows at first sight, in the features and in the specifications that up to eight trains is an experimental feature. The comparison in the guides and the article say it too
+
 ## 1.6.2 – 2026-12-28
 
 - Trains stand in the middle of their picture, on tablets and in the large card on phones
