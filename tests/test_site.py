@@ -10,6 +10,7 @@ import pytest
 
 SITE = pathlib.Path(__file__).parent.parent / 'site'
 sys.path.insert(0, str(SITE.parent / 'tools'))
+import blog  # noqa: E402
 import languages as tool  # noqa: E402
 
 
@@ -319,7 +320,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
     page.close()
 
 
-@pytest.mark.parametrize('name', tool.ARTICLES)
+@pytest.mark.parametrize('name', blog.LIST)
 @pytest.mark.parametrize('lang,other', [('cs', 'en'), ('en', 'cs')])
 def test_article(browser, url, lang, other, name):
     page = browser.new_page(viewport={'width': 340, 'height': 700}, locale=lang)
@@ -328,22 +329,39 @@ def test_article(browser, url, lang, other, name):
     page.on('response', lambda r: problems.append(r.url) if r.status >= 400 else None)
     page.goto(url + ('' if lang == 'en' else lang + '/'))
     page.click('#ask [value=denied]')  # the question covers the footer on a phone
-    page.click('#' + name)
-    assert page.url == url + tool.ARTICLES[name][lang]
+    page.click('#blog2')
+    assert page.url == url + blog.PATHS[lang] and page.inner_text('h1') == 'Blog'
+    assert page.evaluate("[...document.querySelectorAll('.card')].map((e) => e.id).sort()") == sorted(blog.LIST)
+    page.click(f'#{name} a')
+    assert page.url == url + blog.LIST[name][lang]['path']
     page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
     page.wait_for_load_state('networkidle')
     page.wait_for_function('[...document.images].every((i) => i.complete)')
     assert problems == [] and page.evaluate("[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)") == []
     assert page.evaluate('document.documentElement.scrollWidth') <= 340
     get = lambda s, a='content': page.get_attribute(s, a)
-    here = tool.ADDRESS + tool.ARTICLES[name][lang]
+    here = tool.ADDRESS + blog.LIST[name][lang]['path']
+    assert page.locator('.next .card').count() == 3 and page.locator(f'.next #{name}').count() == 0
     assert get('html', 'lang') == lang and page.title() == page.inner_text('h1').replace('\xa0', ' ') == get('meta[property="og:title"]')
     assert get('link[rel=canonical]', 'href') == here == get('meta[property="og:url"]') and f'<loc>{here}</loc>' in tool.sitemap(tool.load())
-    inside = page.evaluate("[...document.querySelectorAll('article a, nav a, footer a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))")
+    inside = page.evaluate("[...document.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))")
     assert all((SITE / h.split('#')[0].strip('/') / 'index.html').exists() for h in inside)
-    page.click('nav [hreflang]')
-    assert page.url == url + tool.ARTICLES[name][other]
+    page.click('header [hreflang]')
+    assert page.url == url + blog.LIST[name][other]['path']
     page.close()
+
+
+def test_home_page_leads_to_the_blog(browser, url):
+    for code in ('cs', 'de'):
+        page = browser.new_page(viewport={'width': 1366, 'height': 800}, locale=code)
+        page.goto(url + code + '/')
+        links = page.evaluate("Object.fromEntries([...document.querySelectorAll('a[data-cs]')].map((a) => [a.id, a.getAttribute('href')]))")
+        lang = 'cs' if code == 'cs' else 'en'
+        assert links['blog'] == links['blog2'] == '/' + blog.PATHS[lang]
+        assert all(links[name] == '/' + blog.LIST[name][lang]['path'] for name in blog.LIST if name in links) and len(links) == 7
+        page.click('header #blog')
+        assert page.url == url + blog.PATHS[lang]
+        page.close()
 
 
 def test_video_asks_youtube_for_nothing_before_a_click(browser, url):

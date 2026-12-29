@@ -1,0 +1,103 @@
+<p><strong>Eight bytes move a LEGO Powered Up train. Here is what they mean, how to send them from a browser with a few lines of JavaScript, and what the hub answers. These are the very messages that the <a href="/">Le Train Go</a> app uses.</strong></p>
+<h2>The motor command</h2>
+<p>A motorized train carries an 88009 hub: a box with batteries, Bluetooth LE and two ports. One port takes the motor, the other can take lights. The hub speaks LEGO Wireless Protocol 3, which has <a href="https://lego.github.io/lego-ble-wireless-protocol-docs/">public documentation</a>. You need one service and one characteristic, used both for writing commands and for receiving reports.</p>
+<p>A motor command is eight bytes long:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bytes</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>08 00</code></td>
+<td>message length and a zero</td>
+</tr>
+<tr>
+<td><code>81</code></td>
+<td>output port command</td>
+</tr>
+<tr>
+<td><code>00</code></td>
+<td>port A</td>
+</tr>
+<tr>
+<td><code>11</code></td>
+<td>execute immediately and confirm</td>
+</tr>
+<tr>
+<td><code>51 00</code></td>
+<td>write the value directly, mode 0</td>
+</tr>
+<tr>
+<td><code>28</code></td>
+<td>power, here 40%; negative numbers reverse (−40 is <code>D8</code>), zero stops</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Try it yourself</h2>
+<p>Chrome can talk to Bluetooth LE devices straight from a page through Web Bluetooth, so a few lines of JavaScript will move a train. Turn the hub on with its green button, open letraingo.app in Chrome or Edge on a computer, open the developer console (F12) and paste this:</p>
+<pre><code class="language-js">const SERVICE = '00001623-1212-efde-1623-785feabcd123';
+const CHARACTERISTIC = '00001624-1212-efde-1623-785feabcd123';
+
+const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] });
+const server = await device.gatt.connect();
+const service = await server.getPrimaryService(SERVICE);
+const hub = await service.getCharacteristic(CHARACTERISTIC);
+
+// power: -100 to 100, 0 = stop; port: 0 = A, 1 = B
+const motor = (power, port = 0) =&gt;
+  hub.writeValueWithResponse(new Uint8Array([8, 0, 0x81, port, 0x11, 0x51, 0, power &amp; 0xff]));
+
+await motor(40);
+setTimeout(() =&gt; motor(0), 3000);
+</code></pre>
+<p>The first time, Chrome blocks pasting into the console and tells you what to type to allow it. Then pick the hub from the list, and the train runs for three seconds and stops. <strong>Hold it in the air the first time.</strong> If the connection drops before the zero is sent, it keeps going, and only the button on the hub will stop it.</p>
+<h2>The whole vocabulary</h2>
+<p>Almost everything else is a variation on the same theme. Lights take a brightness instead of power, and the light on the hub takes a color number. The app gets by with these seven messages:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Purpose</th>
+<th>Message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>motor power, −100 to 100</td>
+<td><code>08 00 81 port 11 51 00 power</code></td>
+</tr>
+<tr>
+<td>lights, 0 to 100</td>
+<td><code>08 00 81 port 11 51 00 level</code></td>
+</tr>
+<tr>
+<td>hub light color, 0 to 10</td>
+<td><code>08 00 81 32 11 51 00 color</code></td>
+</tr>
+<tr>
+<td>ask for the hub's address</td>
+<td><code>05 00 01 0D 05</code></td>
+</tr>
+<tr>
+<td>report the battery level</td>
+<td><code>05 00 01 06 02</code></td>
+</tr>
+<tr>
+<td>report the current drawn</td>
+<td><code>0A 00 41 3B 00 03 00 00 00 01</code></td>
+</tr>
+<tr>
+<td>turn the hub off</td>
+<td><code>04 00 02 01</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The hub answers on the same channel. For example, <code>06 00 01 06 06 4D</code> means the battery is at 77% (<code>4D</code> is 77), and <code>06 00 45 3B 92 00</code> reports the current. The last two bytes are a number with the low byte first, here 146, and value × 2444 / 4095 converts it to milliamps. That makes 87 mA.</p>
+<h2>Two identical trains</h2>
+<p>Once connected, the hub itself reports what is plugged into its ports. The app recognizes the motor and lights by their type number, so it doesn't matter which port they're in. Besides the 88011 train motor it knows nine others, mostly from the Technic range, because they all take the same power command.</p>
+<p>I have two 60337 Express trains at home, and they're impossible to tell apart, over Bluetooth too. So the app asks each hub for its address and uses it to bring back the saved name, color and picture. It also sets the light on the hub to the same color, so you can see at a glance which card belongs to which train.</p>
+<h2>What about DUPLO</h2>
+<p>The DUPLO trains 10874 and 10875 speak the same protocol, and their motor takes the same command. They also have a speaker, a sensor for the colored bricks and a speedometer. All the messages the app uses, including those for DUPLO and the remote control 88010, are in the <a href="https://github.com/Pnaky/LeTrainGo/blob/main/docs/protocol.md">documentation on GitHub</a>.</p>
+<p>Getting a train to move is the easy part. Why stopping it is harder is in <a href="/stuck-train/">How to tell that a LEGO train is stuck</a>.</p>

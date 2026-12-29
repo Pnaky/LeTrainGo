@@ -1,0 +1,103 @@
+<p><strong>Vlak LEGO Powered Up rozjede osm bajtů. Tady je, co znamenají, jak je poslat z prohlížeče pár řádky JavaScriptu a co hub odpovídá. Přesně tyhle zprávy používá aplikace <a href="/cs/">Le Train Go</a>.</strong></p>
+<h2>Příkaz pro motor</h2>
+<p>V motorizovaném vlaku je hub 88009, tedy krabička s bateriemi, Bluetooth LE a dvěma porty. Do jednoho portu patří motor, do druhého třeba světla. Hub mluví protokolem LEGO Wireless Protocol 3, který má <a href="https://lego.github.io/lego-ble-wireless-protocol-docs/">veřejnou dokumentaci</a>. Stačí jedna služba a jedna charakteristika, kam se zapisují příkazy a odkud chodí hlášení.</p>
+<p>Příkaz pro motor má osm bajtů:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bajty</th>
+<th>Význam</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>08 00</code></td>
+<td>délka zprávy a nula</td>
+</tr>
+<tr>
+<td><code>81</code></td>
+<td>příkaz pro výstupní port</td>
+</tr>
+<tr>
+<td><code>00</code></td>
+<td>port A</td>
+</tr>
+<tr>
+<td><code>11</code></td>
+<td>provést hned a potvrdit</td>
+</tr>
+<tr>
+<td><code>51 00</code></td>
+<td>zapsat přímo hodnotu, režim 0</td>
+</tr>
+<tr>
+<td><code>28</code></td>
+<td>výkon, tady 40 %; záporná čísla znamenají couvání (−40 je <code>D8</code>), nula stop</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Vyzkoušejte si to</h2>
+<p>Chrome umí s Bluetooth LE pracovat přímo ze stránky přes Web Bluetooth, takže k rozjetí vlaku stačí pár řádků JavaScriptu. Zapněte hub zeleným tlačítkem, na počítači otevřete v Chromu nebo Edgi letraingo.app, spusťte vývojářskou konzoli (F12) a vložte tohle:</p>
+<pre><code class="language-js">const SERVICE = '00001623-1212-efde-1623-785feabcd123';
+const CHARACTERISTIC = '00001624-1212-efde-1623-785feabcd123';
+
+const device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SERVICE] }] });
+const server = await device.gatt.connect();
+const service = await server.getPrimaryService(SERVICE);
+const hub = await service.getCharacteristic(CHARACTERISTIC);
+
+// power: -100 to 100, 0 = stop; port: 0 = A, 1 = B
+const motor = (power, port = 0) =&gt;
+  hub.writeValueWithResponse(new Uint8Array([8, 0, 0x81, port, 0x11, 0x51, 0, power &amp; 0xff]));
+
+await motor(40);
+setTimeout(() =&gt; motor(0), 3000);
+</code></pre>
+<p>Chrome první vložení do konzole zablokuje a napíše, čím ho povolit. Pak vyberte hub ze seznamu a vlak se na tři sekundy rozjede a zastaví. <strong>Napoprvé ho držte ve vzduchu.</strong> Když se spojení přeruší dřív, než odejde nula, jede dál a zastaví ho jen tlačítko na hubu.</p>
+<h2>Celý slovník</h2>
+<p>Skoro všechno ostatní je variace na stejné téma. Světla dostanou místo výkonu jas, kontrolka na hubu číslo barvy. Aplikace si vystačí s těmito sedmi zprávami:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Účel</th>
+<th>Zpráva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>výkon motoru, −100 až 100</td>
+<td><code>08 00 81 port 11 51 00 výkon</code></td>
+</tr>
+<tr>
+<td>světla, 0 až 100</td>
+<td><code>08 00 81 port 11 51 00 jas</code></td>
+</tr>
+<tr>
+<td>barva kontrolky, 0 až 10</td>
+<td><code>08 00 81 32 11 51 00 barva</code></td>
+</tr>
+<tr>
+<td>zjistit adresu hubu</td>
+<td><code>05 00 01 0D 05</code></td>
+</tr>
+<tr>
+<td>hlásit stav baterie</td>
+<td><code>05 00 01 06 02</code></td>
+</tr>
+<tr>
+<td>hlásit odebíraný proud</td>
+<td><code>0A 00 41 3B 00 03 00 00 00 01</code></td>
+</tr>
+<tr>
+<td>vypnout hub</td>
+<td><code>04 00 02 01</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Hub odpovídá stejným kanálem. Třeba <code>06 00 01 06 06 4D</code> znamená baterii na 77 % (<code>4D</code> je 77) a <code>06 00 45 3B 92 00</code> proud. Poslední dva bajty jsou číslo s nižším bajtem napřed, tady 146, a na miliampéry se přepočítá jako hodnota × 2444 / 4095. Vyjde 87 mA.</p>
+<h2>Dva stejné vlaky</h2>
+<p>Po připojení hub sám ohlásí, co má v portech. Aplikace podle čísla typu pozná motor i světla, takže nezáleží na tom, co je kde zapojené. Vedle vlakového motoru 88011 zná i dalších devět motorů, hlavně z řady Technic, protože všechny berou stejný příkaz pro výkon.</p>
+<p>Doma mám dva Expresy 60337 a ty jsou k nerozeznání, i pro Bluetooth. Aplikace se proto každého hubu zeptá na jeho adresu a podle ní vrátí uložené jméno, barvu a obrázek. Stejnou barvou rozsvítí i kontrolku na hubu, takže je na první pohled vidět, která karta patří kterému vlaku.</p>
+<h2>A co DUPLO</h2>
+<p>Vlaky DUPLO 10874 a 10875 mluví stejným protokolem a motor poslouchá stejný příkaz. Navíc mají reproduktor, snímač barevných kostek a měření rychlosti kol. Všechny zprávy, které aplikace používá, i pro DUPLO a ovladač 88010, jsou anglicky v <a href="https://github.com/Pnaky/LeTrainGo/blob/main/docs/protocol.md">dokumentaci na GitHubu</a>.</p>
+<p>Rozjet vlak je ta snazší část. Proč je těžší ho zastavit, popisuje článek <a href="/zasekly-vlak/">Jak poznat zaseklý LEGO vlak</a>.</p>

@@ -1,0 +1,111 @@
+<p><strong>LEGO Powered Up trains run over Bluetooth, and the protocol is public. That means a web page is enough to build your own controller. Here is how the Le Train Go app came together in a day, what passed in simulation but failed at home, why the website had five looks, and what the AI did.</strong></p>
+<p>I bought a LEGO train as a Christmas gift. Over the next two days I picked up whatever I could find second-hand, and suddenly we had four. Every train means another remote, and driving them all at once is no fun.</p>
+<p>So I asked Claude, Anthropic's AI: since it's Bluetooth, could we hack it and build something of our own? The answer brought me down to earth. Why hack it, when the protocol is documented?</p>
+<p>It was just past midnight on December 27. At 0:15 there was a sketch with four sliders and a big STOP ALL button. At 0:32 the train was moving. By that evening <a href="/">Le Train Go</a> was online, with the <a href="https://github.com/Pnaky/LeTrainGo">source code</a> under the MIT license. It's a web page for driving up to six trains (experimentally up to eight) from one phone or tablet, free, with no account and nothing to install.</p>
+<figure><img alt="Six trains on one tablet" src="/story/tablet-en.webp" width="1600" height="950"><figcaption>The app today, on a tablet. Every train has its own color, slider and stop, and one big button at the bottom stops them all.</figcaption></figure>
+<h2>Why not the official app</h2>
+<p>LEGO has its own Powered Up app, of course. On Android it takes 358 MB, and its ready-made train controls drive one train. It also does sounds, which Le Train Go plays only on DUPLO trains. According to LEGO you can connect and code up to four hubs in it, but I didn't want to code anything, just to have all the trains on one screen. Le Train Go is about 460 kB, icon included.</p>
+<p>There are fan-made tools too. Pybricks puts its own firmware on the hub, and Brickrail automates a whole layout. But I didn't want to change the hub. I also considered sensors and motorized switches for a while, but they turned out expensive, and we build a different layout every time, so they would mostly get in the way. In the end the brief was simple: a few trains in one place and a big STOP. I watch for collisions with my own eyes.</p>
+<p>What settled it was the <a href="https://github.com/nathankellenicki/node-poweredup">node-poweredup</a> library, which can also run in a browser. So there was no need for a computer or a server, just Chrome on a phone. The library and the documentation gave us the port numbers, motor types, light colors and command format. A train needs only a handful of messages, so the app sends them itself and contains no third-party libraries.</p>
+<h2>One night and one day</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Time</th>
+<th>What was added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:15</td>
+<td>a sketch: four sliders and STOP ALL</td>
+</tr>
+<tr>
+<td>0:19</td>
+<td>the first working page</td>
+</tr>
+<tr>
+<td>0:32</td>
+<td>the train runs; the app has a home screen icon and works offline</td>
+</tr>
+<tr>
+<td>0:39</td>
+<td>light control</td>
+</tr>
+<tr>
+<td>1:30</td>
+<td>turning the hub off from the app</td>
+</tr>
+<tr>
+<td>1:35</td>
+<td>smooth starts and braking, station stops</td>
+</tr>
+<tr>
+<td>1:54</td>
+<td>stopping a stuck train, tuned from measurements</td>
+</tr>
+<tr>
+<td>2:10</td>
+<td>automatic connection of saved trains</td>
+</tr>
+<tr>
+<td>10:12</td>
+<td>tablet layout and drawings of the actual sets</td>
+</tr>
+<tr>
+<td>16:50</td>
+<td>setup guide, settings, backup, tests, documentation: version 1.0.0</td>
+</tr>
+<tr>
+<td>19:41</td>
+<td>the website and eight languages done</td>
+</tr>
+<tr>
+<td>20:37</td>
+<td>source code on GitHub</td>
+</tr>
+</tbody>
+</table></div>
+<p>The times come from file and message records, and the ones from the night are approximate. Nor does an entry in this table mean that something worked the first time. More on that below.</p>
+<h2>Eight bytes and it moves</h2>
+<p>A train starts moving when you send it eight bytes over Bluetooth. What they mean, and how to move a train with a few lines of JavaScript right in the browser, is in the article <a href="/lego-train-bluetooth/">What to send to a LEGO train over Bluetooth</a>.</p>
+<p>Getting a train to move is easy, though. Making sure it always stops when it should took more work. A train that ran into something gave me the most trouble: the hub can't tell, and it took me three tries to find the limit by which the app can. How that went is in <a href="/stuck-train/">How to tell that a LEGO train is stuck</a>.</p>
+<h2>It passed in simulation. At home the train just blinked</h2>
+<p>Chrome doesn't normally remember the Bluetooth devices you've allowed, so every time you open the page you have to pick the train from the list again. Two experimental flags change that:</p>
+<pre><code class="language-text">chrome://flags/#enable-web-bluetooth-new-permissions-backend
+chrome://flags/#enable-experimental-web-platform-features
+</code></pre>
+<p>With them on, the app was supposed to find a switched-on train and connect by itself. The first version waited for Chrome to announce that it had heard from the train. In simulation that worked. At home the train blinked and nothing happened.</p>
+<p>The search for the cause turned up three weak spots. On some devices a page may never receive the announcement. After returning from another app the search didn't resume, because Chrome ends it when the page is hidden. And one attempt that hung could block connecting by hand as well.</p>
+<p>Now the app listens, but also tries to connect on its own: every three seconds for the first minute, then every fifteen. It tries one train at a time, cancels an attempt that hangs for eight seconds, and gives priority to connecting by hand. It has worked since. I never found out which of the three was to blame, because all of them got fixed.</p>
+<h2>One file, no server</h2>
+<p>The whole app is a single HTML file with JavaScript, with no libraries and no build step. Commands go straight from the phone to the train, and names, colors and settings stay in the browser. You need the internet only to open it the first time and to get updates.</p>
+<p>A service worker takes care of running offline. The usual advice is to show the saved copy first and download a new one in the background. Here it's the other way round: the server gets up to six seconds to answer, and only then does the saved copy step in. That way the phone doesn't show an old version when a new one is available.</p>
+<p>Updates were trickier. Android usually just wakes an app started from the home screen and doesn't load it again, so an old version could keep running for days. The app therefore looks for a new one itself: when it opens, when it returns from the background, and every 30 minutes. If no train is connected, it updates without asking. If you're driving, it only shows a button.</p>
+<h2>The website, fifth time lucky</h2>
+<p>The trains in the website's pictures are original models, built and lit in 3D. The controller was running within a quarter of an hour, but getting the look of the website right took five attempts.</p>
+<figure><img alt="Four rejected looks for the website" src="/story/website-looks.webp" width="1360" height="868" loading="lazy"><figcaption>The four attempts that didn't make it.</figcaption></figure>
+<ol>
+<li><strong>A world made of bricks.</strong> My verdict: kitschy, like a cartoon.</li>
+<li><strong>Calm realism.</strong> No sex appeal.</li>
+<li><strong>Evening drama.</strong> Sterile, like a catalog.</li>
+<li><strong>The colorful version.</strong> Kitsch again, and plenty of it.</li>
+</ol>
+<p>The fifth attempt stayed. In it the train comes at the viewer at an angle and is perfectly sharp, the surroundings are muted and blurred, and the cargo brings the color. The red locomotive stayed too, although it was a mistake: I wanted the colors on the page, not on the train, but it grew on me.</p>
+<p>The website also has a demo train you can drive. In the first version its controls were pretty and completely made up. I insisted on the same controller that the app has.</p>
+<figure><img alt="The demo on the website before and after the fix" src="/story/demo.webp" width="1303" height="936" loading="lazy"><figcaption>Left: the made-up controls. Right: the ones the app really has.</figcaption></figure>
+<h2>What the AI did and what I did</h2>
+<p>Claude Code wrote the code. I decided what the app should do and how it should look, and tried it at home with a train. An AI doesn't have one on its desk. So the testing had three layers, and each revealed something the previous one couldn't.</p>
+<p><strong>Simulated hubs.</strong> A file called <code>fake_hub.js</code> replaces the browser's Bluetooth with seven pretend hubs. They answer with the same bytes as real ones, record the commands they receive, can be switched off and can pretend that the motor is held. The tests then click the buttons in a real Chromium and check what reached the hub. There are over 300 of them for the app, the website and the translations. They run on every change, and a new version isn't published until they pass.</p>
+<p><strong>A recording from a real train.</strong> The measured current was replayed through the actual detection code, as if the train were running again.</p>
+<p><strong>A train on the track.</strong> Only this showed that the train didn't stop at 20% and that automatic connection didn't work. A simulation says nothing about radio, range or how Chrome behaves on a particular phone.</p>
+<p>On real hardware I have tested set 60337 with the 88011 motor, the DUPLO set 10874 and the remote control 88010. The other sets and motors were added from the protocol, and only the simulator has run six trains at once so far. If you have a different train, let me know how it runs. The steps are in <a href="/multiple-trains/">How to control multiple trains at once</a>.</p>
+<h2>What you need</h2>
+<ul>
+<li>an Android phone or tablet with Chrome, or a Windows or macOS computer with Chrome or Edge</li>
+<li>a train with an 88009 hub, or a <a href="/duplo-train/">DUPLO train 10874 or 10875</a>; the <a href="/#sets">list of sets and motors</a> is on the website</li>
+<li>the official app closed, because a hub accepts only one connection</li>
+</ul>
+<p>An iPhone or iPad can't connect a train, because browsers there can't use Bluetooth. It can join a game on another phone, though. Older Power Functions and 9V trains aren't supported either. Automatic connection also relies on experimental Chrome features that may change. Without it, you simply pick the train from the list after opening the app. If the train isn't there, go through these <a href="/train-not-connecting/">eight checks</a>.</p>
+<p>You can try the controls without a train at <a href="/">letraingo.app</a>. If a train or motor is missing, tell me on <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>. One idea is already waiting: two Express trains joined into one, with a locomotive at each end, under a single slider. I doubt we'll stop at four.</p>
+<p>Written about us: <a href="https://chiptron.cz/stante-se-vypravcim-lego-vlaku-ovladejte-je-z-prohlizece/" hreflang="cs">Chiptron.cz</a> (in Czech)</p>

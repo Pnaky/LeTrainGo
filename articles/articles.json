@@ -1,0 +1,119 @@
+{
+  "duG": {
+    "file": "duplo",
+    "group": "guides",
+    "date": "2026-12-29",
+    "en": {
+      "path": "duplo-train/",
+      "title": "How to control a LEGO DUPLO train from your phone",
+      "description": "LEGO® DUPLO trains 10874 and 10875 can be driven by the official app or in Chrome with nothing to install. What each app can do and how to connect the train.",
+      "card": "Where the old app went, what the new one can do and how to connect the trains 10874 and 10875.",
+      "caption": "The steam train 10874 as the app draws it."
+    },
+    "cs": {
+      "path": "vlak-duplo/",
+      "title": "Jak ovládat vlak LEGO DUPLO z mobilu",
+      "description": "Vlaky LEGO® DUPLO 10874 a 10875 řídí oficiální aplikace, nebo Le Train Go v Chromu bez instalace. Co která umí a jak vlak připojit krok za krokem.",
+      "card": "Kam zmizela původní aplikace, co dnes umí nová a jak připojit vlaky 10874 a 10875.",
+      "caption": "Parní vlak 10874, jak ho kreslí aplikace."
+    }
+  },
+  "many": {
+    "file": "many",
+    "group": "guides",
+    "date": "2026-12-28",
+    "en": {
+      "path": "multiple-trains/",
+      "title": "How to control multiple LEGO trains at once from one phone",
+      "short": "How to control multiple LEGO trains at once",
+      "description": "How many LEGO® Powered Up trains the remote, the official app and the free web app Le Train Go can run at once, with steps for connecting them.",
+      "card": "The original remote, the official app and Le Train Go side by side, with steps for connecting.",
+      "caption": "Every train has its own color, slider and stop button. The button at the bottom stops them all."
+    },
+    "cs": {
+      "path": "vice-vlaku-najednou/",
+      "title": "Jak ovládat více LEGO vlaků najednou z jednoho telefonu",
+      "short": "Jak ovládat více LEGO vlaků najednou",
+      "description": "Kolik vlaků LEGO® Powered Up najednou zvládne původní ovladač, oficiální aplikace a bezplatná aplikace Le Train Go. S postupem připojení krok za krokem.",
+      "card": "Původní ovladač, oficiální aplikace a Le Train Go vedle sebe, s postupem připojení.",
+      "caption": "Každý vlak má svou barvu, posuvník a stop. Tlačítko dole zastaví všechny."
+    }
+  },
+  "fix": {
+    "file": "connecting",
+    "group": "guides",
+    "date": "2026-12-28",
+    "en": {
+      "path": "train-not-connecting/",
+      "title": "LEGO train not connecting to your phone? 8 things to check",
+      "short": "LEGO train not connecting to the phone",
+      "description": "Powered Up hub is blinking but your phone can&#x27;t find it? Eight checks for the official LEGO® app and Le Train Go: remote, Bluetooth, permissions, hub reset.",
+      "card": "Eight things to check. Most often the hub is already connected to something else.",
+      "caption": "Hub 88009. The green button turns it on and off and resets it."
+    },
+    "cs": {
+      "path": "vlak-se-nepripoji/",
+      "title": "LEGO vlak se nepřipojí k telefonu: 8 věcí, které zkontrolovat",
+      "short": "LEGO vlak se nepřipojí k telefonu",
+      "description": "Hub Powered Up bliká, ale telefon ho nenajde? Osm kontrol pro oficiální aplikaci LEGO® i Le Train Go: ovladač, Bluetooth, oprávnění, prohlížeč a reset hubu.",
+      "card": "Osm věcí, které zkontrolovat. Nejčastěji je hub už spojený s něčím jiným.",
+      "caption": "Hub 88009. Zeleným tlačítkem se zapíná, vypíná i resetuje."
+    }
+  },
+  "story": {
+    "file": "story",
+    "group": "making",
+    "date": "2026-12-27",
+    "changed": "2026-12-30",
+    "en": {
+      "path": "story/",
+      "title": "From sketch to moving LEGO train in a quarter of an hour, all in a browser",
+      "short": "From sketch to moving train in a quarter of an hour",
+      "description": "How a web app for driving LEGO® Powered Up trains came together in a day: the first ride half an hour past midnight, a website in five tries and what the AI did.",
+      "card": "Four trains, four remotes. A sketch past midnight, the first ride at 0:32 and a finished app by the evening.",
+      "caption": "The first night, when the interface was still only in Czech. Left: the sketch, with made-up values. Middle: the first version on my phone. Right: the 1:37 version with lights, arrows and station stops, from a test with simulated trains."
+    },
+    "cs": {
+      "path": "pribeh/",
+      "title": "Čtvrt hodiny od náčrtu k jízdě: LEGO vlaky řídím z prohlížeče",
+      "short": "Čtvrt hodiny od náčrtu k jízdě",
+      "description": "Jak za jeden den vznikla webová aplikace na řízení vlaků LEGO® Powered Up: první jízda půl hodiny po půlnoci, web napopáté a co na tom dělala umělá inteligence.",
+      "card": "Čtyři vlaky, čtyři ovladače. Po půlnoci náčrt, v 0:32 první jízda a večer hotová aplikace.",
+      "caption": "První noc. Vlevo náčrt s ukázkovými hodnotami, uprostřed první verze v mém telefonu, vpravo verze z 1:37 se světly, šipkami a zastávkou. Pravý snímek je z testu se simulovanými vlaky."
+    }
+  },
+  "bytes": {
+    "file": "bluetooth",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "lego-train-bluetooth/",
+      "title": "What to send to a LEGO train over Bluetooth",
+      "description": "The LEGO® Powered Up hub protocol byte by byte: commands for the motor, lights, battery and current, and a short example that moves a train from the browser console.",
+      "card": "Eight bytes and the train moves. The whole vocabulary and a short piece of code."
+    },
+    "cs": {
+      "path": "lego-vlak-bluetooth/",
+      "title": "Co se posílá do LEGO vlaku přes Bluetooth",
+      "description": "Protokol hubu LEGO® Powered Up bajt po bajtu: příkaz pro motor, světla, baterii i proud a krátká ukázka, která rozjede vlak z konzole prohlížeče.",
+      "card": "Osm bajtů a vlak se rozjede. Celý slovník a krátká ukázka kódu."
+    }
+  },
+  "stuck": {
+    "file": "stuck",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "stuck-train/",
+      "title": "How to tell that a LEGO train is stuck",
+      "description": "A LEGO® Powered Up hub can't tell that its train hit something. The motor current gives it away. How I found the limit on the third try, and why stopping is hard.",
+      "card": "A train does not say that it ran into something. The motor current gives it away."
+    },
+    "cs": {
+      "path": "zasekly-vlak/",
+      "title": "Jak poznat zaseklý LEGO vlak",
+      "description": "Hub LEGO® Powered Up nepozná, že vlak narazil. Prozradí ho proud v motoru. Jak jsem hledal hranici natřikrát a proč je těžší vlak zastavit než rozjet.",
+      "card": "Vlak neřekne, že do něčeho narazil. Prozradí ho proud v motoru."
+    }
+  }
+}

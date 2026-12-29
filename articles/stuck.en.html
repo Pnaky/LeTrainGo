@@ -1,0 +1,27 @@
+<p><strong>When a LEGO Powered Up train runs into something, it doesn't tell the app and the motor keeps pushing. The current it draws gives it away, though. Here is how to stop the train by it, why I found the right limit only on the third try, and what it takes for a train to stop every time.</strong></p>
+<h2>The limit, third time lucky</h2>
+<p>The hub can't tell that a train has stopped moving. It can report how much current it draws, though, and a motor that is held back draws more. What remained was finding the limit.</p>
+<ol>
+<li><strong>60% above usual, at least 120 mA.</strong> At full power the train stopped. At 10% nothing happened.</li>
+<li><strong>20 mA plus 1 mA for each percent of power.</strong> It stopped at 40%, but not at 20% or 30%. The app also learned the higher draw of a held train as normal running.</li>
+<li><strong>From measurements.</strong> Instead of another guess, the app got a button for sending a log. I used it to record a minute of current from a 60337 Express with the battery at 94%, partly running free and partly with the wheels held.</li>
+</ol>
+<figure><img alt="Chart of the current drawn. Running free at 20, 30 and 40% power: 69, 81 and 87 mA. With the wheels held: 87, 131 and 193 mA. Limit for stopping: 83, 113 and 143 mA." src="/story/current-en.webp" width="1600" height="800" loading="lazy"><figcaption>The minute of measurements behind today's limit.</figcaption></figure>
+<p>The recording showed that holding the train adds roughly 0.06 × power² milliamps. The difference grows with the square of the power, so neither a fixed nor a proportional margin could fit both low and high speeds. The limit now sits at about 58% of that difference: <em>usual current + 0.035 × power²</em>. At 10% the difference is lost in measurement error, so below 20% the app doesn't watch at all.</p>
+<p>In practice it works like this:</p>
+<ul>
+<li>The current is read five times a second and smoothed: 60% of the old value, 40% of the new one.</li>
+<li>The first second after a change of speed doesn't count, because accelerating draws more.</li>
+<li>The app learns the usual current for each speed while driving. About three seconds are enough.</li>
+<li>After that it learns quickly downwards but only very slowly upwards. Otherwise it would again learn a held train as normal.</li>
+<li>If the current stays above the limit for 0.8 seconds, the train stops, the phone vibrates and the train's card says it got stuck.</li>
+</ul>
+<p>So far this limit has only been confirmed by replaying the recording: the train would have stopped at 20, 30 and 40% about a second after being held, and never while running free. But the data comes from a single set and doesn't account for curves or heavy trains, which is why the feature is off by default. Measurements from other trains are welcome.</p>
+<h2>Stopping is harder than starting</h2>
+<p>Getting a train to move is easy. Making sure it always stops when it should took more work.</p>
+<p><strong>One write at a time.</strong> Web Bluetooth won't let you send a hub another command until the previous one finishes. A slider produces dozens of values a second, and if all of them were sent, STOP would have to wait behind them. So each train has its own queue, to keep them from holding each other up, and only the latest target speed counts. The values in between are thrown away.</p>
+<p><strong>Smooth, but not always.</strong> Power changes in small steps about every 50 ms, from zero to full in just under two seconds. STOP skips the ramp, interrupts any wait in progress and sends a zero straight away.</p>
+<p><strong>When a write fails.</strong> The app tries five times in all, 150 ms apart. Then it tells you to turn the hub off with its button.</p>
+<p><strong>Screen off.</strong> Android can pause a page in the background, and a paused page can't stop a train. So the app keeps the screen on, and if you turn it off anyway or switch to something else, it stops every train at once.</p>
+<p><strong>Lost connection.</strong> The app can't solve this one. If Bluetooth drops while a train is running, you have to press the green button on the hub or lift the train off the track.</p>
+<p>You can turn this on in the settings of <a href="/">Le Train Go</a>. The messages that go to the hub are in <a href="/lego-train-bluetooth/">What to send to a LEGO train over Bluetooth</a>.</p>

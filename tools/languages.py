@@ -1,7 +1,7 @@
 """Puts the texts from translations/*.json into the website and the app.
 
 python tools/languages.py           writes the texts into site/index.html and site/play/index.html
-                                    and makes site/<language>/index.html and site/sitemap.xml
+                                    and makes site/<language>/index.html, the blog and site/sitemap.xml
 python tools/languages.py --check   only checks the files, for tests
 python tools/languages.py --new it Italiano   prepares a file for a new language
 """
@@ -11,17 +11,14 @@ import pathlib
 import re
 import sys
 
+import blog
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ROOT / 'translations'
 PAGES = {'website': ROOT / 'site/index.html', 'app': ROOT / 'site/play/index.html'}
 START, END = '/* texts: made by tools/languages.py from translations/ */', '/* end of texts */'
 HEAD = '<!-- texts: made by tools/languages.py from translations/ -->', '<!-- end of texts -->'
 ADDRESS = 'https://letraingo.app/'
-# The articles in English and Czech, written by hand. The keys are the ids of the links in site/index.html and their texts in translations/
-ARTICLES = {'story': {'en': 'story/', 'cs': 'pribeh/'},
-            'many': {'en': 'multiple-trains/', 'cs': 'vice-vlaku-najednou/'},
-            'duG': {'en': 'duplo-train/', 'cs': 'vlak-duplo/'},
-            'fix': {'en': 'train-not-connecting/', 'cs': 'vlak-se-nepripoji/'}}
 LOCALES = {'en': 'en_US', 'cs': 'cs_CZ', 'pt': 'pt_BR'}  # the others are like de_DE
 
 
@@ -133,14 +130,15 @@ def build(part, languages, code='en'):
 
 
 def sitemap(languages):
-    rows = [f'<url><loc>{a}</loc></url>' for a in [*map(address, languages), ADDRESS + 'play/', *(ADDRESS + path for paths in ARTICLES.values() for path in paths.values())]]
+    rows = [f'<url><loc>{a}</loc></url>' for a in [*map(address, languages), ADDRESS + 'play/', *(ADDRESS + path for path in blog.pages(languages))]]
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + '\n'.join(rows) + '\n</urlset>\n'
 
 
 def make_pages(languages):
-    """A page for every language and the sitemap. They are not in the repository."""
+    """A page for every language, the blog and the sitemap. They are not in the repository."""
     site = PAGES['website'].parent
     files = {site / code / 'index.html': build('website', languages, code) for code in languages if code != 'en'}
+    files.update((site / path / 'index.html', text) for path, text in blog.pages(languages).items())
     for path, text in {**files, site / 'sitemap.xml': sitemap(languages)}.items():
         path.parent.mkdir(exist_ok=True)
         if not path.exists() or path.read_text(encoding='utf-8') != text:

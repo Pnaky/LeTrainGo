@@ -1,0 +1,111 @@
+<p><strong>LEGO vlaky Powered Up jezdí přes Bluetooth a jejich protokol je veřejný. K vlastnímu ovladači proto stačí webová stránka. Jak během jednoho dne vznikla aplikace Le Train Go, co prošlo v simulaci, ale doma ne, proč měl web pět podob a co na tom dělala umělá inteligence.</strong></p>
+<p>Koupil jsem jako dárek LEGO vlak. Během dalších dvou dnů jsem na bazaru skoupil, co se dalo, a najednou máme vlaky čtyři. Co vlak, to ovladač, a řídit to všechno naráz není žádná sranda.</p>
+<p>Zeptal jsem se tedy Claude, umělé inteligence od Anthropicu: když je to Bluetooth, nešla by ta komunikace hacknout a postavit něco svého? Odpověď mě trochu uzemnila. Proč hackovat, když je to zdokumentovaný protokol?</p>
+<p>Bylo po půlnoci 27. prosince. Ve čtvrt na jednu existoval náčrt se čtyřmi posuvníky a velkým tlačítkem STOP VŠEM. V 0:32 jel vlak. Týž den večer byla aplikace <a href="/cs/">Le Train Go</a> venku i se <a href="https://github.com/Pnaky/LeTrainGo">zdrojovým kódem</a> pod licencí MIT. Je to webová stránka pro řízení až šesti vlaků (experimentálně až osmi) z jednoho telefonu nebo tabletu, zdarma, bez účtu a bez instalace.</p>
+<figure><img alt="Šest vlaků na jednom tabletu" src="/story/tablet-cs.webp" width="1600" height="950"><figcaption>Dnešní podoba na tabletu. Každý vlak má svou barvu, posuvník a stop, dole je jedno velké tlačítko pro všechny.</figcaption></figure>
+<h2>Proč ne oficiální aplikace</h2>
+<p>LEGO má samozřejmě vlastní aplikaci Powered Up. Na Androidu má 358 MB a její hotové ovládání vlaku řídí jeden vlak. K tomu umí zvuky, Le Train Go je má jen u vlaků DUPLO. Víc hubů najednou, podle LEGO až čtyři, v ní jde připojit a naprogramovat, já ale nechtěl nic programovat, jen mít všechny vlaky na jedné obrazovce. Le Train Go má i s ikonou asi 460 kB.</p>
+<p>Existují i nástroje od fanoušků. Pybricks nahrává do hubu vlastní firmware a Brickrail automatizuje celé kolejiště. Já ale nechtěl měnit hub. Chvíli jsem zvažoval i senzory a motorizované výhybky, jenže vyšly draho a kolejiště stavíme pokaždé jinak, takže by spíš překážely. Zadání nakonec bylo prosté: pár mašinek na jednom místě a velké STOP. Srážky hlídám očima.</p>
+<p>Rozhodla knihovna <a href="https://github.com/nathankellenicki/node-poweredup">node-poweredup</a>, která umí běžet i v prohlížeči. Bylo tedy jasné, že počítač ani server potřeba není a stačí Chrome v telefonu. Z knihovny a dokumentace jsme zjistili čísla portů, typy motorů, barvy kontrolky a tvar příkazů. Vlak jich potřebuje jen pár, a tak je aplikace posílá sama a žádnou cizí knihovnu v sobě nemá.</p>
+<h2>Jedna noc a jeden den</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Čas</th>
+<th>Co přibylo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:15</td>
+<td>náčrt: čtyři posuvníky a STOP VŠEM</td>
+</tr>
+<tr>
+<td>0:19</td>
+<td>první funkční stránka</td>
+</tr>
+<tr>
+<td>0:32</td>
+<td>vlak jede, aplikace má ikonu na ploše a funguje bez internetu</td>
+</tr>
+<tr>
+<td>0:39</td>
+<td>ovládání světel</td>
+</tr>
+<tr>
+<td>1:30</td>
+<td>vypnutí hubu z aplikace</td>
+</tr>
+<tr>
+<td>1:35</td>
+<td>plynulý rozjezd a brzdění, zastávka ve stanici</td>
+</tr>
+<tr>
+<td>1:54</td>
+<td>zastavení zaseknutého vlaku, vyladěné podle měření</td>
+</tr>
+<tr>
+<td>2:10</td>
+<td>automatické připojení uložených vlaků</td>
+</tr>
+<tr>
+<td>10:12</td>
+<td>rozložení pro tablet a kresby vlaků podle setů</td>
+</tr>
+<tr>
+<td>16:50</td>
+<td>průvodce, nastavení, záloha, testy, dokumentace: verze 1.0.0</td>
+</tr>
+<tr>
+<td>19:41</td>
+<td>hotový web a osm jazyků</td>
+</tr>
+<tr>
+<td>20:37</td>
+<td>zdrojový kód na GitHubu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Časy jsou ze záznamů souborů a zpráv, ty noční jsou přibližné. A to, že je něco v tabulce, ještě neznamená, že to napoprvé fungovalo. K tomu se ještě dostanu.</p>
+<h2>Osm bajtů a jede</h2>
+<p>Vlak se rozjede, když do něj přes Bluetooth pošlete osm bajtů. Co znamenají a jak ho rozjet pár řádky JavaScriptu rovnou v prohlížeči, popisuje článek <a href="/lego-vlak-bluetooth/">Co se posílá do LEGO vlaku přes Bluetooth</a>.</p>
+<p>Rozjet vlak je ale snadné. Víc práce dalo, aby vždycky zastavil, když má. Nejvíc mě potrápil vlak, který do něčeho narazil: hub to nepozná a hranici, podle které to pozná aplikace, jsem hledal natřikrát. Jak to dopadlo, je v článku <a href="/zasekly-vlak/">Jak poznat zaseklý LEGO vlak</a>.</p>
+<h2>V simulaci to prošlo, doma vlak jen blikal</h2>
+<p>Chrome si povolená Bluetooth zařízení běžně nepamatuje, takže po každém otevření stránky chce vybrat vlak ze seznamu znovu. Změní to dva experimentální přepínače:</p>
+<pre><code class="language-text">chrome://flags/#enable-web-bluetooth-new-permissions-backend
+chrome://flags/#enable-experimental-web-platform-features
+</code></pre>
+<p>S nimi měla aplikace zapnutý vlak najít a připojit sama. První verze čekala, až jí Chrome ohlásí, že se vlak ozval. V simulaci to prošlo. Doma vlak blikal a nedělo se nic.</p>
+<p>Při hledání příčiny se našly rovnou tři slabiny. Ohlášení o zapnutém vlaku nemusí stránka na některých zařízeních dostat nikdy. Po návratu z jiné aplikace se hledání neobnovilo, protože ho Chrome při skrytí stránky ukončí. A jeden zaseknutý pokus mohl zablokovat i ruční připojení.</p>
+<p>Teď aplikace poslouchá, ale zároveň se zkouší připojit sama: první minutu každé tři sekundy, potom každých patnáct. Zkouší vždy jen jeden vlak, visící pokus po osmi sekundách zruší a ruční připojení má přednost. Od té doby to funguje. Která ze tří slabin za to mohla, jsem už nezjišťoval, opravily se všechny.</p>
+<h2>Jeden soubor bez serveru</h2>
+<p>Celá aplikace je jeden HTML soubor s JavaScriptem, bez knihoven a bez sestavování. Příkazy jdou z telefonu rovnou do vlaku a jména, barvy i nastavení zůstávají v prohlížeči. Internet je potřeba jen k prvnímu otevření a k aktualizacím.</p>
+<p>O provoz bez připojení se stará service worker. Většinou se doporučuje ukázat nejdřív uloženou kopii a novou stáhnout na pozadí. Tady je to naopak: nejdřív se zkusí server, nejvýš šest sekund, a teprve potom kopie. Telefon tak neukazuje starou verzi, když je k dispozici nová.</p>
+<p>Zrádnější byly aktualizace. Aplikaci spuštěnou z plochy Android většinou jen probudí a znovu ji nenačte, takže by stará verze mohla běžet celé dny. Hledá si proto novou sama při otevření, po návratu z pozadí a každých 30 minut. Když není připojený žádný vlak, aktualizuje se bez ptaní. Když se jezdí, ukáže jen tlačítko.</p>
+<h2>Web napopáté</h2>
+<p>Vlaky na obrázcích na webu jsou vlastní modely postavené a nasvícené ve 3D. Ovladač jezdil za čtvrt hodiny, ale trefit vzhled webu trvalo pět pokusů.</p>
+<figure><img alt="Čtyři zamítnuté podoby webu" src="/story/website-looks.webp" width="1360" height="868" loading="lazy"><figcaption>Čtyři pokusy, které neprošly.</figcaption></figure>
+<ol>
+<li><strong>Celý svět z kostek.</strong> Můj verdikt: kýčovité, jako animák.</li>
+<li><strong>Klidný realismus.</strong> Chyběl tomu sexappeal.</li>
+<li><strong>Večerní drama.</strong> Sterilní, katalogové.</li>
+<li><strong>Barevná verze.</strong> Zase kýč, a pořádný.</li>
+</ol>
+<p>Pátý pokus zůstal. Vlak v něm jede šikmo k divákovi a je úplně ostrý, okolí je tlumené a rozmazané a barvy obstará náklad. Zůstala i červená lokomotiva, která vznikla omylem. Barvy jsem chtěl na stránku, ne na vlak, ale zalíbila se mi.</p>
+<p>Na webu je i ukázkový vlak, který se dá řídit. V první verzi měl hezké, ale úplně vymyšlené ovládání. Tak jsem si vynutil stejný ovladač, jaký je v aplikaci.</p>
+<figure><img alt="Ukázka na webu před opravou a po ní" src="/story/demo.webp" width="1303" height="936" loading="lazy"><figcaption>Vlevo vymyšlené ovládání, vpravo to, které v aplikaci opravdu je.</figcaption></figure>
+<h2>Co dělala AI a co já</h2>
+<p>Kód psal Claude Code. Já rozhodoval, co má aplikace umět a jak má vypadat, a zkoušel ji doma s vlakem. Vlak totiž umělá inteligence na stole nemá. Testovalo se proto ve třech vrstvách a každá odhalila něco, co ta předchozí nemohla.</p>
+<p><strong>Simulované huby.</strong> Soubor <code>fake_hub.js</code> v prohlížeči nahradí Bluetooth sedmi předstíranými huby. Odpovídají stejnými bajty jako skutečné, zapisují si přijaté příkazy, dají se vypnout a umí předstírat přidržený motor. Testy pak v opravdovém Chromiu klikají na tlačítka a kontrolují, co do hubu dorazilo. Při každé změně jich pro aplikaci, web a překlady běží přes 300, a dokud neprojdou, nová verze se nezveřejní.</p>
+<p><strong>Záznam ze skutečného vlaku.</strong> Naměřený proud se přehrál přes skutečný kód hlídání, jako by vlak jel znovu.</p>
+<p><strong>Vlak na kolejích.</strong> Jen on ukázal, že se při 20 % nezastaví a že automatické připojení nefunguje. O rádiu, dosahu a chování Chromu v konkrétním telefonu simulace neřekne nic.</p>
+<p>Na skutečném vlaku mám vyzkoušený set 60337 s motorem 88011 a DUPLO 10874, k tomu ovladač 88010. Ostatní sety a motory jsou doplněné podle protokolu a šest vlaků najednou zatím zvládl jen simulátor. Když máte doma jiný vlak, dejte vědět, jak jezdí. Jak na to, popisuje návod <a href="/vice-vlaku-najednou/">Jak ovládat více vlaků najednou</a>.</p>
+<h2>Co potřebujete</h2>
+<ul>
+<li>telefon nebo tablet s Androidem a Chromem, případně počítač s Windows nebo macOS a Chromem či Edgem</li>
+<li>vlak s hubem 88009 nebo <a href="/vlak-duplo/">vlak DUPLO 10874 či 10875</a>; <a href="/cs/#sets">seznam setů a motorů</a> je na webu</li>
+<li>zavřenou oficiální aplikaci, hub přijme jen jedno spojení</li>
+</ul>
+<p>iPhone a iPad vlak nepřipojí, prohlížeče tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu. Podporované nejsou ani starší vlaky s Power Functions a na 9 V. Automatické připojení navíc stojí na experimentálních funkcích Chromu, které se můžou změnit. Bez něj jen po otevření vyberete vlak ze seznamu. Když v něm vlak chybí, pomůže <a href="/vlak-se-nepripoji/">osm kontrol</a>.</p>
+<p>Ovládání si můžete zkusit i bez vlaku přímo na <a href="/cs/">letraingo.app</a>. Když vám nějaký vlak nebo motor chybí, napište na <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>. Ve frontě už je jeden nápad: dva Expresy v jedné soupravě pod jedním posuvníkem, lokomotiva na každém konci. U čtyř mašinek asi nekončíme.</p>
+<p>Napsali o nás: <a href="https://chiptron.cz/stante-se-vypravcim-lego-vlaku-ovladejte-je-z-prohlizece/">Chiptron.cz</a></p>

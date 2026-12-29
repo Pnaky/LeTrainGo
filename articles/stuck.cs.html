@@ -1,0 +1,27 @@
+<p><strong>Když vlak LEGO Powered Up do něčeho narazí, aplikaci to neřekne a motor tlačí dál. Prozradí ho ale proud, který si motor bere. Jak podle něj vlak zastavit, proč jsem správnou hranici našel až napotřetí a co všechno musí platit, aby vlak zastavil vždycky.</strong></p>
+<h2>Hranice napotřetí</h2>
+<p>Hub nepozná, že vlak stojí. Umí ale hlásit odebíraný proud, a přidržený motor si bere víc. Zbývalo najít hranici.</p>
+<ol>
+<li><strong>O 60 % víc než obvykle, nejméně o 120 mA.</strong> Při plném výkonu vlak zastavil, při 10 % se nestalo nic.</li>
+<li><strong>O 20 mA a k tomu 1 mA za každé procento výkonu.</strong> Zastavil při 40 %, při 20 a 30 % ne. Aplikace si navíc zvýšený odběr přidrženého vlaku zapamatovala jako normální jízdu.</li>
+<li><strong>Podle měření.</strong> Místo dalšího hádání dostala aplikace tlačítko Poslat záznam. Nahrál jsem s ním minutu proudu z Expresu 60337 s baterií na 94 %, chvíli volně a chvíli s přidrženými koly.</li>
+</ol>
+<figure><img alt="Graf odebíraného proudu. Volná jízda při 20, 30 a 40 % výkonu: 69, 81 a 87 mA. S přidrženými koly: 87, 131 a 193 mA. Hranice pro zastavení: 83, 113 a 143 mA." src="/story/current-cs.webp" width="1600" height="800" loading="lazy"><figcaption>Minuta měření, ze které vznikla dnešní hranice.</figcaption></figure>
+<p>Ze záznamu bylo vidět, že přidržení přidá zhruba 0,06 × výkon² miliampérů. Rozdíl tedy roste s druhou mocninou, a proto pevný ani přímo úměrný přídavek nemohl sedět na malé i velké rychlosti. Hranice teď leží asi v 58 % toho rozdílu: <em>obvyklý proud + 0,035 × výkon²</em>. Při 10 % se rozdíl ztrácí v nepřesnosti měření, takže pod 20 % aplikace nehlídá vůbec.</p>
+<p>V praxi to běží takhle:</p>
+<ul>
+<li>Proud se čte pětkrát za sekundu a vyhlazuje: 60 % staré hodnoty, 40 % nové.</li>
+<li>První sekunda po změně rychlosti se nepočítá, protože rozjezd bere víc.</li>
+<li>Obvyklý proud se aplikace učí za jízdy pro každou rychlost zvlášť, stačí jí asi tři sekundy.</li>
+<li>Směrem dolů se pak učí rychle, nahoru jen velmi pomalu. Jinak by si přidržený vlak zase zapamatovala jako normální.</li>
+<li>Když je proud nad hranicí 0,8 sekundy, vlak zastaví, telefon zavibruje a karta vlaku ukáže, že se zasekl.</li>
+</ul>
+<p>Tuhle hranici zatím potvrdilo jen přehrání nahraného záznamu: vlak by zastavil při 20, 30 i 40 % asi sekundu po přidržení a při volné jízdě nikdy. Data ale pocházejí z jednoho setu a nepočítají se zatáčkami ani těžkou soupravou, proto je hlídání ve výchozím stavu vypnuté. Naměřené hodnoty z jiných vlaků uvítám.</p>
+<h2>Zastavit je těžší než rozjet</h2>
+<p>Rozjet vlak je snadné. Víc práce dalo, aby vždycky zastavil, když má.</p>
+<p><strong>Jeden zápis v jednu chvíli.</strong> Web Bluetooth nedovolí poslat do hubu další příkaz, dokud neskončí předchozí. Posuvník přitom vyrobí desítky hodnot za sekundu, a kdyby se posílaly všechny, STOP by čekal za nimi. Každý vlak má proto vlastní frontu, aby se navzájem nezdržovaly, a platí jen poslední cílová rychlost. Mezihodnoty se zahodí.</p>
+<p><strong>Plynule, ale ne vždycky.</strong> Výkon se mění po malých krocích zhruba každých 50 ms, z nuly na plný za necelé dvě sekundy. STOP tenhle rozjezd přeskočí, přeruší i právě běžící čekání a pošle rovnou nulu.</p>
+<p><strong>Když se zápis nepovede.</strong> Aplikace ho zkusí celkem pětkrát, vždy po 150 ms. Pak napíše, ať hub vypnete tlačítkem.</p>
+<p><strong>Zhasnutý displej.</strong> Android může stránku na pozadí pozastavit a ta by pak vlak zastavit nedokázala. Aplikace proto drží displej rozsvícený, a když ho přesto zhasnete nebo přepnete jinam, zastaví všechny vlaky hned.</p>
+<p><strong>Ztráta spojení.</strong> Na tu aplikace nestačí. Když vypadne Bluetooth během jízdy, pomůže jen zelené tlačítko na hubu nebo zvednutí vlaku z kolejí.</p>
+<p>Hlídání zaseknutého vlaku zapnete v nastavení <a href="/cs/">Le Train Go</a>. Jaké zprávy se při tom do hubu posílají, popisuje článek <a href="/lego-vlak-bluetooth/">Co se posílá do LEGO vlaku přes Bluetooth</a>.</p>

@@ -30,8 +30,10 @@ Key facts:
 - [How to control multiple trains at once](https://letraingo.app/multiple-trains/): the remote, the official app and Le Train Go compared, with steps
 - [How to control a LEGO DUPLO train from your phone](https://letraingo.app/duplo-train/): the official app and Le Train Go compared, connecting the trains 10874 and 10875, action bricks
 - [Train not connecting](https://letraingo.app/train-not-connecting/): eight checks for a hub the phone cannot find
-- [How it was made](https://letraingo.app/story/): article with the hub messages byte by byte, a short Web Bluetooth example, detecting a stuck train from motor current, and testing
-- [Jak to vzniklo](https://letraingo.app/pribeh/): the same article in Czech
+- [Blog](https://letraingo.app/blog/): all the guides and articles, in Czech at https://letraingo.app/cs/blog/
+- [How it was made](https://letraingo.app/story/): from a sketch to a moving train in a quarter of an hour, what passed in simulation but failed at home, the website, and what the AI did
+- [What to send to a LEGO train over Bluetooth](https://letraingo.app/lego-train-bluetooth/): the hub messages byte by byte and a short Web Bluetooth example
+- [How to tell that a LEGO train is stuck](https://letraingo.app/stuck-train/): detecting it from the motor current, with measurements, and stopping reliably
 - [Jak ovládat více vlaků najednou](https://letraingo.app/vice-vlaku-najednou/), [Jak ovládat vlak LEGO DUPLO z mobilu](https://letraingo.app/vlak-duplo/) and [Vlak se nepřipojí](https://letraingo.app/vlak-se-nepripoji/): the guides in Czech
 
 ## Documentation

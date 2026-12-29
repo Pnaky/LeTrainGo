@@ -1,5 +1,10 @@
 # Changelog
 
+## Website – 2026-12-30, blog
+
+- The guides and the article about how the app was made are together in a blog, letraingo.app/blog/ and in Czech letraingo.app/cs/blog/. All of them have the same header, picture and end, their addresses stay
+- The article about how it was made is shorter. Its technical chapters are articles of their own: what to send to a train over Bluetooth and how to tell that a train is stuck
+
 ## Website – 2026-12-30, icon
 
 - A square PNG icon instead of the SVG logo in the header of all pages, in a format and size that Google Search supports
