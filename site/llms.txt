@@ -6,7 +6,8 @@ Key facts:
 
 - The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows, macOS and ChromeOS. After the first start it works offline.
 - iPhone and iPad cannot connect trains, because browsers there cannot use Bluetooth. They can join a game of a phone that has the trains.
-- Play together (from version 1.8.0): up to eight more phones or tablets join with a QR code or a number at https://letraingo.app/join and drive trains connected to the main phone. It needs the internet, not the same Wi-Fi. Children have big buttons, adults the usual control. The messages pass through a server at Cloudflare that does not store them.
+- Play together (from version 1.8.0): up to eight more phones or tablets join with a QR code or a number at https://letraingo.app/join and drive trains connected to the main phone. It needs the internet, not the same Wi-Fi. Children have big buttons, adults the usual control. The messages pass through a server at Cloudflare that does not store them. A phone with Bluetooth that joined can add trains connected to it, at most eight trains in a game.
+- The LEGO remote control 88010 connects to the app and drives any of its trains: left buttons speed and stop, right buttons another train and stop all. Not tested with a real remote yet.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared), 9 V and DUPLO trains are not supported.
 - Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
@@ -15,7 +16,7 @@ Key facts:
 - Up to eight trains at once is an experimental feature, switched on in the settings. How many connect depends on the phone.
 - Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. It has no sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
-- A hub accepts one connection at a time, so the official app and the original remote have to be off.
+- A hub accepts one connection at a time, so the official app has to be closed and the original remote stays off until the trains are connected.
 - The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees. The website uses Google Analytics only with consent.
 - Languages: English, Czech, German, Spanish, French, Hungarian, Polish, Portuguese.
 - Author: Jan Pňakovič. The code was written with Claude Code.

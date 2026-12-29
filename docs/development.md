@@ -130,6 +130,12 @@ The messages pass through a Worker (`together/worker.mjs`) with one Durable Obje
 
 The address of the Worker is in `TOGETHER` in `site/play/index.html`. The Worker accepts only pages from `APP`, in a copy of the project change both.
 
+### Trains on the phone of a guest
+
+A guest with Bluetooth can connect its own trains (`held`). They have no card there. The guest describes each of them in one message, `bring`, after every change, and the main phone keeps a picture of it in `trains` with `remote: true` and `from`. Whoever drives such a train asks the main phone, and that sends an `order` to the phone that holds the train. So the rules are still checked in one place and the Worker does not know about it.
+
+Nobody else can stop these trains, therefore the phone that holds them stops them by itself when its screen goes off, when the connection is lost, or when it hears nothing from the main phone for ten seconds (`watchHeld`, the main phone sends `beat` every five). *Stop* pressed on the phone that holds the train does not wait for the answer.
+
 ### Set it up
 
 The Worker has to run before a version of the app that uses it is published. In `together/`:
@@ -142,6 +148,10 @@ npx wrangler deploy                   # also after every change of worker.mjs
 The free plan is enough. Over its daily limit Cloudflare refuses connections until midnight UTC and charges nothing. The limit is shared with the counter.
 
 To try a version on phones before a release, deploy the Worker with `[assets]` that hold a copy of the app and with `APP` set to its own address, then deploy it again without them.
+
+## Remote control 88010
+
+It connects like a train and `pair()` finds out what it is. `pad` is not in `trains`, `pad.drives` is the train it drives. The buttons call the same functions as the buttons on the screen (`press`), so on a phone that joined they ask the main phone. It takes one of the Bluetooth connections of the phone.
 
 ## Add a train drawing
 
@@ -164,6 +174,7 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
 | `vlaky-end` | When the play ends and how long it was set to |
 | `vlaky-game` | The game on more phones that runs here: number, key, people and their trains |
+| `vlaky-pad` | The remote control 88010 that may connect by itself |
 | `vlaky-joined` | The game this phone joined and what it proves itself with |
 | `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
 | `vlaky-unsent` | Summaries waiting to be sent, at most 50 |

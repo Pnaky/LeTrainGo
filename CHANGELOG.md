@@ -1,5 +1,12 @@
 # Changelog
 
+## Next version
+
+- **Remote control 88010** connects to the app under ▷. The left buttons change the speed and stop the train, the right ones choose another train and stop all of them. Its light has the color of the train it drives, and the light of the chosen train blinks. Tested only with a simulated remote so far
+- Every phone in a common game can have its own remote. It drives the trains of that phone, also those connected to another one
+- **Add a train from this phone:** a phone with Bluetooth that joined a game connects its own trains to it. They appear on the main phone and anybody can drive them. There may be eight trains in a game, so not all of them have to connect to one phone. Tested only with simulated hubs so far
+- Trains connected to a phone that joined stop when that phone turns its screen off or does not hear from the main phone for ten seconds
+
 ## 1.8.1 – 2026-12-29
 
 - *Help with development* also counts whether child mode and the end of play are used. The text under the question says so. Still only with consent and only as daily sums

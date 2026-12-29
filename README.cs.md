@@ -31,7 +31,8 @@
 - 🚉 **Zastávka:** vlak zabrzdí, počká 5 až 60 sekund a sám odjede.
 - 💨 **Animace jízdy:** kolem vlaku proudí vzduch podle rychlosti a na tabletu přijede do zastávky nástupiště. Jde vypnout.
 - 💡 **Světla** naplno, ztlumená, nebo vypnutá, a světlo na hubu v barvě vlaku.
-- 👨‍👩‍👧 **Hrajeme spolu:** přidá se až osm dalších telefonů nebo tabletů přes QR kód a každý řídí své vlaky, děti velkými tlačítky, dospělí běžným ovládáním. Přidat se může i iPhone.
+- 👨‍👩‍👧 **Hrajeme spolu:** přidá se až osm dalších telefonů nebo tabletů přes QR kód a každý řídí své vlaky, děti velkými tlačítky, dospělí běžným ovládáním. Přidat se může i iPhone. Android, který se přidá, může do hry připojit i vlastní vlaky.
+- 🎮 **Ovladač 88010** se připojí k aplikaci: levá tlačítka mění rychlost, pravá přepínají vlaky. Svítí barvou vlaku, který řídí. Každý telefon ve hře může mít svůj.
 - 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
 - 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.
 - 📴 **Automatické zastavení**, když zhasne displej nebo se otevře jiná aplikace.
@@ -79,7 +80,7 @@ Funguje i každý vlastní model s hubem **88009** a motorem **88011**. Seznam d
 2. Stiskněte zelené tlačítko na hubu, klepněte na **Připojit vlak** a vyberte hub ze seznamu.
 3. Vyberte, který vlak to je. Jméno a směr se předvyplní, barvu si zvolíte. Později vše změníte klepnutím na obrázek vlaku.
 
-Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a původní ovladač nechte vypnutý.
+Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a původní ovladač nechte vypnutý, dokud vlaky nepřipojíte.
 
 ## Časté otázky
 

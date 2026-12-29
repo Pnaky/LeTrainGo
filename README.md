@@ -31,7 +31,8 @@
 - 🚉 **Station stop:** the train brakes, waits 5 to 60 seconds and leaves by itself.
 - 💨 **Animated ride:** air flows around the train by its speed, on a tablet a platform arrives at a station stop. Can be switched off.
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
-- 👨‍👩‍👧 **Play together:** up to eight more phones or tablets join with a QR code and everyone drives their own trains, children with big buttons, adults with the usual control. An iPhone can join too.
+- 👨‍👩‍👧 **Play together:** up to eight more phones or tablets join with a QR code and everyone drives their own trains, children with big buttons, adults with the usual control. An iPhone can join too. An Android phone that joins can also add its own trains.
+- 🎮 **Remote control 88010** connects to the app: left buttons for speed, right ones for another train. Its light has the color of the train. Every phone in the game can have its own.
 - 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
 - 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.
 - 📴 **Automatic stop** when the screen turns off or another app opens.
@@ -79,7 +80,7 @@ Any model of your own with hub **88009** and motor **88011** works too. More mot
 2. Press the green button on the hub, tap **Connect a train** and pick the hub from the list.
 3. Choose which train it is. The name and direction are filled in, pick a color. Tap the picture of the train to change them later.
 
-A train listens to one device at a time. Close the app on the others and keep the original remote off.
+A train listens to one device at a time. Close the app on the others and keep the original remote off until the trains are connected.
 
 ## Questions
 
