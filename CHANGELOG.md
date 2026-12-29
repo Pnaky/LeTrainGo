@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-29, other brands
+
+- The home page recommends NoppenExpress to people with hubs of other brands
+
 ## 1.8.2 – 2026-12-29
 
 - *Help with development* also counts how often phones play together and how many of them join. Only the phone with the trains sends it, only with consent and only as daily sums
