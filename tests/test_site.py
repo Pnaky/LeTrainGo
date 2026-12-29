@@ -79,6 +79,25 @@ def test_every_language_fits(browser, url, width):
     page.close()
 
 
+@pytest.mark.parametrize('width', [360, 821, 1000, 1240, 1241, 1366, 1920])
+def test_buttons_are_laid_out_the_same_in_every_language(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='en-US')
+    page.goto(url)
+    page.evaluate('document.fonts.ready')
+    for code in page.evaluate("[...document.querySelectorAll('#lang option')].map((o) => o.value)"):
+        page.select_option('#lang', code)
+        found = page.evaluate("""() => {
+          const box = (q) => document.querySelector(q).getBoundingClientRect(), panel = box('.corner');
+          const play = box('.corner .go'), news = box('.corner .cta a:not(.go)'), own = box('.own .go'), note = box('.own .go + *');
+          return { news: news.top >= play.bottom ? 'below' : news.left >= play.right ? 'beside' : 'over', lines: news.height,
+            room: panel.right - news.right, note: note.top >= own.bottom ? 'below' : note.left >= own.right ? 'beside' : 'over' };
+        }""")
+        assert found['news'] == ('beside' if width > 1240 else 'below'), (code, found)
+        assert found['note'] == ('beside' if width > 1000 else 'below'), (code, found)
+        assert found['lines'] < 50 and (width <= 820 or found['room'] >= 8), (code, found)
+    page.close()
+
+
 @pytest.mark.parametrize('width', [390, 700, 1000, 1150, 1240, 1440, 1800, 2200])
 def test_pictures_are_aligned_and_the_train_passes_below_the_phones(browser, url, width):
     page = browser.new_page(viewport={'width': width, 'height': 900}, locale='cs-CZ')
@@ -137,7 +156,7 @@ def test_remote_control_on_the_page(browser, url):
     page.close()
 
 
-@pytest.mark.parametrize('width', [1141, 1366])
+@pytest.mark.parametrize('width', [1141, 1241, 1366, 1536])
 def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
     page = browser.new_page(viewport={'width': width, 'height': 800}, locale='de-DE')  # the longest names in the menu
     page.goto(url)

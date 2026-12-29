@@ -3,6 +3,8 @@
 ## Website – 2026-12-29, depot
 
 - The home page and the guide about several trains introduce the depot
+- The first picture and the button under the demo look the same in all languages: the link to the news stays beside the button on a wide screen and below it on a narrow one
+- The comparison in the guide about several trains mentions the sounds of DUPLO trains
 
 ## 1.10.0 – 2026-12-29
 
@@ -10,7 +12,7 @@
 - Connecting a train from the depot brings it back with everything the app knows about it. When the screen is full, a train that is not connected makes room for it. A connected train never leaves by itself
 - A train from the depot whose color is taken gets another one until it returns
 - The backup holds the trains in the depot too, and a phone that joined a game remembers more of its own trains
-- Tested only with simulated hubs so far
+- Tested with a real train
 
 ## 1.9.0 – 2026-12-29
 
