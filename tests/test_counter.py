@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import usage  # noqa: E402
 
 PHONE = 'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile'
-PLAY = {'version': '1.3.0', 'lang': 'cs', 'icon': True, 'minutes': 22, 'trains': 2, 'moving': 1, 'top': 60, 'counts': {'go': 14, 'lost': 1, 'connect failed NetworkError': 2},
+PLAY = {'version': '1.3.0', 'lang': 'cs', 'icon': True, 'minutes': 22, 'trains': 2, 'moving': 1, 'top': 60, 'kid': True, 'counts': {'go': 14, 'end 20': 1, 'lost': 1, 'connect failed NetworkError': 2},
         'motors': [2, 2], 'pictures': ['expres', 'photo']}
 RUN = """
 import worker from './counter/worker.mjs';
@@ -65,18 +65,19 @@ def test_summaries_are_added_up_and_shown():
     got = {(r['what'], r['detail']): r['n'] for r in rows}
     assert got[('play', '')] == 2 and got[('go', '')] == 28 and got[('minutes', '')] == 25 and got[('motor', '2')] == 4 and got[('play length', '0-4')] == 1
     assert got[('connect failed', 'NetworkError')] == 4 and got[('play with lost', '')] == 2
+    assert got[('play in child mode', '')] == 2 and got[('end 20', '')] == 2
     text = usage.report(rows)
-    assert re.search(r'departures +28\n', text) and re.search(r'expres +2\n', text) and usage.report([]) == 'Nothing counted yet'
+    assert re.search(r'departures +28\n', text) and re.search(r'expres +2\n', text) and re.search(r'set to 20 minutes +2\n', text) and usage.report([]) == 'Nothing counted yet'
 
 
 def test_foreign_and_wrong_summaries():
-    bad = {**PLAY, 'minutes': 1e9, 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
+    bad = {**PLAY, 'minutes': 1e9, 'kid': 'yes', 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
     _, out = run(send(bad), send('nonsense'), send('null'), send({**PLAY, 'version': 'x'}), send('x' * 3000), send(PLAY, headers={'origin': 'https://example.com'}),
                  {'method': 'GET'}, send(PLAY, broken=True), send(PLAY, tired=True))
     assert [x['status'] for x in out] == [204, 400, 400, 400, 413, 403, 405, 503, 429]
     rows = whats(out[0])
     assert ['go', '', 1000] in rows and ['minutes', '', 600] in rows
-    assert not [r for r in rows if r[0] in ('picture', 'motor', 'unknown', 'back', 'connect failed', 'light')]
+    assert not [r for r in rows if r[0] in ('picture', 'motor', 'unknown', 'back', 'connect failed', 'light', 'play in child mode')]
     assert all(x['rows'] == [] for x in out[1:])
     assert {x['readable'] for x in out} == {'https://letraingo.app'}  # the app needs to see whether to send again
 
@@ -85,7 +86,8 @@ def test_app_counter_and_report_know_the_same_things():
     app = (ROOT / 'site/play/index.html').read_text(encoding='utf-8')
     worker = (ROOT / 'counter/worker.mjs').read_text(encoding='utf-8')
     known = set(re.findall(r"'([^']+)'", re.search(r'const COUNTS = new Set\(\[(.*?)\]\)', worker, re.S)[1]))
-    counted = {x for call in re.findall(r'count\(([^;]*?)\);', app) for x in re.findall(r"'([^']+)'", call)} - {'NotFoundError', 'stop ', 'connect failed '}
+    counted = {x for call in re.findall(r'count\(([^;]*?)\);', app) for x in re.findall(r"'([^']+)'", call)} - {'NotFoundError', 'stop ', 'connect failed ', 'end '}
+    ends = {'end ' + x for x in re.search(r"\$\('ends'\)\.replaceChildren\(\.\.\.\[0, ([\d, ]+)\]", app)[1].split(', ')}
     reasons = {'stop ' + x for x in re.findall(r"(?:halt\(\w+, |stopAll\(|why = )'(\w+)'", app)}
-    assert counted | reasons == known
+    assert counted | reasons | ends == known
     assert known <= {x for _, group in usage.PARTS for x in group}

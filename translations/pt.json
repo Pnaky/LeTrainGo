@@ -241,7 +241,7 @@
     "importBad": "Isto não é um backup do Le Train Go.",
     "exportTitle": "Backup do Le Train Go",
     "help": "Ajudar no desenvolvimento",
-    "helpNote": "Depois de brincar, o app envia um resumo: quanto tempo durou, as imagens e os motores dos trens, quantas vezes partiram e pararam, problemas de conexão, idioma e versão do app. Sem nomes, fotos ou endereços dos trens. As aberturas do app são sempre contadas, sem nomes.",
+    "helpNote": "Depois de brincar, o app envia um resumo: quanto tempo durou, as imagens e os motores dos trens, quantas vezes partiram e pararam, problemas de conexão, modo infantil e fim da brincadeira, idioma e versão do app. Sem nomes, fotos ou endereços dos trens. As aberturas do app são sempre contadas, sem nomes.",
     "helpWhy": "O app é grátis e sem anúncios. Mas não vemos onde os trens dão problema. Cada “Sim” nos ajuda a descobrir isso mais cedo.",
     "helpAsk": "Para os pais: o app pode enviar um breve resumo depois da brincadeira? Sem nomes nem fotos. Assim vemos o que melhorar.",
     "helpYes": "Sim",

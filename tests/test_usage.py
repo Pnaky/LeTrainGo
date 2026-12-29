@@ -85,10 +85,40 @@ def test_summary_of_a_play(start, site):
     page.evaluate(HIDE)
     [sent] = received(page, site)
     assert sent.pop('counts') == {'go': 5, 'stop station': 1, 'stop button': 1, 'back': 1, 'stop all': 2, 'light': 1, 'lost': 1, 'stop hidden': 1}
-    assert sent == {'version': page.evaluate('VERSION'), 'lang': 'cs', 'icon': False, 'minutes': 22, 'trains': 2, 'moving': 2, 'top': 60,
+    assert sent == {'version': page.evaluate('VERSION'), 'lang': 'cs', 'icon': False, 'minutes': 22, 'trains': 2, 'moving': 2, 'top': 60, 'kid': False,
                     'motors': [2, 2], 'pictures': ['expres', 'icon']}
     assert 'Tajn' not in site.server.received[0] and page.evaluate('trains[0].mac') not in site.server.received[0]
     page.evaluate(HIDE)  # nothing happened since
+    page.wait_for_timeout(300)
+    assert len(site.server.received) == 1
+
+
+def test_child_mode_and_the_end_of_play(start, site):
+    page = start(trains=1)
+    page.evaluate('setHelp(true)')
+    page.click('#play')
+    page.click('#ends button >> nth=2')
+    page.click('#ends button >> nth=0')  # no end, nothing to count
+    page.click('#ends button >> nth=2')
+    page.click('#kidon')
+    page.click('.fwd')
+    page.wait_for_timeout(300)
+    page.evaluate('end.at = Date.now()')
+    page.wait_for_selector('#sleep[open]')
+    page.locator('#more5').focus()
+    page.keyboard.press('Enter')
+    page.wait_for_selector('#sleep', state='hidden')
+    page.evaluate('end.at = Date.now()')  # the five minutes are over
+    page.wait_for_selector('#sleep[open]')
+    page.wait_for_timeout(300)
+    page.evaluate(HIDE)
+    [sent] = received(page, site)
+    assert sent['kid'] is True and sent['counts'] == {'end 20': 2, 'go': 1, 'stop off': 1, 'end reached': 1, 'end more': 1}
+    page.evaluate("localStorage.setItem(END, JSON.stringify({ at: Date.now() - 60000, minutes: 20 }))")
+    page.reload()  # opened again later that day, the trains still sleep
+    page.wait_for_selector('#sleep[open]')
+    page.wait_for_timeout(300)
+    page.evaluate(HIDE)
     page.wait_for_timeout(300)
     assert len(site.server.received) == 1
 

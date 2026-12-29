@@ -241,7 +241,7 @@
     "importBad": "Ez nem Le Train Go mentés.",
     "exportTitle": "Le Train Go mentés",
     "help": "Segítség a fejlesztésben",
-    "helpNote": "Játék után az alkalmazás összegzést küld: mennyi ideig tartott a játék, a vonatok képe és motorja, hányszor indultak el és álltak meg, kapcsolódási hibák, az alkalmazás nyelve és verziója. Nevek, fotók és a vonatok címe nélkül. Az alkalmazás megnyitásait mindig számoljuk, nevek nélkül.",
+    "helpNote": "Játék után az alkalmazás összegzést küld: mennyi ideig tartott a játék, a vonatok képe és motorja, hányszor indultak el és álltak meg, kapcsolódási hibák, gyerekmód és a játék vége, az alkalmazás nyelve és verziója. Nevek, fotók és a vonatok címe nélkül. Az alkalmazás megnyitásait mindig számoljuk, nevek nélkül.",
     "helpWhy": "Az alkalmazás ingyenes és reklámmentes. Azt viszont nem látjuk, hol akadnak gondok a vonatokkal. Minden „Igen” segít, hogy hamarabb kiderüljön.",
     "helpAsk": "Szülőknek: küldhet az alkalmazás játék után egy rövid összegzést? Nevek és fotók nélkül. Ebből látjuk, min javítsunk.",
     "helpYes": "Igen",

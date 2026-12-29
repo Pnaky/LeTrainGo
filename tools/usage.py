@@ -12,13 +12,16 @@ import sys
 COUNTER = pathlib.Path(__file__).resolve().parent.parent / 'counter'
 # Heading and the counters under it.
 PARTS = [('Opened', ['first', 'start']), ('First opened in', ['first country']), ('First opened on', ['first device']), ('Started on', ['start device']),
-         ('Plays (only people who agreed)', ['play', 'play with go', 'play with lost', 'minutes', 'install']),
+         ('Plays (only people who agreed)', ['play', 'play with go', 'play with lost', 'play in child mode', 'minutes', 'install']),
          ('Length in minutes', ['play length']), ('Trains connected', ['play trains']), ('Trains moving at once', ['play moving at once']),
          ('Highest speed', ['play top speed']), ('Pictures', ['picture']), ('Motors', ['motor']),
          ('Driving', ['go', 'back', 'light', 'lost', 'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off']),
+         ('End of play', ['end 10', 'end 20', 'end 30', 'end reached', 'end more']),
          ('Connecting', ['connect', 'connect auto', 'connect cancelled', 'connect failed']),
          ('Started from', ['play from']), ('Language', ['play language']), ('Version', ['play version'])]
 NAMES = {'first': 'first time on a device', 'start': 'again', 'play': 'plays', 'play with go': 'plays with a moving train', 'play with lost': 'plays with a connection lost while moving',
+         'play in child mode': 'plays in child mode', 'end 10': 'set to 10 minutes', 'end 20': 'set to 20 minutes', 'end 30': 'set to 30 minutes',
+         'end reached': 'trains went to sleep', 'end more': 'five more minutes',
          'install': 'installed', 'go': 'departures', 'back': 'rides in reverse', 'light': 'light switched', 'lost': 'connection lost while moving',
          'connect': 'by hand', 'connect auto': 'automatic', 'connect cancelled': 'nothing chosen', 'connect failed': 'failed'}
 

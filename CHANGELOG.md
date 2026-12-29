@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 – 2026-12-29
+
+- *Help with development* also counts whether child mode and the end of play are used. The text under the question says so. Still only with consent and only as daily sums
+
 ## Website – 2026-12-28, stopping
 
 - The train on the home page rolls to a stop after *Stop*, it no longer freezes at once. The app has not changed

@@ -241,7 +241,7 @@
     "importBad": "To nie jest kopia z Le Train Go.",
     "exportTitle": "Kopia Le Train Go",
     "help": "Pomoc w rozwoju",
-    "helpNote": "Po zabawie aplikacja wysyła podsumowanie: czas zabawy, obrazki i silniki pociągów, ile razy ruszały i się zatrzymywały, problemy z połączeniem, język i wersję aplikacji. Bez nazw, zdjęć i adresów pociągów. Otwarcia aplikacji są liczone zawsze, bez nazw.",
+    "helpNote": "Po zabawie aplikacja wysyła podsumowanie: czas zabawy, obrazki i silniki pociągów, ile razy ruszały i się zatrzymywały, problemy z połączeniem, tryb dziecięcy i koniec zabawy, język i wersję aplikacji. Bez nazw, zdjęć i adresów pociągów. Otwarcia aplikacji są liczone zawsze, bez nazw.",
     "helpWhy": "Aplikacja jest bezpłatna i bez reklam. Nie widzimy jednak, gdzie pociągi sprawiają kłopoty. Każde „Tak” pomaga nam szybciej to odkryć.",
     "helpAsk": "Dla rodziców: czy aplikacja może po zabawie wysłać krótkie podsumowanie? Bez nazw i zdjęć. Dzięki temu widzimy, co poprawić.",
     "helpYes": "Tak",
