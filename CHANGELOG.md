@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.10.0 – not released yet
+## 1.10.0 – 2026-12-29
 
 - **Depot:** the app remembers up to 40 more trains than fit on the main screen, each with its name, color, picture and direction. The house next to *Connect* on a train that is not connected opens the depot and lets you choose which train takes its place
 - Connecting a train from the depot brings it back with everything the app knows about it. When the screen is full, a train that is not connected makes room for it. A connected train never leaves by itself
