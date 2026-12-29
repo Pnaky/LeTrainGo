@@ -426,7 +426,7 @@
     "g3": "Toca la imagen del tren para elegir nombre, color e imagen. La app guarda los ajustes.",
     "g4": "Para abrirla como cualquier app, elige Añadir a pantalla de inicio en el menú de Chrome. La guía de la app explica la conexión automática.",
     "x0t": "Trenes",
-    "x0": "Hasta 6 a la vez, 8 como función experimental",
+    "x0": "Hasta 6 a la vez, 8 como función experimental. Hasta 40 más esperan en el depósito",
     "x1t": "Conexión",
     "x1": "Bluetooth Low Energy, directamente desde el navegador",
     "x2t": "Móvil, tableta",
@@ -507,6 +507,7 @@
     "prB": "Cambiar ajustes de cookies",
     "story": "Cómo se hizo (EN)",
     "many": "Cómo controlar varios trenes a la vez (EN)",
-    "fix": "¿El tren no se conecta? (EN)"
+    "fix": "¿El tren no se conecta? (EN)",
+    "f11": "<b>Depósito</b> – la app recuerda hasta 40 trenes más con sus nombres, colores e imágenes."
   }
 }

@@ -426,7 +426,7 @@
     "g3": "Koppints a vonat képére, és válassz nevet, színt és képet. Az alkalmazás megjegyzi.",
     "g4": "Ha úgy szeretnéd megnyitni, mint bármely alkalmazást, válaszd a Chrome menüjében a Hozzáadás a kezdőképernyőhöz lehetőséget. Az automatikus csatlakozást az alkalmazás útmutatója írja le.",
     "x0t": "Vonatok",
-    "x0": "Egyszerre akár 6, kísérleti funkcióként akár 8",
+    "x0": "Egyszerre akár 6, kísérleti funkcióként akár 8. További 40 várhat a depóban",
     "x1t": "Kapcsolat",
     "x1": "Bluetooth Low Energy, közvetlenül a böngészőből",
     "x2t": "Telefon, tablet",
@@ -507,6 +507,7 @@
     "prB": "Sütibeállítások módosítása",
     "story": "Így készült (EN)",
     "many": "Több vonat irányítása egyszerre (EN)",
-    "fix": "Nem csatlakozik a vonat? (EN)"
+    "fix": "Nem csatlakozik a vonat? (EN)",
+    "f11": "<b>Depó</b> – az alkalmazás további 40 vonatot is megjegyez a nevükkel, színükkel és képükkel együtt."
   }
 }

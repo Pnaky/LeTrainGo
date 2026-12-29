@@ -426,7 +426,7 @@
     "g3": "Tap the picture of the train to set its name, color and picture. The app keeps the settings.",
     "g4": "To open it like any other app, choose Add to Home screen in the Chrome menu. A guide in the app explains automatic connection.",
     "x0t": "Trains",
-    "x0": "Up to 6 at the same time, experimental up to 8",
+    "x0": "Up to 6 at the same time, experimental up to 8. Up to 40 more wait in the depot",
     "x1t": "Connection",
     "x1": "Bluetooth Low Energy, directly from the browser",
     "x2t": "Phone, tablet",
@@ -507,6 +507,7 @@
     "prB": "Change cookie settings",
     "story": "How it was made",
     "many": "How to control several trains at once",
-    "fix": "Train not connecting?"
+    "fix": "Train not connecting?",
+    "f11": "<b>Depot</b> – the app remembers up to 40 more trains with their names, colors and pictures."
   }
 }

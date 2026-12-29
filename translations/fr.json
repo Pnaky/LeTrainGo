@@ -426,7 +426,7 @@
     "g3": "Touchez l’image du train pour choisir son nom, sa couleur et son image. L’application garde les réglages.",
     "g4": "Pour l’ouvrir comme une application ordinaire, choisissez Ajouter à l’écran d’accueil dans le menu de Chrome. Le guide de l’application explique la connexion automatique.",
     "x0t": "Trains",
-    "x0": "Jusqu’à 6 à la fois, 8 en fonction expérimentale",
+    "x0": "Jusqu’à 6 à la fois, 8 en fonction expérimentale. Jusqu’à 40 autres attendent au dépôt",
     "x1t": "Connexion",
     "x1": "Bluetooth Low Energy, directement depuis le navigateur",
     "x2t": "Téléphone, tablette",
@@ -507,6 +507,7 @@
     "prB": "Modifier les réglages des cookies",
     "story": "Les coulisses (EN)",
     "many": "Piloter plusieurs trains à la fois (EN)",
-    "fix": "Le train ne se connecte pas ? (EN)"
+    "fix": "Le train ne se connecte pas ? (EN)",
+    "f11": "<b>Dépôt</b> – l’application retient jusqu’à 40 trains de plus, avec leurs noms, couleurs et images."
   }
 }

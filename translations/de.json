@@ -426,7 +426,7 @@
     "g3": "Tippe auf das Bild des Zuges und wähle Name, Farbe und Bild. Die App merkt sich alles.",
     "g4": "Damit sie sich wie jede andere App öffnet, wähle im Chrome-Menü „Zum Startbildschirm hinzufügen“. Die Anleitung in der App erklärt die automatische Verbindung.",
     "x0t": "Züge",
-    "x0": "Bis zu 6 gleichzeitig, experimentell bis zu 8",
+    "x0": "Bis zu 6 gleichzeitig, experimentell bis zu 8. Bis zu 40 weitere warten im Depot",
     "x1t": "Verbindung",
     "x1": "Bluetooth Low Energy, direkt aus dem Browser",
     "x2t": "Handy, Tablet",
@@ -507,6 +507,7 @@
     "prB": "Cookie-Einstellungen ändern",
     "story": "Wie es entstand (EN)",
     "many": "Mehrere Züge gleichzeitig steuern (EN)",
-    "fix": "Zug verbindet sich nicht? (EN)"
+    "fix": "Zug verbindet sich nicht? (EN)",
+    "f11": "<b>Depot</b> – die App merkt sich bis zu 40 weitere Züge mit Namen, Farben und Bildern."
   }
 }

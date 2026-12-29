@@ -426,7 +426,7 @@
     "g3": "Dotknij obrazka pociągu i wybierz nazwę, kolor i obrazek. Aplikacja wszystko zapamięta.",
     "g4": "Aby otwierała się jak zwykła aplikacja, wybierz w menu Chrome Dodaj do ekranu głównego. Automatyczne łączenie wyjaśnia przewodnik w aplikacji.",
     "x0t": "Pociągi",
-    "x0": "Do 6 naraz, eksperymentalnie do 8",
+    "x0": "Do 6 naraz, eksperymentalnie do 8. Do 40 kolejnych czeka w lokomotywowni",
     "x1t": "Połączenie",
     "x1": "Bluetooth Low Energy, prosto z przeglądarki",
     "x2t": "Telefon, tablet",
@@ -507,6 +507,7 @@
     "prB": "Zmień ustawienia cookie",
     "story": "Jak to powstało (EN)",
     "many": "Jak sterować kilkoma pociągami naraz (EN)",
-    "fix": "Pociąg się nie łączy? (EN)"
+    "fix": "Pociąg się nie łączy? (EN)",
+    "f11": "<b>Lokomotywownia</b> – aplikacja pamięta do 40 dodatkowych pociągów z nazwami, kolorami i obrazkami."
   }
 }

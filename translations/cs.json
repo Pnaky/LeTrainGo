@@ -426,7 +426,7 @@
     "g3": "Klepnutím na obrázek vlaku zvolíte jméno, barvu a obrázek. Aplikace si nastavení uloží.",
     "g4": "Aby se otevírala jako běžná aplikace, zvolte v nabídce Chromu Přidat na plochu. Automatické připojování vysvětluje průvodce v aplikaci.",
     "x0t": "Vlaky",
-    "x0": "Až 6 najednou, experimentálně až 8",
+    "x0": "Až 6 najednou, experimentálně až 8. Až 40 dalších čeká v depu",
     "x1t": "Připojení",
     "x1": "Bluetooth Low Energy, přímo z prohlížeče",
     "x2t": "Telefon, tablet",
@@ -507,6 +507,7 @@
     "prB": "Změnit nastavení cookies",
     "story": "Jak to vzniklo",
     "many": "Jak ovládat víc vlaků najednou",
-    "fix": "Vlak se nepřipojí?"
+    "fix": "Vlak se nepřipojí?",
+    "f11": "<b>Depo</b> – aplikace si pamatuje až 40 dalších vlaků i s jejich jmény, barvami a obrázky."
   }
 }

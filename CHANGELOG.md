@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-29, depot
+
+- The home page and the guide about several trains introduce the depot
+
 ## 1.10.0 – 2026-12-29
 
 - **Depot:** the app remembers up to 40 more trains than fit on the main screen, each with its name, color, picture and direction. The house next to *Connect* on a train that is not connected opens the depot and lets you choose which train takes its place
