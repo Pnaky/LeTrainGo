@@ -5,7 +5,7 @@ HERE=pathlib.Path(__file__).parent; sys.path.insert(0,str(HERE))
 import kit
 from kit import *
 import numpy as np
-ASSETS=HERE+'assets/'
+ASSETS=f'{HERE}/assets/'
 RED2,LG,DG,BK,WH,YL,TG='#c40f18','#a9afb4','#5a6167','#17191b','#f2f3f1','#f7c400','#149a43'
 def mat(c,kind='abs'):
     k=(c,kind)

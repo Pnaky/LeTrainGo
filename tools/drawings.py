@@ -1,4 +1,4 @@
-"""Generates the train drawings in site/play/index.html and the locomotive on the control in site/index.html.
+"""Generates the train drawings in site/play/index.html, and the locomotive on the control and the icons of the kinds of trains in site/index.html.
 
 The drawings are original and simplified by train type, not copies of real sets. Every train faces right (forward ▶).
 Coordinates: rails at y = 54, the locomotive ends around x = 310, wagons continue to the left. All trains share one scale.
@@ -153,6 +153,10 @@ def main():
     loco = f'<svg viewBox="{train["loco"]}" aria-hidden="true">{paint(train["art"], "#ff9446")}</svg>'
     page = SITE.read_text(encoding='utf-8')
     new_page = re.sub(r'(<!-- locomotive: [^>]*-->).*?(?=<!-- end of locomotive -->)', lambda m: m[1] + loco, page, count=1, flags=re.S)
+    # the icons of DUPLO, City and other trains
+    kinds = re.findall(r"^  (duplo|city|other): '<svg class=\"kind\" viewBox=\"([^\"]*)\"[^>]*>(.*)</svg>',?$", new, flags=re.M)
+    symbols = '<svg hidden>' + ''.join(f'<symbol id="kind-{k}" viewBox="{v}">{art}</symbol>' for k, v, art in kinds) + '</svg>'
+    new_page = re.sub(r'(<!-- kinds: [^>]*-->).*?(?=<!-- end of kinds -->)', lambda m: m[1] + symbols, new_page, count=1, flags=re.S)
     if '--check' in sys.argv:
         sys.exit(0 if new == html and new_page == page else 'site/play/index.html or site/index.html is out of date, run python tools/drawings.py')
     APP.write_text(new, encoding='utf-8')
