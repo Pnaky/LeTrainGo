@@ -14,6 +14,7 @@ Key facts:
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
 - Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.
 - Tested on a real train: set 60337 with motor 88011 and the DUPLO set 10874. The remote control 88010 was tested too. The other sets and motors are supported according to the protocol, and six or more trains at once have run only in a simulator.
+- Depot (from version 1.10.0): the app remembers up to 40 more trains with their names, colors and pictures, and swaps them with those on the main screen. The limit of six or eight applies to trains that run at once.
 - Up to eight trains at once is an experimental feature, switched on in the settings. How many connect depends on the phone.
 - Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. Only DUPLO trains have sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.10.0 – not released yet
+
+- **Depot:** the app remembers up to 40 more trains than fit on the main screen, each with its name, color, picture and direction. The house next to *Connect* on a train that is not connected opens the depot and lets you choose which train takes its place
+- Connecting a train from the depot brings it back with everything the app knows about it. When the screen is full, a train that is not connected makes room for it. A connected train never leaves by itself
+- A train from the depot whose color is taken gets another one until it returns
+- The backup holds the trains in the depot too, and a phone that joined a game remembers more of its own trains
+- Tested only with simulated hubs so far
+
 ## 1.9.0 – 2026-12-29
 
 - **DUPLO trains 10874 and 10875** connect like any other train and drive together with Powered Up trains. The app plays their four sounds (horn, steam, departure and water) and switches the light. Tested on a real 10874, the set 10875 not yet

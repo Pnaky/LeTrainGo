@@ -169,6 +169,7 @@ Everything is in `localStorage` of the page's origin:
 | Key | Content |
 |---|---|
 | `vlaky` | Trains in their order. A train is identified by the MAC address of its hub |
+| `vlaky-depo` | Trains in the depot, the same format. They are remembered, but have no card and do not connect by themselves |
 | `vlaky-foto-<mac>` | Photo of a train |
 | `vlaky-settings` | Settings |
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |

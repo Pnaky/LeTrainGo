@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.9.0-FF7A00" alt="Verze 1.9.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.10.0-FF7A00" alt="Verze 1.9.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -26,6 +26,7 @@
 ## Co umí
 
 - 🚂 **Až šest vlaků najednou**, každý má svůj ovladač, barvu a obrázek. Na telefon se vejdou všechny bez posouvání. Experimentálně až osm, zapíná se v nastavení a záleží na telefonu, kolik se jich připojí.
+- 🏠 **Depo** pro dalších až 40 vlaků. Aplikace si pamatuje jejich jména, barvy i obrázky a prohodíte je s těmi na obrazovce.
 - 🎚️ **Plynulý rozjezd a brzdění**, posuvníkem nebo tlačítky po 5, 10 či 20 %.
 - 🛑 **Okamžité zastavení** jednoho vlaku i všech.
 - 🚉 **Zastávka:** vlak zabrzdí, počká 5 až 60 sekund a sám odjede.
