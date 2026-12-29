@@ -146,6 +146,7 @@ def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
       const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left, y: b.top, right: b.right, w: b.width }; };
       return { small: box('#home img'), big: box('.corner .home img'), menu: box('nav a'), head: box('header').y };
     }""")
+    page.wait_for_function("document.documentElement.classList.contains('flying')")  # measured with the first frame, until then the big one is seen
     start = look()
     assert all(start['small'][k] == pytest.approx(start['big'][k], abs=1) for k in 'xyw')  # it starts exactly on the big one
     for way in range(0, 260, 20):

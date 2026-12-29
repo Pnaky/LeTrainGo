@@ -337,7 +337,7 @@
     "depotNote": "Trens que não estão rodando agora. O app lembra os nomes, as cores e as imagens deles.",
     "depotSwap": "Qual trem sai no lugar de {name}?",
     "toTracks": "Para os trilhos",
-    "toDepot": "Para o depósito",
+    "toDepot": "Ao depósito",
     "swapped": "{name} sai do depósito e {gone} entra.",
     "arrived": "{name} vai para os trilhos.",
     "departed": "{name} vai para o depósito.",
