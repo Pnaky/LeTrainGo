@@ -193,6 +193,7 @@ def test_guide_without_an_answer_leaves_the_question_for_later(start, site):
 
 def test_question_in_the_guide_fits_in_every_language(start):
     page = start(size=(360, 640), guide=True)
+    page.add_style_tag(content='* { font-family: Verdana, "DejaVu Sans", sans-serif !important }')  # a wide font, phones have different ones
     open_question(page)
     for lang in page.evaluate('Object.keys(LANGUAGES)'):
         page.evaluate('(l) => { prefs.lang = l; applyPrefs(); }', lang)
