@@ -791,6 +791,8 @@ const MOTOR_TYPES = [1, 2, 38, 46, 47, 48, 49, 65, 75, 76];
 // Remote control 88010: what it says it is, its two groups of buttons on ports 0 and 1, and its light
 const HANDSET = { system: 0x42, buttons: 55, led: 0x34 };
 const NEXT_LIGHT = { 0: 100, 100: 30, 30: 0 }; // full, dim, off
+const FADE = 600; // ms from dark to full light
+const REST = 5000; // ms. The battery shows less under load, so its level is taken only from a train that has been standing this long.
 const MAX_TRAINS = { usual: 6, more: 8 }; // eight colors, and Android promises at least eight connections only in new versions, older ones have seven
 // Measured on set 60337: a held motor draws about 0.06 × speed² mA more (20 % +18, 30 % +50, 40 % +106).
 // We stop at 58 % of that. Below 20 % the difference drowns in noise, so it is not watched.
@@ -994,7 +996,7 @@ function picture(t, loco) {
   return ico(ICONS[t.icon]);
 }
 const freeColor = () => Math.max(0, COLORS.findIndex((c, i) => !group().some((t) => t.color === i)));
-const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, battery: null, signal: null, weak: false, lost: false, release: null, hubName: false, inHub: null, connected: false, busy: false, queue: Promise.resolve(), ...data });
+const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, lit: null, fading: false, battery: null, charge: null, signal: null, weak: false, lost: false, release: null, hubName: false, inHub: null, connected: false, busy: false, queue: Promise.resolve(), ...data });
 
 /* ---------- Driving ---------- */
 function send(train, bytes) {
@@ -1097,6 +1099,7 @@ function station(train) {
 
 function tick(train) {
   if (train.remote) { if (train.station) render(train); return; }
+  showCharge(train);
   if (train.station) {
     if (!train.connected || train.port === null) { train.station = null; render(train); }
     else if (train.sent === 0) {
@@ -1106,6 +1109,15 @@ function tick(train) {
     }
   }
   watchLoad(train);
+}
+
+// The first level after connecting is shown at once, there is nothing better yet
+function showCharge(train) {
+  if (train.charge === train.battery) return;
+  const rested = train.speed === 0 && !train.sent && performance.now() - train.steady >= REST;
+  if (train.battery !== null && !rested && !train.pad) return; // the remote control has no motor
+  train.battery = train.charge;
+  render(train);
 }
 
 /* ---------- Stall detection ---------- */
@@ -1241,8 +1253,27 @@ const setGuard = (t) => t.connected
   ? send(t, [0x41, CURRENT_PORT, 0x00, 3, 0, 0, 0, t.guard ? 1 : 0]).catch(() => {})
   : Promise.resolve();
 const setLight = (t) => t.remote ? ask(t, { do: 'light', light: t.light }, {}) : t.connected && t.lightPort !== null
-  ? send(t, [0x81, t.lightPort, 0x11, 0x51, 0x00, t.light]).catch(() => say(T('lightFailed', { name: t.name })))
+  ? fade(t)
   : Promise.resolve();
+// Goes to the chosen level little by little. A tap meanwhile only changes where it goes. One message at a time, so that a stop never waits behind the lights.
+async function fade(t) {
+  if (t.fading) return;
+  t.fading = true;
+  let last = performance.now() - 50;
+  try {
+    while (t.connected && t.lightPort !== null && t.lit !== t.light) {
+      const now = performance.now();
+      const step = Math.max(1, Math.round((now - last) * 100 / FADE));
+      const from = t.lit ?? 0;
+      const level = from + Math.max(-step, Math.min(step, t.light - from));
+      last = now;
+      await send(t, [0x81, t.lightPort, 0x11, 0x51, 0x00, level]);
+      t.lit = level;
+      if (level !== t.light) await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  } catch (e) { say(T('lightFailed', { name: t.name })); }
+  t.fading = false;
+}
 const setLed = (t) => send(t, [0x81, LED_PORT, 0x11, 0x51, 0x00, COLORS[t.color].led]);
 
 function onMessage(train, view) {
@@ -1266,6 +1297,7 @@ function onMessage(train, view) {
       drive(train);
     } else if (event === 1 && view.getUint16(5, true) === LIGHT_TYPE) {
       train.lightPort = port;
+      train.lit = null; // dark, whatever was sent before
       if (train.mac) setLight(train);
     } else if (event === 0 && port === train.lightPort) {
       train.lightPort = null;
@@ -1288,8 +1320,8 @@ function onMessage(train, view) {
     const mac = Array.from({ length: 6 }, (_, i) => view.getUint8(5 + i).toString(16).padStart(2, '0')).join(':');
     if (train.gotMac) train.gotMac(mac);
   } else if (type === 0x01 && view.getUint8(3) === 0x06) { // battery
-    train.battery = view.getUint8(5);
-    render(train);
+    train.charge = view.getUint8(5);
+    showCharge(train);
   } else if (type === 0x01 && view.getUint8(3) === 0x05 && view.getUint8(4) === 0x06) { // signal
     watchSignal(train, view.getInt8(5));
   } else if (type === 0x01 && view.getUint8(3) === 0x01 && view.getUint8(4) === 0x06) { // name of the hub
@@ -1337,7 +1369,7 @@ async function open(train) {
   const service = await server.getPrimaryService(SERVICE);
   train.characteristic = await service.getCharacteristic(CHARACTERISTIC);
   train.characteristic.oncharacteristicvaluechanged = (e) => onMessage(train, e.target.value);
-  Object.assign(train, { connected: true, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null, port: null, port2: null, lightPort: null, queue: Promise.resolve() });
+  Object.assign(train, { connected: true, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null, port: null, port2: null, lightPort: null, battery: null, charge: null, queue: Promise.resolve() });
   await train.characteristic.startNotifications();
 }
 
@@ -1375,8 +1407,8 @@ async function pair() {
     if (visiting) holdTrain(train); else createCard(train);
     save();
   }
-  const { characteristic, connected, port, port2, motor, lightPort, battery, queue } = probe;
-  Object.assign(train, { device, characteristic, connected, port, port2, motor, lightPort, battery, queue, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null });
+  const { characteristic, connected, port, port2, motor, lightPort, battery, charge, queue } = probe;
+  Object.assign(train, { device, characteristic, connected, port, port2, motor, lightPort, battery, charge, queue, speed: 0, sent: null, station: null, stuck: false, amps: null, avg: null });
   characteristic.oncharacteristicvaluechanged = (e) => onMessage(train, e.target.value);
   await ready(train);
   if (fresh) setUp(train);
@@ -1400,12 +1432,12 @@ async function ready(train) {
     render(train);
     setTimeout(() => waitFor(train), 3000); // let a hub that is turning off go silent first
   };
-  Object.assign(train, { signal: null, weak: false, lost: false, inHub: null });
+  Object.assign(train, { signal: null, weak: false, lost: false, inHub: null, lit: null });
   await send(train, [0x01, 0x06, 0x02]);
   await send(train, [0x01, 0x05, 0x02]);
   await send(train, [0x01, 0x01, 0x05]);
   await setLed(train);
-  await setLight(train);
+  setLight(train); // the rest does not wait until it is bright
   if (train.guard) await setGuard(train);
   count(train === auto ? 'connect auto' : 'connect');
   render(train);

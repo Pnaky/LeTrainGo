@@ -143,6 +143,68 @@ def test_battery_stays_in_place_when_the_train_starts(start):
     assert page.evaluate(place) == before and fits(page) == []
 
 
+def lights(page, n=1):
+    return page.evaluate("n => fake.log.filter(x => x.n === n && x.m[0] === 0x81 && x.m[1] === 1).map(x => x.m[5])", n)
+
+
+def test_lights_fade_and_a_tap_meanwhile_changes_where_they_go(start):
+    page = start(trains=1)
+    page.wait_for_timeout(300)
+    assert lights(page) == [0]  # after connecting the hub is told once that they are off
+    page.click('.lamp')
+    page.wait_for_function('trains[0].lit === 100')
+    way = lights(page)
+    assert way == sorted(way) and len(way) > 5 and max(b - a for a, b in zip(way, way[1:])) <= 35
+    page.click('.lamp')
+    page.wait_for_function('trains[0].lit < 90')
+    page.click('.lamp')  # from full to dim, and off before it gets there
+    page.wait_for_function('trains[0].lit === 0 && !trains[0].fading')
+    down = lights(page)[len(way):]
+    assert down == sorted(down, reverse=True) and down[-1] == 0
+    page.wait_for_timeout(200)
+    assert lights(page)[-1] == 0 and len(lights(page)) == len(way) + len(down)  # and nothing more is sent
+
+
+def test_lights_come_on_again_after_a_lost_connection(start):
+    page = start(trains=1, remember=True)
+    page.click('.lamp')
+    page.wait_for_function('trains[0].lit === 100')
+    before = len(lights(page))
+    page.evaluate('fake.devices[1].gatt.disconnect()')
+    page.wait_for_selector('.card.offline')
+    page.wait_for_selector('.card:not(.offline)', timeout=12000)
+    page.wait_for_function('trains[0].lit === 100')
+    again = lights(page)[before:]
+    assert again[0] < 50 and again[-1] == 100
+
+
+def test_stop_does_not_wait_for_fading_lights(start):
+    page = start(trains=1)
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function("fake.log.some(x => x.power === 60)")
+    page.evaluate("document.querySelector('.lamp').click(); setTimeout(() => { window.tapped = performance.now(); document.querySelector('.halt').click(); }, 120)")
+    page.wait_for_function('trains[0].lit === 100')
+    stop = page.evaluate("fake.log.filter(x => x.power !== null).pop()")
+    assert stop['power'] == 0 and stop['time'] - page.evaluate('tapped') < 60
+    assert page.evaluate("time => fake.log.some(x => x.m[0] === 0x81 && x.m[1] === 1 && x.time > time)", stop['time'])  # the lights were still on their way
+
+
+def test_battery_is_read_only_from_a_standing_train(start):
+    page = start(trains=1)
+    level = lambda n: page.evaluate("n => { fake.emit[1]([6, 0, 1, 6, 6, n]); return trains[0].battery; }", n)
+    now = lambda: page.evaluate('trains[0].battery')
+    assert now() == 77
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function("fake.log.some(x => x.power === 60)")
+    assert level(40) == 77
+    page.click('.halt')
+    page.wait_for_timeout(800)
+    assert level(60) == 77  # it still recovers
+    page.wait_for_function('trains[0].battery === 60', timeout=6000)  # the hub says nothing more, the last level counts
+    assert '60' in page.inner_text('.state') or '60' in page.inner_text('.info')
+    assert level(59) == 59
+
+
 def test_held_train_is_stopped_and_free_train_is_not(start):
     page = start(trains=1)
     page.click('.badge')

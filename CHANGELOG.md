@@ -2,6 +2,8 @@
 
 ## Next version
 
+- The lights of a train come on and go off smoothly
+- The battery level does not jump while driving. Under load it falls for a while, so the app takes it only from a train that has been standing for five seconds
 - **Remote control 88010** connects to the app under ▷. The left buttons change the speed and stop the train, the right ones choose another train and stop all of them. Its light has the color of the train it drives, and the light of the chosen train blinks. Tested only with a simulated remote so far
 - Every phone in a common game can have its own remote. It drives the trains of that phone, also those connected to another one
 - **Add a train from this phone:** a phone with Bluetooth that joined a game connects its own trains to it. They appear on the main phone and anybody can drive them. There may be eight trains in a game, so not all of them have to connect to one phone. Tested only with simulated hubs so far
