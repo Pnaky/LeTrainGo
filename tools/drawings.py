@@ -122,13 +122,13 @@ SETS = [
     ('duploparni', '10874', duplo.steam, 258, 206),
     ('duplonakladni', '10875', duplo.cargo, 261, 156),
 ]
-DUPLO = {'10874', '10875'}  # offered only for DUPLO trains, not on the website yet
+DUPLO = {'10874', '10875'}  # offered only for DUPLO trains
 
 # The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
 REVERSED = {'60509'}
 
-COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556'}
+COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446'}
 
 
 def loco_view(name, x):
@@ -160,7 +160,6 @@ def main():
     folder = APP.parent.parent / 'img' / 'sets'
     folder.mkdir(exist_ok=True)
     for r in rows: # the same pictures for the website, in the colors of the sets
-        if r['num'] in DUPLO: continue
         c = COLORS[r['num']]
         svg = paint(r['wagons'] + r['art'], c)
         (folder / (r['num'] + '.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEW}">{svg}</svg>\n', encoding='utf-8')

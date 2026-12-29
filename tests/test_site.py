@@ -117,7 +117,7 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     assert listed == set(re.findall(r'\b(?:60|71|10)\d{3}\b', notes))
     assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/-]*)', notes))
     page.goto(url + 'play/')
-    assert listed == set(page.evaluate('SETS.filter((x) => !x.duplo).map((x) => x.num)'))
+    assert listed == set(page.evaluate('SETS.map((x) => x.num)'))
     page.close()
 
 
@@ -201,7 +201,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
         assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
         assert page.locator('link[hreflang]').count() == len(languages) + 1
         assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
-        assert page.locator('.line a.num').count() == 10 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
+        assert page.locator('.line a.num').count() == 12 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
         image = get('meta[property="og:image"]')
         assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
     context.close()
