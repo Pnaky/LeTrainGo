@@ -95,6 +95,73 @@ def test_pictures_are_aligned_and_the_train_passes_below_the_phones(browser, url
     page.close()
 
 
+@pytest.mark.parametrize('width', [390, 1021, 1366, 1920])
+def test_trains_in_the_part_about_duplo_stay_below_the_text(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='en-US', reduced_motion='reduce')
+    page.goto(url)
+    for code in page.evaluate("[...document.querySelectorAll('#lang option')].map((o) => o.value)"):
+        page.select_option('#lang', code)
+        text, trains, menu = page.evaluate("""() => {
+          const box = (q) => document.querySelector(q).getBoundingClientRect();
+          return [Math.max(box('#duplo .say').bottom, box('#pad88 [value=previous]').bottom), Math.min(...[...document.querySelectorAll('#yard .chip')].map((e) => e.getBoundingClientRect().top)), box('header').height];
+        }""")
+        assert text <= trains and menu <= 62, code
+    page.close()
+
+
+def test_remote_control_on_the_page(browser, url):
+    page = browser.new_page(viewport={'width': 1366, 'height': 860}, locale='cs-CZ')
+    page.goto(url)
+    page.locator('#yard').scroll_into_view_if_needed()
+    page.wait_for_function("document.querySelector('.ride.big b').textContent === '▶40'")  # the trains start by themselves
+    speeds = lambda: [page.inner_text(f'.ride.{t} b') for t in ('big', 'small')]
+    press = lambda *names: [page.click(f'#pad88 [value="{n}"]') for n in names]
+    light = lambda: page.evaluate("getComputedStyle(document.getElementById('pad88')).getPropertyValue('--led')")
+    red = light()
+    press('1', '1', 'next', '-1')
+    assert speeds() == ['▶80', '▶40'] and light() != red and page.locator('.ride.small.on').count() == 1
+    press('-1', '-1')
+    assert speeds() == ['▶80', '■']  # never from one direction straight into the other
+    press('-1', 'previous', '0')
+    assert speeds() == ['■', '◀20'] and light() == red
+    press('all')
+    assert speeds() == ['■', '■']
+    where = lambda: page.evaluate("[...document.querySelectorAll('.ride')].map((e) => e.style.transform)")
+    page.wait_for_timeout(1300)
+    here = where()
+    page.wait_for_timeout(300)
+    assert where() == here
+    press('1', '1', '1', '1', '1')
+    page.wait_for_selector('.says.on', state='attached', timeout=15000)  # DUPLO went over a colored brick
+    assert page.get_attribute('#pad88 [value="1"]', 'aria-label') == 'Rychleji'
+    page.close()
+
+
+@pytest.mark.parametrize('width', [1141, 1366])
+def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 800}, locale='de-DE')  # the longest names in the menu
+    page.goto(url)
+    page.add_style_tag(content='html{scroll-behavior:auto!important}')
+    look = lambda: page.evaluate("""() => {
+      const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left, y: b.top, right: b.right, w: b.width }; };
+      return { small: box('#home img'), big: box('.corner .home img'), menu: box('nav a'), head: box('header').y };
+    }""")
+    start = look()
+    assert all(start['small'][k] == pytest.approx(start['big'][k], abs=1) for k in 'xyw')  # it starts exactly on the big one
+    for way in range(0, 260, 20):
+        page.evaluate('(y) => scrollTo(0, y)', way)
+        page.wait_for_timeout(60)
+        now = look()
+        assert now['menu']['x'] == pytest.approx(start['menu']['x'], abs=1) and now['head'] == 0
+        assert now['small']['y'] > 42 or now['small']['right'] < now['menu']['x'], way
+    page.evaluate('scrollTo(0, 2000)')
+    page.wait_for_function("document.querySelector('#home img').getBoundingClientRect().width < 95")
+    page.click('#home')
+    page.wait_for_function('scrollY === 0')
+    assert page.url == url + 'de/'
+    page.close()
+
+
 def test_news_start_with_the_version_of_the_app():
     app, page = ((SITE / name).read_text(encoding='utf-8') for name in ('play/index.html', 'index.html'))
     version = re.search(r"const VERSION = '(\d+\.\d+)", app)[1]
@@ -201,7 +268,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
         assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
         assert page.locator('link[hreflang]').count() == len(languages) + 1
         assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
-        assert page.locator('.line a.num').count() == 10 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
+        assert page.locator('.line a.num').count() == 12 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
         image = get('meta[property="og:image"]')
         assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
     context.close()

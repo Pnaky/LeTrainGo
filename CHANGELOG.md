@@ -2,12 +2,28 @@
 
 ## Next version
 
-- The lights of a train come on and go off smoothly
+- The lights of a train come on and go off smoothly. The light of a DUPLO train still only switches
 - The battery level does not jump while driving. Under load it falls for a while, so the app takes it only from a train that has been standing for five seconds
-- **Remote control 88010** connects to the app under ▷. The left buttons change the speed and stop the train, the right ones choose another train and stop all of them. Its light has the color of the train it drives, and the light of the chosen train blinks. Tested only with a simulated remote so far
+
+## 1.9.0 – 2026-12-29
+
+- **DUPLO trains 10874 and 10875** connect like any other train and drive together with Powered Up trains. The app plays their four sounds (horn, steam, departure and water) and switches the light. Tested on a real 10874, the set 10875 not yet
+- **Action bricks:** the train reacts to all five of them. Yellow plays the horn, white switches the light, blue stops for water and leaves again, red stops the train and green turns it back
+- The app notices when a DUPLO train stops by itself or somebody holds it
+- A small mark on the control tells DUPLO trains from the others when both are connected
+- The DUPLO trains from 2025 (10427, 10428) do not work with the app
+- **Remote control 88010** connects to the app by its button at the top. The left buttons change the speed and stop the train, the right ones choose another train and stop all of them. Its light has the color of the train it drives, and the light of the chosen train blinks. Tested with a real remote
 - Every phone in a common game can have its own remote. It drives the trains of that phone, also those connected to another one
 - **Add a train from this phone:** a phone with Bluetooth that joined a game connects its own trains to it. They appear on the main phone and anybody can drive them. There may be eight trains in a game, so not all of them have to connect to one phone. Tested only with simulated hubs so far
 - Trains connected to a phone that joined stop when that phone turns its screen off or does not hear from the main phone for ten seconds
+
+## Website – 2026-12-29, other brands
+
+- The home page recommends NoppenExpress to people with hubs of other brands
+
+## 1.8.2 – 2026-12-29
+
+- *Help with development* also counts how often phones play together and how many of them join. Only the phone with the trains sends it, only with consent and only as daily sums
 
 ## 1.8.1 – 2026-12-29
 

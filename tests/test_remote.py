@@ -106,16 +106,14 @@ def test_remote_in_the_child_mode_and_after_the_end_of_play(start):
 
 def test_remote_window_connects_and_disconnects(start):
     page = start(trains=1)
-    page.click('#play')
-    page.click('#padrow')
+    page.click('#app .padbtn')
     assert 'Handset' in page.inner_text('#padstate')
     page.evaluate("fake.pick = 9")
     page.click('#padgo')
     page.wait_for_function("pad && pad.connected && pad.led !== null")
     page.wait_for_function("document.getElementById('msg').textContent === T('padReady')")
     page.evaluate("fake.emit[9]([6, 0, 1, 6, 6, 64])")
-    page.click('#play')
-    page.click('#padrow')
+    page.click('#app .padbtn')
     assert '64' in page.inner_text('#padstate') and page.evaluate("trains[0].name") in page.inner_text('#padstate')
     page.click('#padgo')
     page.wait_for_function("!pad && !fake.devices[9].gatt.connected")

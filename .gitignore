@@ -11,6 +11,7 @@ tools/pictures/app/
 tools/pictures/*.png
 tools/pictures/*.ttf
 tools/pictures/home.json
+tools/pictures/remote.json
 # made by tools/languages.py
 site/??/
 site/sitemap.xml

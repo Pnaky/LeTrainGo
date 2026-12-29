@@ -6,8 +6,8 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternal
 // Everything the app may count, see count() in site/play/index.html
 const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled',
   'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off',
-  'end 10', 'end 20', 'end 30', 'end reached', 'end more']);
-const MOST = { count: 1000, minutes: 600, trains: 8, size: 2000 };
+  'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined']);
+const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, size: 2000 };
 
 export default {
   async fetch(request, env) {
@@ -58,6 +58,8 @@ function summary(data) {
     ...list(data.pictures, /^[a-z]{1,20}$/).map((x) => ['picture', x, 1]),
     ...list(data.motors, /^\d{1,3}$/).map((x) => ['motor', x, 1])];
   if (data.kid === true) rows.push(['play in child mode', '', 1]);
+  const guests = whole(data.guests, MOST.guests);
+  if (guests) rows.push(['play guests', String(guests), 1]);
   const top = whole(data.top, 100);
   if (top) rows.push(['play top speed', top <= 40 ? '1-40' : top <= 60 ? '41-60' : top <= 80 ? '61-80' : '81-100', 1]);
   for (const [name, n] of Object.entries(data.counts).slice(0, 30)) {

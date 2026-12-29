@@ -1,4 +1,4 @@
-"""Generates the train drawings in site/play/index.html and the locomotive on the control in site/index.html.
+"""Generates the train drawings in site/play/index.html, and the locomotive on the control and the icons of the kinds of trains in site/index.html.
 
 The drawings are original and simplified by train type, not copies of real sets. Every train faces right (forward ▶).
 Coordinates: rails at y = 54, the locomotive ends around x = 310, wagons continue to the left. All trains share one scale.
@@ -11,6 +11,8 @@ import json
 import pathlib
 import re
 import sys
+
+import duplo
 
 APP = pathlib.Path(__file__).parent.parent / 'site' / 'play' / 'index.html'
 SITE = APP.parent.parent / 'index.html'
@@ -117,13 +119,16 @@ SETS = [
     ('polarni', '60470', polar, 254, 172),
     ('policejni', '60508', police, 255, 144),
     ('krokodyl', '10277', crocodile, 212, 212),
+    ('duploparni', '10874', duplo.steam, 258, 206),
+    ('duplonakladni', '10875', duplo.cargo, 261, 156),
 ]
+DUPLO = {'10874', '10875'}  # offered only for DUPLO trains
 
 # The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
 REVERSED = {'60509'}
 
-COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556'}
+COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446'}
 
 
 def loco_view(name, x):
@@ -138,7 +143,7 @@ def main():
     rows = []
     for i, num, art, x, middle in SETS:
         wagons, loco = art('{c}')
-        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), 'loco': loco_view(i, x), 'view': VIEW, 'card': f'{middle - 186} -9 372 66', 'wagons': compact(wagons), 'art': compact(loco)})
+        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), **({'duplo': True} if num in DUPLO else {}), 'loco': loco_view(i, x), 'view': VIEW, 'card': f'{middle - 186} -9 372 66', 'wagons': compact(wagons), 'art': compact(loco)})
     block = 'const SETS = [\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in rows) + '\n];'
     html = APP.read_text(encoding='utf-8')
     new = re.sub(r'const SETS = \[\n.*?\n\];', lambda _: block, html, count=1, flags=re.S)
@@ -148,6 +153,10 @@ def main():
     loco = f'<svg viewBox="{train["loco"]}" aria-hidden="true">{paint(train["art"], "#ff9446")}</svg>'
     page = SITE.read_text(encoding='utf-8')
     new_page = re.sub(r'(<!-- locomotive: [^>]*-->).*?(?=<!-- end of locomotive -->)', lambda m: m[1] + loco, page, count=1, flags=re.S)
+    # the icons of DUPLO, City and other trains
+    kinds = re.findall(r"^  (duplo|city|other): '<svg class=\"kind\" viewBox=\"([^\"]*)\"[^>]*>(.*)</svg>',?$", new, flags=re.M)
+    symbols = '<svg hidden>' + ''.join(f'<symbol id="kind-{k}" viewBox="{v}">{art}</symbol>' for k, v, art in kinds) + '</svg>'
+    new_page = re.sub(r'(<!-- kinds: [^>]*-->).*?(?=<!-- end of kinds -->)', lambda m: m[1] + symbols, new_page, count=1, flags=re.S)
     if '--check' in sys.argv:
         sys.exit(0 if new == html and new_page == page else 'site/play/index.html or site/index.html is out of date, run python tools/drawings.py')
     APP.write_text(new, encoding='utf-8')
