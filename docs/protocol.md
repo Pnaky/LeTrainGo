@@ -43,7 +43,7 @@ With two motors the app sends the power to both ports, one message after the oth
 
 ## Remote control 88010
 
-It has the same service and messages as a hub and calls itself *Handset* in the list of devices. The bytes come from the source code of [node-poweredup](https://github.com/nathankellenicki/node-poweredup), nobody has tried them on a real remote with this app yet.
+It has the same service and messages as a hub and calls itself *Handset* in the list of devices. The bytes come from the source code of [node-poweredup](https://github.com/nathankellenicki/node-poweredup). A real remote works with this app.
 
 | Bytes | Meaning |
 |---|---|
@@ -57,3 +57,33 @@ A remote that is on also looks for hubs by itself. Connect the trains first, a h
 ## Queue
 
 The browser allows only one write at a time per hub, so the app keeps a queue for each train.
+
+## DUPLO trains
+
+Sets 10874 and 10875 (2018) speak the same protocol and have everything built in. The bytes below come from the source code of [legoino](https://github.com/corneliusmunz/legoino), [node-poweredup](https://github.com/nathankellenicki/node-poweredup) and [duplo-train](https://github.com/wotzlaff/duplo-train). A real train 10874 with firmware 1.6 accepted the commands for the motor, light and sounds 5, 7, 9 and 10.
+
+| Port | Type | Part |
+|---|---|---|
+| `00` | 41 | Motor, the same command as above. `127` is never sent, its effect on this motor is not known. |
+| `01` | 42 | Speaker |
+| `11` | 23 | Light in front, color index 0 to 10 |
+| `12` | 43 | Color sensor under the train |
+| `13` | 44 | Speedometer |
+| `14` | 20 | Voltage, not used |
+
+| Bytes | Meaning |
+|---|---|
+| `41 01 01 01 00 00 00 01`, then `81 01 11 51 01 sound` | Play a sound: 3 brakes, 5 departure, 7 water, 9 horn, 10 steam |
+| `41 13 00 01 00 00 00 01` | Report the speed of the wheels, `45 13 low high`, signed |
+| `41 12 01 01 00 00 00 01` | Report the colored bricks on the track, `45 12 color`: 3 blue, 5 green, 7 yellow, 9 red, 10 white, `ff` none |
+| `41 11 00 01 00 00 00 00`, then `81 11 11 51 00 color` | Light |
+
+- A train is recognized as DUPLO by these types (the light only on port `11`, the remote control 88010 has the same type on `34`), and the ports are taken from the messages `04`.
+- That train told its MAC address, before the messages `04` about its parts, so the app waits for them. If a train does not tell the address, the app uses the id the browser gave to the device.
+- It also reports the signal, its name (Train Base) and the battery. The battery falls under load (99 % standing, 87 % at full speed, then 99 % again), so the app shows only the value of a standing train.
+- The train may stop by itself and sends no message about it. The app sees it by the speedometer and stops too.
+- Below a power of about 25 the train does not move, and above 60 it gets only a little faster. The wheels reported 130 at power 33, 161 at 40, 195 at 48, 237 at 63, 255 at 85 and 272 at 100. The app has a table (`DUPLO_POWER`) that makes every step on the slider add the same speed.
+- While the app is connected, the train does nothing on the colored bricks by itself. The app plays the horn on yellow, stops for three seconds and plays the water on blue, switches the light on white, stops on red and turns back on green. The colors and their mode come from [sharpbrick/powered-up](https://github.com/sharpbrick/powered-up). A real train reported each color once for every pass over a brick.
+- One sound cuts off another ([duplo-train](https://github.com/wotzlaff/duplo-train) says it too), so the train leaves the water without the departure sound. Sound 7 lasts about a second. It seems that the train also ends a sound soon after its wheels stop, therefore the app brakes 0.3 s after the water began.
+- One author saw the train miss a command from time to time, so the app sends the last speed three times.
+- Trains 10427 and 10428 (2025) want pairing with the phone and have the motor on port `32`, the hub light of a City hub. The app sends no colors there. Their horn and lights work differently and are not supported.

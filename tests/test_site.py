@@ -117,7 +117,7 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     assert listed == set(re.findall(r'\b(?:60|71|10)\d{3}\b', notes))
     assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/-]*)', notes))
     page.goto(url + 'play/')
-    assert listed == set(page.evaluate('SETS.map((x) => x.num)'))
+    assert listed == set(page.evaluate('SETS.filter((x) => !x.duplo).map((x) => x.num)'))
     page.close()
 
 

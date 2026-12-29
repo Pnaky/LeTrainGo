@@ -12,6 +12,8 @@ import pathlib
 import re
 import sys
 
+import duplo
+
 APP = pathlib.Path(__file__).parent.parent / 'site' / 'play' / 'index.html'
 SITE = APP.parent.parent / 'index.html'
 # light body, windows, chassis, metal, headlights
@@ -117,7 +119,10 @@ SETS = [
     ('polarni', '60470', polar, 254, 172),
     ('policejni', '60508', police, 255, 144),
     ('krokodyl', '10277', crocodile, 212, 212),
+    ('duploparni', '10874', duplo.steam, 258, 206),
+    ('duplonakladni', '10875', duplo.cargo, 261, 156),
 ]
+DUPLO = {'10874', '10875'}  # offered only for DUPLO trains, not on the website yet
 
 # The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
@@ -138,7 +143,7 @@ def main():
     rows = []
     for i, num, art, x, middle in SETS:
         wagons, loco = art('{c}')
-        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), 'loco': loco_view(i, x), 'view': VIEW, 'card': f'{middle - 186} -9 372 66', 'wagons': compact(wagons), 'art': compact(loco)})
+        rows.append({'id': i, 'num': num, **({'reversed': True} if num in REVERSED else {}), **({'duplo': True} if num in DUPLO else {}), 'loco': loco_view(i, x), 'view': VIEW, 'card': f'{middle - 186} -9 372 66', 'wagons': compact(wagons), 'art': compact(loco)})
     block = 'const SETS = [\n' + ',\n'.join('  ' + json.dumps(r, ensure_ascii=False) for r in rows) + '\n];'
     html = APP.read_text(encoding='utf-8')
     new = re.sub(r'const SETS = \[\n.*?\n\];', lambda _: block, html, count=1, flags=re.S)
@@ -155,6 +160,7 @@ def main():
     folder = APP.parent.parent / 'img' / 'sets'
     folder.mkdir(exist_ok=True)
     for r in rows: # the same pictures for the website, in the colors of the sets
+        if r['num'] in DUPLO: continue
         c = COLORS[r['num']]
         svg = paint(r['wagons'] + r['art'], c)
         (folder / (r['num'] + '.svg')).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{VIEW}">{svg}</svg>\n', encoding='utf-8')

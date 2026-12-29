@@ -7,7 +7,7 @@ Key facts:
 - The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows, macOS and ChromeOS. After the first start it works offline.
 - iPhone and iPad cannot connect trains, because browsers there cannot use Bluetooth. They can join a game of a phone that has the trains.
 - Play together (from version 1.8.0): up to eight more phones or tablets join with a QR code or a number at https://letraingo.app/join and drive trains connected to the main phone. It needs the internet, not the same Wi-Fi. Children have big buttons, adults the usual control. The messages pass through a server at Cloudflare that does not store them. A phone with Bluetooth that joined can add trains connected to it, at most eight trains in a game.
-- The LEGO remote control 88010 connects to the app and drives any of its trains: left buttons speed and stop, right buttons another train and stop all. Not tested with a real remote yet.
+- The LEGO remote control 88010 connects to the app and drives any of its trains: left buttons speed and stop, right buttons another train and stop all.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared), 9 V and DUPLO trains are not supported.
 - Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.

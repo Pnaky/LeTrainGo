@@ -153,7 +153,7 @@ def test_held_train_is_stopped_and_free_train_is_not(start):
     assert powers(page, 1)[-1] == 40
     page.evaluate('fake.stall = 1')
     page.wait_for_function("document.querySelector('.stuck')", timeout=4000)
-    assert powers(page, 1)[-1] == 0
+    page.wait_for_function("fake.log.filter(x => x.power !== null).pop().power === 0", timeout=1000)  # the command goes out a moment after the mark
 
 
 def test_weak_signal_warns_and_never_stops_the_train(start):
@@ -827,7 +827,7 @@ def test_every_train_has_a_name_and_a_drawing(start):
         assert page.evaluate("(l) => SETS.every((x) => (TEXT[l]['set_' + x.id] ?? TEXT.en['set_' + x.id]) && x.art.includes('{c}'))", lang)
     long = page.evaluate("Object.values(TEXT).flatMap((t) => SETS.map((x) => t['set_' + x.id] ?? '')).filter((name) => name.length > 10)")
     assert long == []  # it is also the name on the card, longer ones do not fit there
-    assert {'60470', '60508', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511'} == set(page.evaluate('SETS.map((x) => x.num)'))
+    assert {'60470', '60508', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511', '10874', '10875'} == set(page.evaluate('SETS.map((x) => x.num)'))
 
 
 # --- finding a train, two motors, the end of the play and the child mode ---
@@ -947,7 +947,7 @@ def test_play_ends_and_an_adult_can_add_five_minutes(start):
     page.click('#play')
     page.locator('#ends button', has_text='20').click()
     page.click('#playbox .closer')
-    assert page.inner_text('#summary') == 'Zbývá 20 min'
+    assert page.get_attribute('#summary', 'title') == 'Zbývá 20 min'
     pass_time(page, 18.2)
     page.wait_for_selector('#summary.soon')
     page.wait_for_function("document.getElementById('msg').textContent === 'Za dvě minuty končíme.'")
@@ -969,11 +969,11 @@ def test_play_ends_and_an_adult_can_add_five_minutes(start):
     page.mouse.down()
     page.wait_for_selector('#sleep', state='hidden')
     page.mouse.up()
-    assert page.inner_text('#summary') == 'Zbývá 5 min'
+    assert page.get_attribute('#summary', 'title') == 'Zbývá 5 min'
     page.click('#play')
     page.locator('#ends button').first.click()
     page.click('#playbox .closer')
-    assert page.inner_text('#summary') == 'V pohybu 0 z 2'
+    assert page.get_attribute('#summary', 'title') == 'V pohybu 0 z 2'
 
 
 def test_trains_are_awake_the_next_day(start):
@@ -981,7 +981,7 @@ def test_trains_are_awake_the_next_day(start):
     page.evaluate("localStorage.setItem('vlaky-end', JSON.stringify({ at: Date.now() - 24 * 3600000, minutes: 20 }))")
     page.reload()
     page.wait_for_timeout(500)
-    assert not page.locator('#sleep').is_visible() and page.inner_text('#summary') == 'V pohybu 0 z 1'
+    assert not page.locator('#sleep').is_visible() and page.get_attribute('#summary', 'title') == 'V pohybu 0 z 1'
 
 
 def test_child_mode_has_three_speeds_and_no_settings(start):
