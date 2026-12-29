@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-30, icon
+
+- A square PNG icon instead of the SVG logo in the header of all pages, in a format and size that Google Search supports
+
 ## Website – 2026-12-29, DUPLO
 
 - A guide in English and Czech about driving the DUPLO trains 10874 and 10875 from a phone, with the official app compared
