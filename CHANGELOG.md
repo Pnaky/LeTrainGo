@@ -7,6 +7,14 @@
 - **Add a train from this phone:** a phone with Bluetooth that joined a game connects its own trains to it. They appear on the main phone and anybody can drive them. There may be eight trains in a game, so not all of them have to connect to one phone. Tested only with simulated hubs so far
 - Trains connected to a phone that joined stop when that phone turns its screen off or does not hear from the main phone for ten seconds
 
+## Website – 2026-12-29, other brands
+
+- The home page recommends NoppenExpress to people with hubs of other brands
+
+## 1.8.2 – 2026-12-29
+
+- *Help with development* also counts how often phones play together and how many of them join. Only the phone with the trains sends it, only with consent and only as daily sums
+
 ## 1.8.1 – 2026-12-29
 
 - *Help with development* also counts whether child mode and the end of play are used. The text under the question says so. Still only with consent and only as daily sums

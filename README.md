@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.8.1-FF7A00" alt="Version 1.8.1"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.8.2-FF7A00" alt="Version 1.8.2"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -129,7 +129,7 @@ When the app opens, it lets the counter know. The counter stores only sums per d
 
 While more phones play together, the names, drawings, speeds and batteries of the trains and the chosen characters pass through that server. It only passes them on. Until the game ends it keeps a random key of the game and anonymous marks of the phones that were removed from it. Photos are not sent.
 
-After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether child mode and the end of play were used, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
+After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether child mode and the end of play were used, whether more phones played together and how many, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
 
 The website letraingo.app counts visits with Google Analytics, but only after the visitor allows it. Without consent nothing is loaded from Google.
 
