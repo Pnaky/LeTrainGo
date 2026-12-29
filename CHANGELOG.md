@@ -1,5 +1,11 @@
 # Changelog
 
+## Website – 2026-12-29, DUPLO
+
+- A guide in English and Czech about driving the DUPLO trains 10874 and 10875 from a phone, with the official app compared
+- The title, the description and the heading of the home page mention DUPLO in all languages
+- In the part about DUPLO both locomotives and their labels are in view from the start, and a label stays in view as long as its train does
+
 ## Website – 2026-12-29, video
 
 - The home page shows a two-minute video of the app, in Czech on the Czech page and in English on the others. The YouTube player loads only after a click, the privacy text says so

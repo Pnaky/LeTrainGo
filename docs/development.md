@@ -10,7 +10,7 @@
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
 | `site/story`, `site/pribeh` | The article about how it was made, in English and Czech. Written by hand, the pictures and styles are in `site/story` |
-| `site/multiple-trains`, `site/train-not-connecting` | Guides in English, in Czech `site/vice-vlaku-najednou` and `site/vlak-se-nepripoji`. Written by hand like the article, the addresses are in `ARTICLES` in `tools/languages.py` |
+| `site/multiple-trains`, `site/duplo-train`, `site/train-not-connecting` | Guides in English, in Czech `site/vice-vlaku-najednou`, `site/vlak-duplo` and `site/vlak-se-nepripoji`. Written by hand like the article, the addresses are in `ARTICLES` in `tools/languages.py` |
 | `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets, a test compares them |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |

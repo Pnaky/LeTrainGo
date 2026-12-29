@@ -128,6 +128,25 @@ def test_trains_in_the_part_about_duplo_stay_below_the_text(browser, url, width)
     page.close()
 
 
+@pytest.mark.parametrize('width', [340, 390, 768, 1337, 1920])
+def test_both_trains_and_their_labels_are_in_view(browser, url, width):
+    look = """() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; };
+      return ['big', 'small'].map((n) => { const t = document.querySelector('.ride.' + n); return { train: box(t), label: box(t.querySelector('.chip')) }; }); }"""
+    page = browser.new_page(viewport={'width': width, 'height': 860}, locale='en-US', reduced_motion='reduce')
+    page.goto(url)
+    page.locator('#yard').scroll_into_view_if_needed()
+    page.wait_for_timeout(200)
+    duplo, city = page.evaluate(look)
+    assert all(0 <= t['label'][0] and t['label'][1] <= width and width * .4 < t['train'][1] <= width for t in (duplo, city))
+    assert duplo['label'][1] < city['label'][0] and duplo['train'][1] < city['train'][1] - 150  # the locomotive of the other train is not hidden
+    for _ in range(5):
+        page.click('#pad88 [value="1"]')  # DUPLO alone, all the way out of the view
+    page.wait_for_function("""(width) => { const t = document.querySelector('.ride.big'), b = t.getBoundingClientRect(), c = t.querySelector('.chip').getBoundingClientRect();
+      if (b.right > width + 20 && b.left < width - 150) return (window.seen = c.left >= 0 && c.right <= width) || 'lost'; }""", arg=width, timeout=20000)
+    assert page.evaluate('window.seen')  # the label waits at the edge for the rest of the train
+    page.close()
+
+
 def test_remote_control_on_the_page(browser, url):
     page = browser.new_page(viewport={'width': 1366, 'height': 860}, locale='cs-CZ')
     page.goto(url)

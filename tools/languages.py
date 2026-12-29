@@ -20,6 +20,7 @@ ADDRESS = 'https://letraingo.app/'
 # The articles in English and Czech, written by hand. The keys are the ids of the links in site/index.html and their texts in translations/
 ARTICLES = {'story': {'en': 'story/', 'cs': 'pribeh/'},
             'many': {'en': 'multiple-trains/', 'cs': 'vice-vlaku-najednou/'},
+            'duG': {'en': 'duplo-train/', 'cs': 'vlak-duplo/'},
             'fix': {'en': 'train-not-connecting/', 'cs': 'vlak-se-nepripoji/'}}
 LOCALES = {'en': 'en_US', 'cs': 'cs_CZ', 'pt': 'pt_BR'}  # the others are like de_DE
 
