@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-29, video
+
+- The home page shows a two-minute video of the app, in Czech on the Czech page and in English on the others. The YouTube player loads only after a click, the privacy text says so
+
 ## Website – 2026-12-29, depot
 
 - The home page and the guide about several trains introduce the depot

@@ -19,7 +19,7 @@ Key facts:
 - Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. Only DUPLO trains have sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
 - A hub accepts one connection at a time, so the official app has to be closed and the original remote stays off until the trains are connected.
-- The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees. The website uses Google Analytics only with consent.
+- The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees. The website uses Google Analytics only with consent and loads the YouTube player only after a click on the video.
 - Languages: English, Czech, German, Spanish, French, Hungarian, Polish, Portuguese.
 - Author: Jan Pňakovič. The code was written with Claude Code.
 

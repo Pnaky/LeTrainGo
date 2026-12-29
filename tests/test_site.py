@@ -327,6 +327,36 @@ def test_article(browser, url, lang, other, name):
     page.close()
 
 
+def test_video_asks_youtube_for_nothing_before_a_click(browser, url):
+    czech, english = '22MZKCF_u28', 'HpzEqhczbP0'
+    context = browser.new_context(viewport={'width': 1366, 'height': 800}, locale='cs-CZ')
+    asked = []
+    context.route(lambda u: not u.startswith(url), lambda r: (asked.append(r.request.url), r.fulfill(body='', content_type='text/html')))
+    page = context.new_page()
+    page.goto(url)
+    page.locator('#screen').scroll_into_view_if_needed()
+    page.wait_for_function("(() => { const i = document.querySelector('#watch img'); return i.complete && i.naturalWidth && i.src.endsWith('video-cs.webp'); })()")
+    assert asked == [] and page.get_attribute('#watch', 'href').endswith(czech) and page.get_attribute('#watch', 'aria-label') == 'Přehrát video'
+    page.click('#watch')
+    page.wait_for_selector('#screen iframe')
+    assert page.locator('#watch').is_hidden()
+    assert [u.split('?')[0] for u in asked] == [f'https://www.youtube-nocookie.com/embed/{czech}']
+    page.select_option('#lang', 'en')  # another video, so the picture is back
+    assert page.locator('#screen iframe').count() == 0 and page.get_attribute('#watch', 'href').endswith(english)
+    page.focus('#watch')
+    page.keyboard.press('Enter')
+    page.wait_for_selector(f'#screen iframe[src*="{english}"]')
+    page.select_option('#lang', 'de')  # the same video goes on
+    assert page.locator('#screen iframe').count() == 1
+    context.close()
+    plain = browser.new_context(java_script_enabled=False)  # a link without scripts
+    page = plain.new_page()
+    for path, video in (('', english), ('cs/', czech), ('de/', english)):
+        page.goto(url + path)
+        assert page.get_attribute('#watch', 'href') == f'https://www.youtube.com/watch?v={video}'
+    plain.close()
+
+
 def test_nothing_is_measured_without_consent(browser, url):
     context = browser.new_context(locale='en-US')
     asked = []

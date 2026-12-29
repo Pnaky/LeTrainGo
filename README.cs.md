@@ -135,7 +135,7 @@ Při hře na více telefonech jdou přes tento server jména, kresby, rychlosti 
 
 Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se použil dětský režim a konec hraní, jestli se hrálo na více telefonech a na kolika, jestli se aplikace nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
 
-Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte.
+Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte, kromě videa z YouTube na úvodní stránce, když ho návštěvník spustí.
 
 ## Jazyky
 

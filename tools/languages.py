@@ -115,8 +115,7 @@ def translate(page, code, languages):
     text = {**languages['en']['website'], **{k: v for k, v in languages[code]['website'].items() if v}}
     plain = lambda key: html.escape(text[key], quote=False)
     page = page.replace('<html lang="en">', f'<html lang="{code}">', 1)
-    for name, paths in ARTICLES.items():
-        page = re.sub(rf'(<a id="{name}" href=")[^"]*', rf'\g<1>/{paths.get(code, paths["en"])}', page)
+    page = re.sub(r'(<a id="\w+" href=")[^"]*(?=" data-en="([^"]*)" data-cs="([^"]*)")', lambda m: m[1] + m[3 if code == 'cs' else 2], page)  # the articles and the video
     page = re.sub(r'(<dd id="langs">)[^<]*', lambda m: m[1] + ', '.join(d['language'] for d in languages.values()), page)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=</\2>)', lambda m: m[1] + plain(m[3]), page)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-h="(\w+)"[^>]*>).*?(?=</\2>)', lambda m: m[1] + text[m[3]], page)
