@@ -146,6 +146,37 @@ def test_children_drive_their_trains_from_other_phones(play):
     ben.wait_for_function("document.getElementById('gready').disabled")
 
 
+def test_playing_together_is_counted_on_the_phone_with_the_trains(play, site):
+    host, ann, ben = play(guests=2)
+    site.server.received.clear()
+    for phone in (host, ann, ben):
+        phone.evaluate("setHelp(true)")
+    host.evaluate("endGame()")
+    host.evaluate("play = newPlay()")
+    open_family(host)
+    code = host.inner_text('#fcode').replace(' ', '')
+    for n, phone in enumerate((ann, ben)):
+        phone.goto(site.url + '?again#' + code)
+        phone.locator('.avatars button').nth(n).click()
+        phone.wait_for_selector('.gtrains')
+    host.wait_for_function("play.guests === 2")
+    ben.reload()  # the same phone again, not another one
+    ben.wait_for_selector('.gtrains')
+    host.click('#family .closer')
+    host.evaluate("openFamily()")  # the game goes on, not a new one
+    host.click('#family .closer')
+    take(ann, 0)
+    ann.click('#gfwd')
+    host.wait_for_function("trains[0].speed > 0 && !!trains[0].ride")
+    hide = "Object.defineProperty(document, 'hidden', { value: true, configurable: true }), document.dispatchEvent(new Event('visibilitychange')), delete document.hidden"
+    for phone in (ann, ben, host):
+        phone.evaluate(hide)
+    host.wait_for_timeout(500)
+    [sent] = [json.loads(x) for x in site.server.received]  # the other phones send nothing
+    assert sent['guests'] == 2 and sent['kid'] is False
+    assert sent['counts'] == {'together started': 1, 'guest joined': 2, 'go': 1, 'stop hidden': 1}
+
+
 def test_a_child_drives_more_trains(play):
     host, ann = play(trains=4)
     choose(ann, 0, 2)
