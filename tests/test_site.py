@@ -137,6 +137,31 @@ def test_remote_control_on_the_page(browser, url):
     page.close()
 
 
+@pytest.mark.parametrize('width', [1141, 1366])
+def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 800}, locale='de-DE')  # the longest names in the menu
+    page.goto(url)
+    page.add_style_tag(content='html{scroll-behavior:auto!important}')
+    look = lambda: page.evaluate("""() => {
+      const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left, y: b.top, right: b.right, w: b.width }; };
+      return { small: box('#home img'), big: box('.corner .home img'), menu: box('nav a'), head: box('header').y };
+    }""")
+    start = look()
+    assert all(start['small'][k] == pytest.approx(start['big'][k], abs=1) for k in 'xyw')  # it starts exactly on the big one
+    for way in range(0, 260, 20):
+        page.evaluate('(y) => scrollTo(0, y)', way)
+        page.wait_for_timeout(60)
+        now = look()
+        assert now['menu']['x'] == pytest.approx(start['menu']['x'], abs=1) and now['head'] == 0
+        assert now['small']['y'] > 42 or now['small']['right'] < now['menu']['x'], way
+    page.evaluate('scrollTo(0, 2000)')
+    page.wait_for_function("document.querySelector('#home img').getBoundingClientRect().width < 95")
+    page.click('#home')
+    page.wait_for_function('scrollY === 0')
+    assert page.url == url + 'de/'
+    page.close()
+
+
 def test_news_start_with_the_version_of_the_app():
     app, page = ((SITE / name).read_text(encoding='utf-8') for name in ('play/index.html', 'index.html'))
     version = re.search(r"const VERSION = '(\d+\.\d+)", app)[1]

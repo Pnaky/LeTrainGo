@@ -68,6 +68,10 @@ h3{font-size:20px;font-weight:700;line-height:1.3}
 <body>
 <style>
 header{background:var(--ink);color:#fff;position:relative;z-index:3}
+/* the logo moves from the first picture into the header, which stays at the top. The menu leaves room for it from the beginning */
+header .home{flex:none;display:none;width:90px;height:65px;border-radius:8px}header .home img{width:280px;max-width:none;transform-origin:0 0;transform:scale(.3214);will-change:transform} /* the picture is big and gets smaller, so it stays sharp */
+.corner .home{grid-row:span 2;border-radius:16px}.corner .home img{width:clamp(190px,17.5vw,280px)}
+@media(min-width:821px){header{position:sticky;top:0;z-index:8}html{scroll-padding-top:76px}header .home{display:block;margin-block:5px -10px}header .name{display:none!important}.flying .corner .home{visibility:hidden}.js header .home:not(.on){visibility:hidden}}
 header .in{display:flex;align-items:center;gap:28px;min-height:60px;max-width:1500px}
 header nav{display:flex;gap:30px;margin-right:auto}header nav a{color:#fff;font-weight:700;font-size:16px;text-decoration:none;padding:16px 0 13px;border-bottom:4px solid transparent}header nav a:hover{border-color:var(--orange);color:var(--yellow)}
 header .name{display:none;font-weight:900;font-style:italic;font-size:21px;color:#fff;text-decoration:none;margin-right:auto}
@@ -79,7 +83,6 @@ header .name{display:none;font-weight:900;font-style:italic;font-size:21px;color
 .front{position:relative;background:#a8cbe4;overflow:hidden;height:clamp(600px,calc(100svh - 60px),860px)}
 .front .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0% 46%}
 .corner{position:absolute;z-index:2;left:0;top:0;color:#fff;padding:12px 96px 18px max(3.6vw,20px);width:min(66%,960px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 34px;align-items:center;background:var(--blue);clip-path:polygon(0 0,100% 0,calc(100% - 30px) 52%,calc(100% - 4px) 52%,calc(100% - 34px) 100%,0 100%)}
-.corner img{width:clamp(190px,17.5vw,280px);grid-row:span 2}
 .corner h1{font-size:clamp(23px,2.35vw,35px);font-weight:900;line-height:1.12;letter-spacing:-.01em;align-self:end;text-wrap:balance}
 .corner .go{margin-top:18px;justify-self:start;align-self:start}
 .band{position:absolute;right:0;bottom:0;display:flex;padding-left:40px;filter:drop-shadow(0 6px 14px rgba(0,20,50,.3))}
@@ -89,12 +92,12 @@ header .name{display:none;font-weight:900;font-style:italic;font-size:21px;color
 .band dt{font-size:27px;font-weight:900;font-style:italic;line-height:1.15}.band dd{font-size:14.500px;font-weight:700;line-height:1.3}
 .bar{display:none}
 @media(max-width:1240px){header .in{gap:18px}header nav{gap:18px}header nav a{font-size:15px;white-space:nowrap}}
-@media(max-width:1020px){header nav{display:none}header .name{display:block}}
+@media(max-width:1140px){header nav{display:none}header .name{display:block}header .home{margin-right:auto}}
 @media(max-width:820px){
 header .in{min-height:56px;gap:16px}
 .front{height:auto;display:flex;flex-direction:column;background:var(--blue)}
 .corner{position:relative;width:auto;clip-path:none;padding:18px 20px 26px;grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
-.corner img{width:min(74%,300px);grid-row:auto}.corner h1{font-size:clamp(22px,6.1vw,31px);margin-top:14px}.corner .go{justify-self:stretch}
+.corner .home{grid-row:auto;width:min(74%,300px)}.corner .home img{width:100%}.corner h1{font-size:clamp(22px,6.1vw,31px);margin-top:14px}.corner .go{justify-self:stretch}
 .front .shot{position:static;height:auto;aspect-ratio:1.12;object-position:6% 100%;border-top:5px solid var(--ink)}
 .band{position:static;padding:0;display:grid;grid-template-columns:1fr 1fr;filter:none}.band div,.band div:nth-child(4){transform:none;padding:12px 20px;margin:0;border-left:0}.band div>*{transform:none}
 .bar{display:block;position:fixed;z-index:9;inset:auto 0 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ink);transform:translateY(110%);transition:transform .2s;visibility:hidden}
@@ -103,12 +106,13 @@ header .in{min-height:56px;gap:16px}
 </style>
 <header id="top"><div class="in">
 <a class="name" href="#top">Le Train Go</a>
+<a class="home" id="home" href="#top" tabindex="-1" aria-hidden="true"><img src="/img/logo.svg" width="330" height="238" alt=""></a>
 <nav><a href="#duplo">DUPLO</a><a href="#together" data-t="tgH">Play together</a><a href="#features" data-t="nF">Features</a><a href="#sets" data-t="nS">Supported trains</a><a href="#start" data-t="nB">Getting started</a><a href="#data" data-t="nD">Specifications</a></nav>
 <a class="gh" data-repo hidden href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
 <label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.500 9h19M2.500 15h19M12 2c-5.500 5-5.500 15 0 20 5.500-5 5.500-15 0-20Z"/></svg><select id="lang" aria-label="Language"></select></label>
 </div></header>
 <section class="front">
-<div class="corner"><img src="/img/logo.svg" width="330" height="238" alt="Le Train Go"><h1 data-t="lead">Control LEGO® Powered Up trains from your phone or tablet</h1><div class="cta"><a class="go" href="/play/" data-t="open">Play</a><a href="#duplo" data-t="duB">New: DUPLO and the remote control</a></div></div>
+<div class="corner"><a class="home" href="#top"><img src="/img/logo.svg" width="330" height="238" alt="Le Train Go"></a><h1 data-t="lead">Control LEGO® Powered Up trains from your phone or tablet</h1><div class="cta"><a class="go" href="/play/" data-t="open">Play</a><a href="#duplo" data-t="duB">New: DUPLO and the remote control</a></div></div>
 <img class="shot" src="/img/hero.webp" width="1920" height="1240" alt="A red brick-built freight locomotive with containers in a yard, next to a forklift" data-alt="heroAlt" fetchpriority="high">
 <dl class="band">
 <div><dt>1–6</dt><dd data-t="i1">trains at the same time</dd><dd data-t="i1x">experimental: up to 8</dd></div>
@@ -610,6 +614,38 @@ el('wait').addEventListener('click', () => { touched = true; if (station) drive(
 el('light').addEventListener('click', () => { stage.dataset.light = el('light').dataset.level = NEXT_LIGHT[el('light').dataset.level]; });
 new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen && !touched && !calm) { touched = true; set(30); } run(); }, { threshold: .3 }).observe(stage);
 draw();
+// The logo flies from the first picture into the header while the page scrolls. A click takes you home, to the top of the page
+{
+  const home = el('home'), small = home.firstElementChild, big = document.querySelector('.corner .home img'), wide = matchMedia('(min-width:821px)');
+  let from = null, to = null, asked = false;
+  const measureLogo = () => {
+    const a = big.getBoundingClientRect(), b = home.getBoundingClientRect(), head = el('top').getBoundingClientRect().top;
+    from = { x: a.left, y: a.top + scrollY, w: a.width };
+    to = { x: b.left, y: b.top - head, w: b.width };
+    fly();
+  };
+  const fly = () => {
+    asked = false;
+    const way = Math.min(1, Math.max(0, scrollY / (from.y - to.y + 60))), there = way === 1, on = wide.matches && (calm ? there : true);
+    document.documentElement.classList.toggle('flying', on);
+    home.classList.toggle('on', on);
+    home.tabIndex = there ? 0 : -1; home.toggleAttribute('aria-hidden', false); if (!there) home.setAttribute('aria-hidden', 'true');
+    small.alt = there ? 'Le Train Go' : '';
+    if (!on || there) { small.style.transform = ''; return; }
+    const less = Math.min(1, way / .65), size = from.w + (to.w - from.w) * less, x = from.x + (to.x - from.x) * less, y = from.y + (to.y - from.y) * way;
+    small.style.transform = `translate(${x - to.x}px,${y - to.y}px) scale(${size / small.offsetWidth})`;
+  };
+  document.documentElement.classList.add('js');
+  addEventListener('scroll', () => { if (!asked) { asked = true; requestAnimationFrame(fly); } }, { passive: true });
+  new ResizeObserver(measureLogo).observe(document.querySelector('.corner'));
+  addEventListener('resize', measureLogo);
+  all('[href="#top"]').forEach((a) => a.addEventListener('click', (e) => { // without #top in the address
+    e.preventDefault();
+    history.replaceState(null, '', location.pathname + location.search);
+    scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  }));
+}
+
 // DUPLO and a City train, driven by the remote control in the picture. The buttons do the same as in the app, see press() there
 {
   const yard = el('yard'), pad = el('pad88'), says = yard.querySelector('.says'), beam = yard.querySelector('.beam'), bricks = [...yard.querySelectorAll('.brick')];
