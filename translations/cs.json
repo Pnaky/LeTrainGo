@@ -223,6 +223,7 @@
     "again": "Nepovedlo se. Zapněte hub a klepněte znovu.",
     "connectFailed": "Připojení se nezdařilo: {error}",
     "noAnswer": "hub neodpověděl",
+    "hubGone": "hub se odpojil",
     "auto": "Samočinné připojení: {status}",
     "autoOff": "Chrome si vlaky nepamatuje. Postup najdete v Nastavení.",
     "autoUnknown": "Chrome si pamatuje zařízení: {n}, tento vlak mezi nimi není. Připojte ho jednou ručně.",

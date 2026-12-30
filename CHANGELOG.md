@@ -1,5 +1,12 @@
 # Changelog
 
+## Not released yet
+
+- Connecting: a hub that does not answer is asked once more, and the app waits for it 6 seconds instead of 4
+- When connecting fails, the app disconnects from the hub, so it does not stay taken without a card
+- A hub turned off while connecting is told at once
+- The counter tells these two reasons apart: `NoAnswer` and `HubGone`, until now both were `Error`
+
 ## Website – 2026-12-30, a more authentic DUPLO train
 
 - The big-brick train on the home page and in the blog looks like a real toy: an engine moulded in one piece, a carriage and a tipper. It no longer has a face

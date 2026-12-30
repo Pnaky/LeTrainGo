@@ -223,6 +223,7 @@
     "again": "Nem sikerült. Kapcsold be a hubot, és koppints újra.",
     "connectFailed": "Nem sikerült csatlakozni: {error}",
     "noAnswer": "a hub nem válaszolt",
+    "hubGone": "a hub lecsatlakozott",
     "auto": "Automatikus csatlakozás: {status}",
     "autoOff": "A Chrome nem jegyzi meg a vonatokat. A lépéseket a Beállításokban találod.",
     "autoUnknown": "A Chrome {n} eszközre emlékszik, de erre a vonatra nem. Csatlakoztasd egyszer kézzel.",

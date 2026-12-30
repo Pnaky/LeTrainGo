@@ -223,6 +223,7 @@
     "again": "Não deu certo. Ligue o hub e toque de novo.",
     "connectFailed": "Não foi possível conectar: {error}",
     "noAnswer": "o hub não respondeu",
+    "hubGone": "o hub se desconectou",
     "auto": "Conexão automática: {status}",
     "autoOff": "O Chrome não lembra dos trens. Veja os passos em Configurações.",
     "autoUnknown": "O Chrome lembra de {n} aparelhos, mas não deste trem. Conecte-o uma vez manualmente.",

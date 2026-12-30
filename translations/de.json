@@ -223,6 +223,7 @@
     "again": "Das hat nicht geklappt. Schalte den Hub ein und tippe noch einmal.",
     "connectFailed": "Verbindung fehlgeschlagen: {error}",
     "noAnswer": "der Hub hat nicht geantwortet",
+    "hubGone": "der Hub hat die Verbindung getrennt",
     "auto": "Automatische Verbindung: {status}",
     "autoOff": "Chrome merkt sich die Züge nicht. Die Schritte findest du in den Einstellungen.",
     "autoUnknown": "Chrome kennt {n} Geräte, aber nicht diesen Zug. Verbinde ihn einmal von Hand.",

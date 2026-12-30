@@ -223,6 +223,7 @@
     "again": "Nie udało się. Włącz hub i dotknij jeszcze raz.",
     "connectFailed": "Nie udało się połączyć: {error}",
     "noAnswer": "hub nie odpowiedział",
+    "hubGone": "hub się rozłączył",
     "auto": "Automatyczne łączenie: {status}",
     "autoOff": "Chrome nie pamięta pociągów. Instrukcję znajdziesz w Ustawieniach.",
     "autoUnknown": "Chrome pamięta urządzenia: {n}, ale nie ten pociąg. Połącz go raz ręcznie.",

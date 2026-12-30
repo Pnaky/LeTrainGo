@@ -223,6 +223,7 @@
     "again": "That did not work. Turn the hub on and tap again.",
     "connectFailed": "Could not connect: {error}",
     "noAnswer": "the hub did not answer",
+    "hubGone": "the hub disconnected",
     "auto": "Automatic connection: {status}",
     "autoOff": "Chrome does not remember the trains. See Settings for the steps.",
     "autoUnknown": "Chrome remembers {n} devices, but not this train. Connect it once by hand.",

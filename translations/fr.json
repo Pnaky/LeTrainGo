@@ -223,6 +223,7 @@
     "again": "Échec. Allumez le hub et touchez à nouveau.",
     "connectFailed": "Connexion impossible : {error}",
     "noAnswer": "le hub n’a pas répondu",
+    "hubGone": "le hub s’est déconnecté",
     "auto": "Connexion automatique : {status}",
     "autoOff": "Chrome ne mémorise pas les trains. La marche à suivre est dans les Réglages.",
     "autoUnknown": "Chrome mémorise {n} appareils, mais pas ce train. Connectez-le une fois à la main.",

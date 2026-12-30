@@ -254,3 +254,66 @@ def test_a_copy_from_a_disk_only_shows_the_question(start, site):
     page.wait_for_timeout(300)
     assert page.evaluate("[play, localStorage.getItem('vlaky-unsent')]") == [None, None]
     assert site.server.opened == site.server.received == []
+
+
+def choose_hub(page, meanwhile=''):
+    """Chooses hub 3, which does not tell its address, and says how long it took until the app gave up or connected it."""
+    page.evaluate('setHelp(true)')
+    page.evaluate('fake.pick = 3; fake.silent = [3]')
+    return page.evaluate('async () => { const begun = Date.now(); ' + meanwhile + '; await connectTrain(null); return Date.now() - begun; }')
+
+
+def connected(page, n=3):
+    return page.evaluate('n => fake.devices[n].gatt.connected', n)
+
+
+def failures(page):
+    return {k: v for k, v in page.evaluate('play.counts').items() if k.startswith('connect')}
+
+
+def test_hub_that_does_not_answer_is_let_go(start):
+    page = start()
+    assert 5500 < choose_hub(page) < 8000
+    assert page.locator('#msg').text_content() == 'Připojení se nezdařilo: hub neodpověděl'
+    assert failures(page) == {'connect failed NoAnswer': 1}
+    assert page.evaluate('fake.log.filter(x => x.m[0] === 1 && x.m[1] === 0x0d).length') == 2
+    assert not connected(page) and page.evaluate('trains.length') == 0
+    page.evaluate('fake.silent = []; void connectTrain(null)')
+    page.wait_for_selector('.card:not(.offline)')
+    assert connected(page)
+
+
+def test_hub_that_missed_the_question_is_asked_again(start):
+    page = start()
+    assert choose_hub(page, 'setTimeout(() => { fake.silent = []; }, 700)') < 3000
+    assert connected(page) and page.evaluate('trains.length') == 1
+    assert failures(page) == {'connect': 1}
+    page.wait_for_timeout(5000)  # nothing is left of the waiting
+    assert connected(page) and failures(page) == {'connect': 1}
+    assert page.evaluate('fake.log.filter(x => x.m[0] === 1 && x.m[1] === 0x0d).length') == 2
+
+
+def test_hub_with_a_late_answer_is_connected(start):
+    page = start()
+    choose_hub(page, 'setTimeout(() => fake.emit[3]([11, 0, 1, 0x0d, 6, 1, 2, 3, 4, 5, 3]), 4600)')
+    assert connected(page) and page.evaluate('trains.length') == 1
+    assert failures(page) == {'connect': 1}
+
+
+def test_hub_turned_off_while_connecting_is_told_at_once(start):
+    page = start()
+    assert choose_hub(page, 'setTimeout(() => fake.button(3), 300)') < 1500
+    assert page.locator('#msg').text_content() == 'Připojení se nezdařilo: hub se odpojil'
+    assert failures(page) == {'connect failed HubGone': 1}
+    assert page.evaluate('trains.length') == 0
+
+
+def test_running_train_chosen_again_is_not_disconnected(start):
+    page = start()
+    page.evaluate('fake.pick = 3')
+    page.evaluate('connectTrain(null)')
+    page.locator('#sets .setrow').last.click()
+    page.click('#done')
+    choose_hub(page)
+    assert failures(page)['connect failed NoAnswer'] == 1
+    assert connected(page) and page.evaluate('trains[0].connected')

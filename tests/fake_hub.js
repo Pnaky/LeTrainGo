@@ -38,7 +38,7 @@
     } };
     const emit = (bytes) => channel.oncharacteristicvaluechanged && channel.oncharacteristicvaluechanged({ target: { value: new DataView(new Uint8Array(bytes).buffer) } });
     fake.emit[n] = emit;
-    const drop = () => { if (!up) return; up = false; power = 0; clearInterval(timer); if (d.ongattserverdisconnected) d.ongattserverdisconnected(); };
+    const drop = () => { if (!up) return; up = false; power = 0; clearInterval(timer); if (d.ongattserverdisconnected) d.ongattserverdisconnected(); d.dispatchEvent(new Event('gattserverdisconnected')); };
     channel.writeValueWithResponse = async (data) => {
       if (!up) throw new Error('disconnected');
       const m = [...data];
@@ -66,6 +66,7 @@
     };
     d.id = 'device-' + n;
     d.gatt = {
+      get connected() { return up; },
       connect: async () => { await new Promise((r) => setTimeout(r, 10)); if (!fake.on[n]) throw new Error('out of range'); up = true; return { getPrimaryService: async () => ({ getCharacteristic: async () => channel }) }; },
       disconnect: drop
     };
