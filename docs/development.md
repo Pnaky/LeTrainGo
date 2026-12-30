@@ -59,7 +59,7 @@ Running apps read `VERSION` from the server when they open, when they return fro
 
 ## Publishing
 
-The workflow publishes the `site` folder with GitHub Pages: the website at `/`, the app at `/play/`.
+The workflow publishes the `site` folder with GitHub Pages: the website at `/`, the app at `/play/`. Before that it runs the tests in four parts at the same time: the website, the app, the kinds of trains with the depot, and playing together with the remote control. Nothing is published unless all of them pass. Add a new file with tests to one of the parts in `.github/workflows/test-and-publish.yml`.
 
 1. *Settings → Pages → Source*: **GitHub Actions**.
 2. For your own domain, enter it in *Settings → Pages → Custom domain*. Verify it first in the settings of your GitHub account.
