@@ -71,9 +71,23 @@ def test_summaries_are_added_up_and_shown():
     assert re.search(r'departures +28\n', text) and re.search(r'expres +2\n', text) and re.search(r'set to 20 minutes +2\n', text) and usage.report([]) == 'Nothing counted yet'
 
 
+def test_problems():
+    counts = {'connect failed NetworkError link 3': 2, 'connect failed NetworkError address 0': 1, 'connect failed Error': 1, 'error TypeError 1234': 5, 'send failed NetworkError': 1, 'save failed': 1}
+    _, out = run(send({**PLAY, 'version': '1.10.2', 'trains': 0, 'counts': counts}), send({**PLAY, 'counts': counts}), send({**PLAY, 'trains': 0, 'counts': {**counts, 'connect': 1}}),
+                 send({**PLAY, 'counts': {'error <b> 1': 1, 'error TypeError secret': 1, 'send failed a b': 1, 'connect failed Error link x': 1}}))
+    known = {'connect failed', 'connect failed at', 'app error', 'send failed', 'save failed', 'play with connect failed', 'play with app error', 'play never connected'}
+    problems = [[r for r in whats(x) if r[0] in known] for x in out]
+    assert sorted(problems[0]) == sorted([['connect failed', 'NetworkError', 2], ['connect failed at', 'NetworkError link 3', 2], ['connect failed', 'NetworkError', 1], ['connect failed at', 'NetworkError address 0', 1],
+                                          ['connect failed', 'Error', 1], ['app error', '1.10.2 TypeError 1234', 5], ['send failed', 'NetworkError', 1], ['save failed', '', 1],
+                                          ['play with connect failed', '', 1], ['play with app error', '', 1], ['play never connected', '', 1]])
+    assert all(['play never connected', '', 1] not in p for p in problems[1:3]) and problems[3] == []
+    text = usage.report([{'what': w, 'detail': d, 'n': n} for w, d, n in problems[0]])
+    assert '1.10.2 TypeError 1234' in text and 'NetworkError link 3' in text and 'settings not saved' in text
+
+
 def test_foreign_and_wrong_summaries():
     bad = {**PLAY, 'minutes': 1e9, 'kid': 'yes', 'guests': '2', 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
-    _, out = run(send(bad), send('nonsense'), send('null'), send({**PLAY, 'version': 'x'}), send('x' * 3000), send(PLAY, headers={'origin': 'https://example.com'}),
+    _, out = run(send(bad), send('nonsense'), send('null'), send({**PLAY, 'version': 'x'}), send('x' * 5000), send(PLAY, headers={'origin': 'https://example.com'}),
                  {'method': 'GET'}, send(PLAY, broken=True), send(PLAY, tired=True))
     assert [x['status'] for x in out] == [204, 400, 400, 400, 413, 403, 405, 503, 429]
     rows = whats(out[0])
@@ -87,7 +101,7 @@ def test_app_counter_and_report_know_the_same_things():
     app = (ROOT / 'site/play/index.html').read_text(encoding='utf-8')
     worker = (ROOT / 'counter/worker.mjs').read_text(encoding='utf-8')
     known = set(re.findall(r"'([^']+)'", re.search(r'const COUNTS = new Set\(\[(.*?)\]\)', worker, re.S)[1]))
-    counted = {x for call in re.findall(r'count\(([^;]*?)\);', app) for x in re.findall(r"'([^']+)'", call)} - {'NotFoundError', 'stop ', 'connect failed ', 'end '}
+    counted = {x for call in re.findall(r'count\(([^;]*?)\);', app) for x in re.findall(r"'([^']+)'", call)} - {'NotFoundError', 'stop ', 'connect failed ', 'send failed ', 'end ', ' '}
     ends = {'end ' + x for x in re.search(r"\$\('ends'\)\.replaceChildren\(\.\.\.\[0, ([\d, ]+)\]", app)[1].split(', ')}
     reasons = {'stop ' + x for x in re.findall(r"(?:halt\(\w+, |stopAll\(|why = )'(\w+)'", app)}
     assert counted | reasons | ends == known

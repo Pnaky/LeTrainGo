@@ -126,6 +126,25 @@ To stop counting, delete the Worker in the Cloudflare dashboard. The app does no
 python tools/usage.py 30
 ```
 
+### Problems
+
+What the counters of problems mean. They come only from plays with consent.
+
+| Counter | Detail | Meaning |
+|---|---|---|
+| `connect failed` | `NetworkError` | Kind of the error. `NoAnswer`: connected, but the hub did not tell its address in 6 seconds. `HubGone`: it disconnected before that. Up to 1.10.1 both are `Error` |
+| `connect failed at` | `NetworkError link 3` | Kind, step and how many trains were already connected. Since 1.10.2 |
+| `play with connect failed`, `play never connected` | | In how many plays it happened, and in how many of them no train was connected at all |
+| `app error`, `play with app error` | `1.10.2 TypeError 1234` | Version, kind and line of `site/play/index.html` in that version, 0 = line unknown |
+| `send failed` | `NetworkError` | A command did not reach a connected train |
+| `save failed` | | The browser did not save the trains or the settings |
+
+Steps of connecting: `choose` (the list of the browser), `link` (Bluetooth connection), `service` (the service of LEGO in the hub), `listen` (messages from the hub), `address`, `setup` (first commands).
+
+The line of an error: `git log -S"VERSION = '1.10.2'" --oneline -- site/play/index.html` shows the commit of the version, `git show <commit>:site/play/index.html | sed -n 1234p` the line.
+
+Failures of the automatic connection are not counted, the app keeps trying to reach hubs that are turned off.
+
 ## Playing together
 
 A hub accepts one connection, so one phone keeps all the trains and the others tell it what they want. They run the same page as `/play/#<number>`. Their trains have `remote: true` and the usual cards, only `go`, `halt`, `station` and `setLight` send a wish instead of a command. The phone with the trains checks every wish (`fromGuest`): only an owner drives a train, only a free one can be taken, and only it decides who is an adult.

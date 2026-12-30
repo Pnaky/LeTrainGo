@@ -1,11 +1,12 @@
 # Changelog
 
-## Not released yet
+## 1.10.2 – 2026-12-31
 
 - Connecting: a hub that does not answer is asked once more, and the app waits for it 6 seconds instead of 4
 - When connecting fails, the app disconnects from the hub, so it does not stay taken without a card
 - A hub turned off while connecting is told at once
-- The counter tells these two reasons apart: `NoAnswer` and `HubGone`, until now both were `Error`
+- A hub without the expected Bluetooth service was taken for a closed list and the app said nothing, now it says that connecting failed
+- The summary for development, sent only with consent, says more about problems: at which step connecting failed and with how many trains connected, commands that were not sent, settings that were not saved, and errors of the app as a kind and a line number, never their text. See *Problems* in docs/development.md
 
 ## Website – 2026-12-30, a more authentic DUPLO train
 

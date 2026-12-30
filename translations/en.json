@@ -271,7 +271,7 @@
     "importBad": "This is not a Le Train Go backup.",
     "exportTitle": "Le Train Go backup",
     "help": "Help with development",
-    "helpNote": "After playing, the app sends a summary: how long you played, the pictures and motors of the trains, how many times they started and stopped, connection problems, child mode, playing together and end of play, app language and version. No names, photos or train addresses. Openings of the app are always counted, without names.",
+    "helpNote": "After playing, the app sends a summary: how long you played, the pictures and motors of the trains, how many times they started and stopped, connection problems and app errors, child mode, playing together and end of play, app language and version. No names, photos or train addresses. Openings of the app are always counted, without names.",
     "helpWhy": "The app is free and has no ads. But we cannot see where trains cause trouble. Every “Yes” helps us find out sooner.",
     "helpAsk": "For parents: may the app send a short summary after playing? No names or photos. It shows us what to improve.",
     "helpYes": "Yes",

@@ -19,13 +19,18 @@ PARTS = [('Opened', ['first', 'start']), ('First opened in', ['first country']),
          ('End of play', ['end 10', 'end 20', 'end 30', 'end reached', 'end more']),
          ('Playing together', ['together started', 'guest joined']), ('Other phones in a play', ['play guests']),
          ('Connecting', ['connect', 'connect auto', 'connect cancelled', 'connect failed']),
+         ('Connecting failed: error, step, trains already connected', ['connect failed at']),
+         ('Plays with problems', ['play with connect failed', 'play never connected', 'play with app error']),
+         ('Errors: version, kind, line', ['app error']), ('Other problems', ['send failed', 'save failed']),
          ('Started from', ['play from']), ('Language', ['play language']), ('Version', ['play version'])]
 NAMES = {'first': 'first time on a device', 'start': 'again', 'play': 'plays', 'play with go': 'plays with a moving train', 'play with lost': 'plays with a connection lost while moving',
          'play in child mode': 'plays in child mode', 'end 10': 'set to 10 minutes', 'end 20': 'set to 20 minutes', 'end 30': 'set to 30 minutes',
          'end reached': 'trains went to sleep', 'end more': 'five more minutes',
          'together started': 'invitations opened', 'guest joined': 'phones joined',
          'install': 'installed', 'go': 'departures', 'back': 'rides in reverse', 'light': 'light switched', 'lost': 'connection lost while moving',
-         'connect': 'by hand', 'connect auto': 'automatic', 'connect cancelled': 'nothing chosen', 'connect failed': 'failed'}
+         'connect': 'by hand', 'connect auto': 'automatic', 'connect cancelled': 'nothing chosen', 'connect failed': 'failed',
+         'play with connect failed': 'a connection failed', 'play never connected': 'and no train was connected in that play', 'play with app error': 'an error of the app',
+         'send failed': 'command not sent', 'save failed': 'settings not saved'}
 
 
 def query(days):

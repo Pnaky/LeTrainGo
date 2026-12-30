@@ -4,10 +4,10 @@
 const APP = 'https://letraingo.app';
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i;
 // Everything the app may count, see count() in site/play/index.html
-const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled',
+const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled', 'save failed',
   'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off',
   'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined']);
-const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, size: 2000 };
+const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, counts: 60, size: 4000 };
 
 export default {
   async fetch(request, env) {
@@ -62,15 +62,26 @@ function summary(data) {
   if (guests) rows.push(['play guests', String(guests), 1]);
   const top = whole(data.top, 100);
   if (top) rows.push(['play top speed', top <= 40 ? '1-40' : top <= 60 ? '41-60' : top <= 80 ? '61-80' : '81-100', 1]);
-  for (const [name, n] of Object.entries(data.counts).slice(0, 30)) {
+  const seen = new Set();
+  for (const [name, n] of Object.entries(data.counts).slice(0, MOST.counts)) {
     const many = whole(n, MOST.count);
-    const failed = /^connect failed ([A-Za-z]{1,40})$/.exec(name);
+    const failed = /^connect failed ([A-Za-z]{1,40})(?: ([a-z]{1,10}) (\d))?$/.exec(name); // step and connected trains since 1.10.2
+    const error = /^error ([A-Za-z]{1,40}) (\d{1,5})$/.exec(name), unsent = /^send failed ([A-Za-z]{1,40})$/.exec(name);
     if (!many) continue;
-    if (failed) rows.push(['connect failed', failed[1], many]);
+    if (failed) {
+      seen.add('connect failed');
+      rows.push(['connect failed', failed[1], many]);
+      if (failed[2]) rows.push(['connect failed at', failed.slice(1).join(' '), many]);
+    } else if (error) {
+      seen.add('app error');
+      rows.push(['app error', [data.version, error[1], error[2]].join(' '), many]); // a line means something only with the version
+    } else if (unsent) rows.push(['send failed', unsent[1], many]);
     else if (COUNTS.has(name)) rows.push([name, '', many]);
     else continue;
-    if (name === 'go' || name === 'lost') rows.push(['play with ' + name, '', 1]);
+    if (name === 'go' || name === 'lost') seen.add(name);
   }
+  for (const name of seen) rows.push(['play with ' + name, '', 1]);
+  if (seen.has('connect failed') && !whole(data.trains, MOST.trains) && !data.counts.connect) rows.push(['play never connected', '', 1]);
   return rows.filter(([, , n]) => n > 0);
 }
 

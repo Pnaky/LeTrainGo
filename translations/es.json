@@ -271,7 +271,7 @@
     "importBad": "Esto no es una copia de Le Train Go.",
     "exportTitle": "Copia de Le Train Go",
     "help": "Ayudar al desarrollo",
-    "helpNote": "Después de jugar, la app envía un resumen: cuánto se ha jugado, las imágenes y los motores de los trenes, cuántas veces han arrancado y parado, problemas de conexión, modo infantil, juego compartido y fin del juego, idioma y versión de la app. Sin nombres, fotos ni direcciones de los trenes. Las aperturas de la app se cuentan siempre, sin nombres.",
+    "helpNote": "Después de jugar, la app envía un resumen: cuánto se ha jugado, las imágenes y los motores de los trenes, cuántas veces han arrancado y parado, problemas de conexión y errores de la app, modo infantil, juego compartido y fin del juego, idioma y versión de la app. Sin nombres, fotos ni direcciones de los trenes. Las aperturas de la app se cuentan siempre, sin nombres.",
     "helpWhy": "La app es gratis y sin anuncios. Pero no vemos dónde fallan los trenes. Cada «Sí» nos ayuda a descubrirlo antes.",
     "helpAsk": "Para madres y padres: ¿puede la app enviar un breve resumen después de jugar? Sin nombres ni fotos. Así vemos qué mejorar.",
     "helpYes": "Sí",
