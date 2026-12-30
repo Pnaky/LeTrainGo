@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.1 – 2026-12-30
+
+- Child mode: messages are shown under the lock. The advice to hold the lock used to cover it for eight seconds, so nobody could follow it at once
+
 ## Website – 2026-12-30, transparent icon
 
 - The icon on the browser tab and in search results is the logo without the blue square. The icon of the installed app stays blue, it blends with the opening screen

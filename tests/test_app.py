@@ -1015,6 +1015,24 @@ def test_child_mode_has_three_speeds_and_no_settings(start):
     assert not page.locator('#lock').is_visible()
 
 
+@pytest.mark.parametrize('size', [(320, 568), (360, 600), (384, 692), (412, 915), (800, 360), (768, 1024), (800, 1208), (1024, 768), (1280, 800)])
+def test_message_in_child_mode_leaves_the_lock_free(start, size):
+    page = start(size=size, trains=2)
+    page.click('#play')
+    page.click('#kidon')
+    page.click('#lock')
+    page.wait_for_function("document.getElementById('msg').textContent === T('lockNote')")
+    lock, msg, stop = (page.locator(x).bounding_box() for x in ('#lock', '#msg', '#stop'))
+    assert msg['y'] >= lock['y'] + lock['height'] and msg['y'] + msg['height'] <= stop['y']
+    page.locator('.fwd').first.click()  # the buttons under the message work as well
+    assert page.evaluate('trains[0].speed') == 30
+    page.locator('#lock').hover()  # the advice can be followed at once
+    page.mouse.down()
+    page.wait_for_selector('#gear')
+    page.mouse.up()
+    assert page.inner_text('#msg') == ''
+
+
 @pytest.mark.parametrize('size', [(360, 600), (384, 692), (800, 360), (768, 1024), (800, 1208), (1024, 768), (1280, 800)])
 def test_child_mode_fits(start, size):
     page = start(size=size, trains=1)
