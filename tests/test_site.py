@@ -357,6 +357,25 @@ def test_article(browser, url, lang, other, name):
     page.close()
 
 
+def test_tab_icon_is_a_transparent_square(browser, url):
+    """Google Search takes only a square picture, and not an SVG. The blue icon is for the installed app."""
+    page = browser.new_page()
+    for path in ['', 'cs/', 'blog/', 'cs/blog/', 'play/']:
+        page.goto(url + path)
+        icons = page.eval_on_selector_all('link[rel="icon"]', 'links => links.map((link) => link.getAttribute("href"))')
+        assert '/img/icon.png' in icons and set(icons) <= {'/img/icon.png', '/favicon.ico'}, path
+    for src in ['/img/icon.png', '/favicon.ico']:
+        width, height, corner = page.evaluate("""async (src) => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const pen = new OffscreenCanvas(image.width, image.height).getContext('2d');
+          pen.drawImage(image, 0, 0);
+          return [image.width, image.height, pen.getImageData(0, 0, 1, 1).data[3]]; }""", src)
+        assert width == height >= 48 and corner == 0, src
+    page.close()
+
+
 def test_old_addresses_of_the_articles_lead_to_the_blog(browser, url):
     assert len(blog.MOVED) == 12
     for scripts in (True, False):

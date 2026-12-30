@@ -7,6 +7,7 @@
 | `site/play/index.html` | The whole app: styles, page, texts, code |
 | `site/play/sw.js` | Service worker: server first, saved copy when offline |
 | `site/play/manifest.json`, `site/play/icon.png`, `site/play/icon-round.png` | Home screen icon. The second one has a smaller logo that fits into the circle Android cuts out. Its blue is the same as `background_color`, so the opening screen is blue all over. The name under the icon is drawn by Android 11 and older, a page cannot switch it off |
+| `site/favicon.ico`, `site/img/icon.png` | Icon for browser tabs and search engines: the logo in a transparent square. Google Search takes neither SVG nor a picture that is not square |
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
 | `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, its keys are the ids of the links in `site/index.html`. `moved` marks those that used to be outside `/blog/`, a page at the old address leads to the new one |

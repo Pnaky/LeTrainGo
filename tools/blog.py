@@ -112,7 +112,7 @@ def page(code, paths, title, description, data, inside, languages, kind='article
 <script type="application/ld+json">{json.dumps({'@context': 'https://schema.org', **data}, ensure_ascii=False).replace('</', '<\\/')}</script>
 <meta name="theme-color" content="#006cb7">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="icon" href="/play/icon.png" type="image/png" sizes="512x512">
+<link rel="icon" href="/img/icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/play/icon.png">
 <link rel="stylesheet" href="/blog/style.css">
 </head>

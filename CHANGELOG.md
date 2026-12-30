@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-30, transparent icon
+
+- The icon on the browser tab and in search results is the logo without the blue square. The icon of the installed app stays blue, it blends with the opening screen
+
 ## Website – 2026-12-30, how the app grew
 
 - Six new articles in English and Czech: how the app grew version by version and how long each feature took, driving from several phones, the remote control 88010, a DUPLO train measured over Bluetooth, trains for small children, and eight trains with the depot

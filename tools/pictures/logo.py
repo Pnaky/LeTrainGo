@@ -29,5 +29,6 @@ def mark():
 DEF='<defs><radialGradient id="e" gradientUnits="userSpaceOnUse" cx="190" cy="120" r="190"><stop offset="0" stop-color="#ffb400"/><stop offset=".45" stop-color="#ff7a00"/><stop offset=".8" stop-color="#f94800"/><stop offset="1" stop-color="#e3000f"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7b0"/><stop offset=".5" stop-color="#ffd800"/><stop offset="1" stop-color="#ff9a00"/></linearGradient></defs>'
 svg=lambda inner,vb:f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}"><title>Le Train Go</title>{DEF}{inner}</svg>\n'
 open('logo.svg','w').write(svg(mark(),'0 2 330 238'))
+open('tab.svg','w').write(svg(mark(),'0 -44 330 330')) # transparent square, site/img/icon.png and site/favicon.ico
 open('icon.svg','w').write(svg('<rect width="512" height="512" fill="#006cb7"/><g transform="translate(26 84) scale(1.4)">'+mark()+'</g>','0 0 512 512'))
 open('icon-round.svg','w').write(svg('<rect width="512" height="512" fill="#006cb7"/><g transform="translate(87.9 132.6) scale(1.019)">'+mark()+'</g>','0 0 512 512')) # fits into the round mask of Android
