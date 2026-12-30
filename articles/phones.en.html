@@ -1,0 +1,66 @@
+<p><strong>Several people can drive LEGO Powered Up trains at once, each from their own phone. One phone or computer with Chrome connects the trains and the others join with a QR code. They don't need Bluetooth, so an iPhone or iPad can drive too. It took 72 minutes from the idea to the first ride, and nearly everything important was decided over a mock-up.</strong></p>
+<h2>How to join a game</h2>
+<ol>
+<li>On a phone, tablet or computer with Chrome open <a href="/play/">letraingo.app/play</a> and connect the trains.</li>
+<li>Tap the play button at the top (a triangle in a circle), then <b>Play together</b>.</li>
+<li>Point the camera of the other phone at the QR code. Or open <a href="/join/">letraingo.app/join</a> on it and type the six-digit number.</li>
+<li>Pick a character and a free train. Or several trains.</li>
+<li>On the main phone, say who is an adult. Every new player starts as a child.</li>
+</ol>
+<figure><img alt="Three phones: the QR code with the trains given out, the main phone with four trains, and the child's control with big buttons" src="/story/together-en.webp" width="1600" height="954" loading="lazy"><figcaption>Left: the main phone with the QR code. Middle: the same phone after the window is closed. Right: a child's phone. The trains are simulated.</figcaption></figure>
+<p>Up to eight more phones or tablets can join. All of them need the internet, but not the same Wi-Fi. Mobile data works as well.</p>
+<h2>Who can do what</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Child</th><th>Adult</th><th>Main phone</th></tr></thead>
+<tbody>
+<tr><th>Driving</th><td>big buttons, three speeds</td><td>slider, lights, station stop</td><td>slider, lights, station stop</td></tr>
+<tr><th>Trains</th><td>takes free ones</td><td>takes free ones</td><td>hands all of them out</td></tr>
+<tr><th>Stop all</th><td>only their own</td><td>every train</td><td>every train</td></tr>
+<tr><th>Allow driving again</th><td>no</td><td>yes</td><td>yes</td></tr>
+</tbody></table></div>
+<p>Nobody can take a train that belongs to somebody or is moving. So there is no fighting over trains: only the main phone can hand one over.</p>
+<h2>Why an iPhone can drive but not connect</h2>
+<p>The hub in a train accepts a single connection. The first plan was therefore simple: each child connects a train to their own phone, and a parent gets a button that stops them all. But that would leave iPhones out of the game, because browsers there don't let web pages use Bluetooth.</p>
+<p>So we turned it around. One phone holds all the trains and the others only send it wishes: faster, stop, light on. It checks each one and then sends the command to the train. A phone that joins needs nothing but an ordinary browser.</p>
+<h2>Seventy-two minutes</h2>
+<div class="scroll"><table>
+<thead><tr><th>December&nbsp;28</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>16:34</td><td>I ask what else the app could do. Two phones are last on the list, marked as a big change.</td></tr>
+<tr><td>17:33</td><td>The idea gets the green light. More people in the family could drive.</td></tr>
+<tr><td>17:48</td><td>The first mock-up is ready, three live phones side by side.</td></tr>
+<tr><td>17:53</td><td>My remarks: what about mobile data, why does a train stop when a phone drops out, where does a parent hand out trains.</td></tr>
+<tr><td>18:12</td><td>The game runs on a computer with the real code of the server.</td></tr>
+<tr><td>18:16</td><td>More trains per phone, a difference between a child and an adult.</td></tr>
+<tr><td>18:34</td><td>The server goes online.</td></tr>
+<tr><td>18:45</td><td>It works on real phones.</td></tr>
+<tr><td>19:15</td><td>Version 1.8.0 is out. The characters, texts in eight languages and a new part of the website were made in between.</td></tr>
+</tbody></table></div>
+<p>From the idea to the release it was an hour and 42 minutes. Version 1.7.0 with the <a href="/blog/lego-train-kids/">child mode</a> came out within that time too, and the children's side of the game stands on it.</p>
+<h2>What the mock-up changed</h2>
+<figure><img alt="The first mock-up of the game on several phones: the main phone with four trains, the child's control and the choice of an animal" src="/story/mockup.webp" width="1244" height="704" loading="lazy"><figcaption>The first mock-up from December 28, made in Czech. The players were animals and each had one train.</figcaption></figure>
+<p>You could tap on the mock-up and switch off the signal of any phone. That is why the rules changed before anybody programmed them:</p>
+<div class="scroll"><table>
+<thead><tr><th>Question</th><th>First proposal</th><th>How it ended</th></tr></thead>
+<tbody>
+<tr><td>How the phones connect</td><td>pair over the internet, then talk over home Wi-Fi</td><td>always through a small server, so mobile data is enough</td></tr>
+<tr><td>A phone loses signal</td><td>its train stops smoothly</td><td>its train goes on, the main phone can stop it</td></tr>
+<tr><td>After “Stop all”</td><td>children wait for permission</td><td>the same, but it can be switched off</td></tr>
+<tr><td>Trains per phone</td><td>one</td><td>as many as you like</td></tr>
+<tr><td>Somebody else's train</td><td>can be taken over</td><td>only the main phone can move it</td></tr>
+<tr><td>Players</td><td>animals</td><td>eight brick characters of our own</td></tr>
+</tbody></table></div>
+<h2>What sits between the phones</h2>
+<p>The go-between is one file of 130 lines that runs at Cloudflare. It doesn't read or store the messages, it only passes them on. It remembers the key of the game and the phones that were removed, and forgets both when the game ends, two hours after the main phone left at the latest.</p>
+<p>We measured 45 to 90 ms from a tap to the command for the train. That was against the real server, but with simulated trains and between two browsers, not between phones. The free plan is enough. Over its daily limit the server refuses connections until midnight UTC and nothing is charged.</p>
+<p>Driving from the main phone doesn't depend on the internet. When it drops, the trains keep running over Bluetooth, only nobody else can join in.</p>
+<h2>What went wrong at first</h2>
+<ul>
+<li>The new address of the server took a few minutes to spread and some connections failed. Waiting helped.</li>
+<li>The button “Drive again” stayed on at the main phone after another adult had allowed driving. A single command to redraw was missing.</li>
+<li>A sentence about the iPhone didn't fit the website at a width of 900 pixels. A test caught it, so the sentence got shorter, not the test.</li>
+</ul>
+<h2>Trains from the other phones too</h2>
+<p>One idea was put off that evening: let the people who join bring trains of their own. It came out the next day in version 1.9.0. An Android phone has a button <b>Add a train from this phone</b> and the train appears for everybody. There can be eight trains in a game at most.</p>
+<p>Only the phone that holds such a train can stop it. So it stops the train by itself when its screen goes off, when it loses the connection, or when it hears nothing from the main phone for ten seconds. We have tried this only with simulated trains so far. If you run it with real ones, <a href="https://github.com/Pnaky/LeTrainGo/issues">let me know</a>.</p>
+<p>Rather have real buttons than another screen? Every phone with Bluetooth in the game can have its own <a href="/blog/lego-remote-88010/">LEGO remote 88010</a>.</p>

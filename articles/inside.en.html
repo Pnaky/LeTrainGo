@@ -1,0 +1,69 @@
+<p><strong>The LEGO DUPLO 10874 engine says a surprising amount about itself over Bluetooth: how fast its wheels turn, the color of the brick under it, the voltage of its batteries. We measured what it does with power, which codes the colored bricks have, and why simply “taking on water” took six tries. We haven't found this in one place anywhere else.</strong></p>
+<p>Just looking for how to connect the train? That is in <a href="/blog/duplo-train/">how to control a DUPLO train from a phone</a>.</p>
+<h2>What is inside the engine</h2>
+<div class="scroll"><table>
+<thead><tr><th>Port</th><th>What it is</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>00</code></td><td>motor</td><td>power from −100 to 100</td></tr>
+<tr><td><code>01</code></td><td>speaker</td><td>five sounds</td></tr>
+<tr><td><code>11</code></td><td>light</td><td>colors</td></tr>
+<tr><td><code>12</code></td><td>color sensor</td><td>bricks on the track</td></tr>
+<tr><td><code>13</code></td><td>speedometer</td><td>how fast the wheels turn</td></tr>
+<tr><td><code>14</code></td><td>voltage</td><td>state of the batteries</td></tr>
+</tbody></table></div>
+<p>The engine uses the same protocol as the <a href="/blog/lego-train-bluetooth/">Powered Up hubs</a>, even the motor command is the same. It just has different parts built in.</p>
+<h2>At half power it runs at nearly full speed</h2>
+<figure><img alt="Chart of the wheel speed of a DUPLO train by motor power" src="/story/duplo-speed-en.webp" width="1200" height="810" loading="lazy"><figcaption>Readings of the speedometer in a 10874 engine. They are not inches or centimeters per second.</figcaption></figure>
+<p>Below a power of about 25 the train doesn't start at all. At 33 the speedometer already shows 130, at 48 it is 195, and at 100 only 272. So the train reaches half its top speed at a third of the power, and the rest of the slider adds very little.</p>
+<p>That is why, in the first version for DUPLO, the train ran at half its speed with the slider at 10%. Now the app has a table of its own and sends the motor these values:</p>
+<div class="scroll"><table>
+<thead><tr><th>Slider</th><th>10%</th><th>20%</th><th>30%</th><th>40%</th><th>50%</th><th>60%</th><th>70%</th><th>80%</th><th>90%</th><th>100%</th></tr></thead>
+<tbody><tr><th>Power</th><td>33</td><td>37</td><td>40</td><td>44</td><td>48</td><td>52</td><td>58</td><td>67</td><td>86</td><td>100</td></tr></tbody></table></div>
+<h2>Codes of the colored bricks</h2>
+<div class="scroll"><table>
+<thead><tr><th>Brick</th><th>Code</th><th>What Le Train Go does</th></tr></thead>
+<tbody>
+<tr><td>blue</td><td>3</td><td>stops, takes on water, goes on</td></tr>
+<tr><td>green</td><td>5</td><td>changes direction</td></tr>
+<tr><td>yellow</td><td>7</td><td>sounds the horn</td></tr>
+<tr><td>red</td><td>9</td><td>stops</td></tr>
+<tr><td>white</td><td>10</td><td>switches the light on or off</td></tr>
+<tr><td>none</td><td>255</td><td>–</td></tr>
+</tbody></table></div>
+<p>The engine reports each pass once. The important part: while it is connected to a phone, it doesn't react to the bricks by itself. It only says which color it sees, and the app has to decide. Ours answered within about a hundredth of a second.</p>
+<h2>Taking on water: six tries in 80 minutes</h2>
+<p>The blue brick sounds simple: stop, play the sound of water, go on. But the engine plays one sound at a time and a new one cuts off the last. It also seems to end a sound shortly after the wheels stop. These are the times counted from the brick:</p>
+<div class="scroll"><table>
+<thead><tr><th>Dec&nbsp;29</th><th>Sound</th><th>Wheels</th><th>Departure</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>12:14</td><td>at once</td><td>did not stop</td><td>–</td><td>audible, but the train runs on</td></tr>
+<tr><td>13:00</td><td>at once</td><td>stopped after 0.75 s</td><td>5.3 s</td><td>the sound is cut off</td></tr>
+<tr><td>13:11</td><td>after 1.05 s</td><td>before the sound</td><td>6.1 s</td><td>late, the end is missing</td></tr>
+<tr><td>13:20</td><td>after 0.85 s</td><td>before the sound</td><td>8.9 s</td><td>late, and it stands too long</td></tr>
+<tr><td>13:27</td><td>at once</td><td>stopped after 0.75 s</td><td>3.4 s</td><td>only the end is missing</td></tr>
+<tr><td>13:35</td><td>at once</td><td>brake 0.3 s later</td><td>about 3 s</td><td>good</td></tr>
+</tbody></table></div>
+<p>The sound lasts about a second. Keeping the wheels moving three tenths of a second longer did the trick.</p>
+<h2>Why it took almost 29 hours</h2>
+<p>The question whether the app could do DUPLO as well came on December 28 at 8:59. A mock-up was ready at 11:38 and we put it aside at 12:05. The protocol could be found, but sending commands to a train that none of us could hold would have been a lottery.</p>
+<p>The next day work began at 10:07, the first log from a real engine came at 11:34, and version 1.9.0 was out at 13:47. So the work took 3 hours and 40 minutes, with eleven test builds and seven logs of rides.</p>
+<h2>Commands to try</h2>
+<p>Connect the train as in the <a href="/blog/lego-train-bluetooth/">article about Bluetooth</a>, only this time <code>hub</code> is the engine. The horn takes two messages: switch the speaker to sounds and play number 9.</p>
+<pre><code class="language-js">const send = (...bytes) =&gt; hub.writeValueWithResponse(new Uint8Array(bytes));
+
+await send(10, 0, 0x41, 1, 1, 1, 0, 0, 0, 1);  // speaker: sounds
+await send(8, 0, 0x81, 1, 0x11, 0x51, 1, 9);   // 9 = horn
+
+await send(10, 0, 0x41, 0x12, 1, 1, 0, 0, 0, 1);  // report colors of bricks
+await send(10, 0, 0x41, 0x13, 0, 1, 0, 0, 0, 1);  // report speed</code></pre>
+<p>Sounds: 3 brakes, 5 departure, 7 water, 9 horn, 10 steam.</p>
+<h2>What we don't know yet</h2>
+<ul>
+<li><b>Why the train stopped by itself three times.</b> Always going forward and without a single message. The app notices within 0.8 seconds from the speedometer, but we don't know the cause.</li>
+<li><b>The battery during a ride.</b> The standing train reported 99%, at full power 87%, and after stopping nearly the original value again. So the app shows only the value of a standing train.</li>
+<li><b>The cargo train 10875.</b> According to other projects it has the same engine, we have only tried 10874. We haven't tried two DUPLO trains at once either.</li>
+<li><b>Sets 10427 and 10428.</b> The newer trains from 2025 talk differently and Le Train Go doesn't support them.</li>
+</ul>
+<p>Do you have a 10875? <a href="https://github.com/Pnaky/LeTrainGo/issues">Let me know</a> if it runs.</p>
+<h2>What we built on</h2>
+<p>Others had worked out the basics of the protocol before us: <a href="https://github.com/corneliusmunz/legoino">Legoino</a>, <a href="https://github.com/nathankellenicki/node-poweredup">node-poweredup</a>, <a href="https://github.com/sharpbrick/powered-up">SharpBrick</a> and <a href="https://docs.pybricks.com/en/stable/pupdevices/duplotrain.html">Pybricks</a>. The speeds, times and behavior of the bricks in this article are our own measurements on one engine.</p>

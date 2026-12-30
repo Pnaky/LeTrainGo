@@ -15,6 +15,7 @@ tools/pictures/remote.json
 # made by tools/languages.py
 site/??/
 site/*/index.html
+site/blog/*/
 !site/play/index.html
 !site/join/index.html
 site/sitemap.xml

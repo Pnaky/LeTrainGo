@@ -68,8 +68,8 @@
 </table></div>
 <p>The times come from file and message records, and the ones from the night are approximate. Nor does an entry in this table mean that something worked the first time. More on that below.</p>
 <h2>Eight bytes and it moves</h2>
-<p>A train starts moving when you send it eight bytes over Bluetooth. What they mean, and how to move a train with a few lines of JavaScript right in the browser, is in the article <a href="/lego-train-bluetooth/">What to send to a LEGO train over Bluetooth</a>.</p>
-<p>Getting a train to move is easy, though. Making sure it always stops when it should took more work. A train that ran into something gave me the most trouble: the hub can't tell, and it took me three tries to find the limit by which the app can. How that went is in <a href="/stuck-train/">How to tell that a LEGO train is stuck</a>.</p>
+<p>A train starts moving when you send it eight bytes over Bluetooth. What they mean, and how to move a train with a few lines of JavaScript right in the browser, is in the article <a href="/blog/lego-train-bluetooth/">What to send to a LEGO train over Bluetooth</a>.</p>
+<p>Getting a train to move is easy, though. Making sure it always stops when it should took more work. A train that ran into something gave me the most trouble: the hub can't tell, and it took me three tries to find the limit by which the app can. How that went is in <a href="/blog/stuck-train/">How to tell that a LEGO train is stuck</a>.</p>
 <h2>It passed in simulation. At home the train just blinked</h2>
 <p>Chrome doesn't normally remember the Bluetooth devices you've allowed, so every time you open the page you have to pick the train from the list again. Two experimental flags change that:</p>
 <pre><code class="language-text">chrome://flags/#enable-web-bluetooth-new-permissions-backend
@@ -99,13 +99,13 @@ chrome://flags/#enable-experimental-web-platform-features
 <p><strong>Simulated hubs.</strong> A file called <code>fake_hub.js</code> replaces the browser's Bluetooth with seven pretend hubs. They answer with the same bytes as real ones, record the commands they receive, can be switched off and can pretend that the motor is held. The tests then click the buttons in a real Chromium and check what reached the hub. There are over 300 of them for the app, the website and the translations. They run on every change, and a new version isn't published until they pass.</p>
 <p><strong>A recording from a real train.</strong> The measured current was replayed through the actual detection code, as if the train were running again.</p>
 <p><strong>A train on the track.</strong> Only this showed that the train didn't stop at 20% and that automatic connection didn't work. A simulation says nothing about radio, range or how Chrome behaves on a particular phone.</p>
-<p>On real hardware I have tested set 60337 with the 88011 motor, the DUPLO set 10874 and the remote control 88010. The other sets and motors were added from the protocol, and only the simulator has run six trains at once so far. If you have a different train, let me know how it runs. The steps are in <a href="/multiple-trains/">How to control multiple trains at once</a>.</p>
+<p>On real hardware I have tested set 60337 with the 88011 motor, the DUPLO set 10874 and the remote control 88010. The other sets and motors were added from the protocol, and only the simulator has run six trains at once so far. If you have a different train, let me know how it runs. The steps are in <a href="/blog/multiple-trains/">How to control multiple trains at once</a>.</p>
 <h2>What you need</h2>
 <ul>
 <li>an Android phone or tablet with Chrome, or a Windows or macOS computer with Chrome or Edge</li>
-<li>a train with an 88009 hub, or a <a href="/duplo-train/">DUPLO train 10874 or 10875</a>; the <a href="/#sets">list of sets and motors</a> is on the website</li>
+<li>a train with an 88009 hub, or a <a href="/blog/duplo-train/">DUPLO train 10874 or 10875</a>; the <a href="/#sets">list of sets and motors</a> is on the website</li>
 <li>the official app closed, because a hub accepts only one connection</li>
 </ul>
-<p>An iPhone or iPad can't connect a train, because browsers there can't use Bluetooth. It can join a game on another phone, though. Older Power Functions and 9V trains aren't supported either. Automatic connection also relies on experimental Chrome features that may change. Without it, you simply pick the train from the list after opening the app. If the train isn't there, go through these <a href="/train-not-connecting/">eight checks</a>.</p>
+<p>An iPhone or iPad can't connect a train, because browsers there can't use Bluetooth. It can join a game on another phone, though. Older Power Functions and 9V trains aren't supported either. Automatic connection also relies on experimental Chrome features that may change. Without it, you simply pick the train from the list after opening the app. If the train isn't there, go through these <a href="/blog/train-not-connecting/">eight checks</a>.</p>
 <p>You can try the controls without a train at <a href="/">letraingo.app</a>. If a train or motor is missing, tell me on <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>. One idea is already waiting: two Express trains joined into one, with a locomotive at each end, under a single slider. I doubt we'll stop at four.</p>
 <p>Written about us: <a href="https://chiptron.cz/stante-se-vypravcim-lego-vlaku-ovladejte-je-z-prohlizece/" hreflang="cs">Chiptron.cz</a> (in Czech)</p>

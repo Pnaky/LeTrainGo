@@ -9,7 +9,7 @@
 | `site/play/manifest.json`, `site/play/icon.png`, `site/play/icon-round.png` | Home screen icon. The second one has a smaller logo that fits into the circle Android cuts out. Its blue is the same as `background_color`, so the opening screen is blue all over. The name under the icon is drawn by Android 11 and older, a page cannot switch it off |
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
-| `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, its keys are the ids of the links in `site/index.html` |
+| `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, its keys are the ids of the links in `site/index.html`. `moved` marks those that used to be outside `/blog/`, a page at the old address leads to the new one |
 | `tools/blog.py`, `site/blog/style.css` | Puts the header, the picture, the end and the links to other articles around the texts. `tools/languages.py` runs it, the finished pages are not in the repository |
 | `site/story` | Pictures for the blog |
 | `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets, a test compares them |

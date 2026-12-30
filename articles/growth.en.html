@@ -1,0 +1,57 @@
+<p><strong>Le Train Go began as four sliders and one big STOP. In three days it went through seventeen versions and gained lights, eight trains on one screen, play on several phones, DUPLO, the handset and a depot. This is where the ideas came from, how long each feature took from idea to release, and what I threw out again.</strong></p>
+<p>How the app came together in its first night and day is in <a href="/blog/story/">the story of its beginning</a>. This article picks up where that one ends: the app was out and people started writing.</p>
+<h2>How long the way out took</h2>
+<p>For every feature I have the time of the first idea and the time it was sent out. The light part of a bar is waiting, the dark part is work. The axis runs from 10 pm on December 27 to 10 pm on December 29.</p>
+<div class="time">
+<div style="--a:1.7%;--b:1.7%;--w:2.7%"><b>Usage counter</b><span>1 h 18 min</span><i></i></div>
+<div style="--a:2.3%;--b:4.9%;--w:.5%"><b>Weak signal, name in the hub</b><span>1 h 26 min, 11 min of it work</span><i></i></div>
+<div style="--a:3.1%;--b:3.1%;--w:1.4%"><b>Which train is it, motor direction</b><span>40 min</span><i></i></div>
+<div style="--a:28.1%;--b:28.1%;--w:1.7%"><b>Animated ride</b><span>48 min</span><i></i></div>
+<div style="--a:28.1%;--b:28.1%;--w:2.5%"><b>Eight trains on one screen</b><span>1 h 11 min</span><i></i></div>
+<div style="--a:38.7%;--b:38.7%;--w:3%"><b>Child mode and end of play</b><span>1 h 27 min</span><i></i></div>
+<div style="--a:40.7%;--b:40.7%;--w:3.5%"><b>Play on several phones</b><span>1 h 42 min</span><i></i></div>
+<div style="--a:42.5%;--b:76.7%;--w:6.2%"><b>Trains from other phones too</b><span>19 h 23 min, 3 h of it work</span><i></i></div>
+<div style="--a:22.9%;--b:75.2%;--w:7.7%"><b>DUPLO trains</b><span>28 h 48 min, 3 h 40 min of it work</span><i></i></div>
+<div style="--a:2.3%;--b:76.6%;--w:6.3%"><b>Remote control 88010</b><span>38 h 40 min, 3 h of it work</span><i></i></div>
+<div style="--a:93.1%;--b:93.8%;--w:3.6%"><b>Depot</b><span>2 h, 1 h 44 min of it work</span><i></i></div>
+</div>
+<p>“Out” means the new version was sent to GitHub. Tests check it there for another 7 to 12 minutes before people get it.</p>
+<p>Most features were held up by waiting, not by work. The 88010 handset waited longest: it was on the list the first evening, marked as a big change, and it took a comment on Reddit a day and a half later to get it moving. DUPLO waited until a real engine reached me. Once it was here, it took 3 hours and 40 minutes and eleven test builds.</p>
+<h2>Version by version</h2>
+<div class="scroll"><table>
+<thead><tr><th>Version</th><th>Out</th><th>Main news</th></tr></thead>
+<tbody>
+<tr><td>1.0.0</td><td>Dec&nbsp;27, 16:50</td><td>up to six trains, lights, station stop, guide, backup</td></tr>
+<tr><td>1.1.0, 1.2.0</td><td>Dec&nbsp;27, evening</td><td>the name Le Train Go, website, more sets and motors, eight languages</td></tr>
+<tr><td>1.3.0</td><td>Dec&nbsp;28, 0:09</td><td>a new train asks which one it is and sets its own name and direction</td></tr>
+<tr><td>1.4.0</td><td>Dec&nbsp;28, 0:33</td><td>weak signal warning, name of the train saved in the hub</td></tr>
+<tr><td>1.5.0</td><td>Dec&nbsp;28, 12:16</td><td>animated ride, fingers no longer select texts</td></tr>
+<tr><td>1.6.0</td><td>Dec&nbsp;28, 12:39</td><td><a href="/blog/eight-trains/">five to eight trains on one screen</a></td></tr>
+<tr><td>1.7.0</td><td>Dec&nbsp;28, 18:01</td><td><a href="/blog/lego-train-kids/">child mode, end of play</a>, two motors, find the train</td></tr>
+<tr><td>1.8.0</td><td>Dec&nbsp;28, 19:15</td><td><a href="/blog/trains-from-several-phones/">Play together on several phones</a></td></tr>
+<tr><td>1.9.0</td><td>Dec&nbsp;29, 13:47</td><td><a href="/blog/duplo-train-bluetooth/">DUPLO</a>, <a href="/blog/lego-remote-88010/">remote control 88010</a></td></tr>
+<tr><td>1.10.0</td><td>Dec&nbsp;29, 20:44</td><td><a href="/blog/eight-trains/">depot for 40 more trains</a></td></tr>
+</tbody></table></div>
+<p>Six small versions with fixes came on top. From the first public version to 1.10.0 it was just under 52 hours.</p>
+<h2>The main screen hardly changed</h2>
+<figure><img alt="The main screen with four trains in version 1.2.0 and in version 1.10.0" src="/story/versions-en.webp" width="1600" height="954" loading="lazy"><figcaption>The same four trains in version 1.2.0 (left) and 1.10.0 (right). The trains are simulated.</figcaption></figure>
+<p>Eight big versions lie between those two pictures. They added rails under the drawings, air around moving trains, shorter names and two buttons in the header. The rest shows up only when you need it. The little house that leads to the depot is only on a train that isn't connected. The DUPLO and City marks appear once you run both. The smaller cards start with the fifth train.</p>
+<h2>A mock-up first, then the code</h2>
+<p>Claude Code writes the code. I decide what the app should do and try it on the tracks. For anything bigger I ask for a mock-up I can tap on first. It takes minutes to make and shows what a description hides.</p>
+<p>It paid off most with several phones. In the first mock-up each animal joined with one train, and a train could be taken from somebody else. Half of the rules changed before the first line of the server was written. The whole way, with the original mock-up, has <a href="/blog/trains-from-several-phones/">its own article</a>.</p>
+<h2>Who came up with what</h2>
+<p>At first I was solving my own problems. Then other people started writing, and often they set the direction:</p>
+<ul>
+<li><b>DUPLO:</b> on the morning of December 28 somebody asked whether the app could drive the trains for smaller children too.</li>
+<li><b>Two motors on one hub:</b> somebody on the Czech forum Kostky.org had wanted that back in 2023. The app can do it since version 1.7.0.</li>
+<li><b>The handset:</b> the author of <a href="https://github.com/graefemeister/NoppenExpress">NoppenExpress</a> wrote on Reddit that real buttons let kids keep their eyes on the layout, and phones off the floor.</li>
+<li><b>The depot:</b> an owner of over a dozen trains asked on Reddit whether he would have to name them again every time. Back then the app could remember six, eight at most.</li>
+</ul>
+<h2>What I took back or threw away</h2>
+<p><strong>Braking with the motor.</strong> Version 1.4.0 braked actively at every stop. The next day I wasn't sure it wouldn't hurt the motor, and I found nothing that confirmed it or ruled it out. After less than twelve hours it became a switch that is off by default.</p>
+<p><strong>A voice from the phone.</strong> The mock-up of the end of play spoke two minutes ahead in a synthetic voice. I didn't like it, so it never got out. The note is only shown on the screen.</p>
+<p><strong>Driving by time.</strong> A train would run for a minute, stop at the station and leave again. But the same power means a different speed every time, depending on the weight of the train and the battery. It would never hit the station.</p>
+<p><strong>Two countdowns.</strong> For a while the station stop counted down in two places at once. Only the ring on the button stayed.</p>
+<h2>The tests grew with the app</h2>
+<p>The AI has no train on its desk, so every change first goes through tests with simulated hubs. There were 69 of them for version 1.3.0, 102 for 1.6.0, 173 for 1.8.0 and 285 for 1.9.0. Today there are over 350, the website included. The app itself grew from 173 to 384 kB in the meantime, and it is still a single file.</p>
+<p>What tests can't see is the real world. That's why the <a href="https://github.com/Pnaky/LeTrainGo/blob/main/CHANGELOG.md">changelog</a> says for every feature whether somebody has tried it on a real train yet. Is something missing? <a href="https://github.com/Pnaky/LeTrainGo/issues">Write to me</a>. As you can see, it may be out the same day.</p>

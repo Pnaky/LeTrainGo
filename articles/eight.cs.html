@@ -1,0 +1,48 @@
+<p><strong>Hub ve vlaku mluví jen s jedním telefonem, ale telefon může mluvit s několika huby. S Le Train Go jich připojíte šest, experimentálně osm. Dalších čtyřicet počká v depu, aby se nemusely znovu pojmenovávat. Tady je, kde je hranice a jak se osm vlaků vejde na telefon.</strong></p>
+<h2>Jak připojit víc než šest vlaků</h2>
+<ol>
+<li>Otevřete <a href="/play/">letraingo.app/play</a> a v nastavení najděte <b>Experimentální funkce</b>.</li>
+<li>Zapněte volbu pro osm vlaků.</li>
+<li>Připojujte vlaky jeden po druhém stejným tlačítkem jako vždycky.</li>
+<li>Když se další vlak nepřipojí, odpojte chytré hodinky nebo sluchátka. Berou si spojení ze stejného telefonu.</li>
+</ol>
+<p>Do šesti vlaků nemusíte zapínat nic, postačí běžný <a href="/cs/blog/vice-vlaku-najednou/">návod na víc vlaků najednou</a>.</p>
+<h2>Kde je hranice</h2>
+<p>Počet neomezuje vlak ani aplikace, ale Bluetooth v telefonu. Android 13 a starší udrží sedm úsporných spojení, novější verze jich podle <a href="https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/system/internal_include/bt_target.h">zdrojového kódu Androidu</a> slibují nejméně osm. Jedno z nich mohou mít hodinky a jedno zabere i <a href="/cs/blog/ovladac-88010/">ovladač 88010</a>.</p>
+<p>Proto je šest vlaků běžný limit a osm jen experiment. Šest a víc skutečných vlaků najednou jsme zatím nezkoušeli, jen simulované. Osm je i počet barev: každý vlak má svou, aby se nepletly.</p>
+<h2>Jak se osm vlaků vejde na telefon</h2>
+<figure><img alt="Tři telefony se čtyřmi, šesti a osmi vlaky na jedné obrazovce" src="/story/eight-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Čtyři, šest a osm vlaků. Vlaky jsou simulované.</figcaption></figure>
+<p>Zadání mělo jedinou podmínku: nic neposouvat. Kdybyste museli vlak nejdřív najít, je pozdě ho zastavit.</p>
+<p>Do čtyř vlaků má každý velkou kartu s posuvníkem. Od pátého se karty zmenší do dvou sloupců a zůstane na nich to hlavní: obrázek, rychlost, šipky a stop. Klepnutím na obrázek se karta zvětší i s posuvníkem a světly. Tlačítko <b>Zastavit vše</b> nic nezakryje.</p>
+<div class="scroll"><table>
+<thead><tr><th>Displej</th><th>Osm vlaků</th></tr></thead>
+<tbody>
+<tr><td>telefon</td><td>2 sloupce × 4 řady</td></tr>
+<tr><td>tablet na výšku</td><td>2 sloupce × 4 řady</td></tr>
+<tr><td>tablet na šířku</td><td>4 sloupce × 2 řady</td></tr>
+</tbody></table></div>
+<p>Rozložení jsme prošli na dvanácti velikostech displeje. Nejmenší tlačítka mají na malém telefonu kolem 35 bodů, míň už by se špatně trefovalo.</p>
+<h2>Osm vlaků: hodina a jedenáct minut</h2>
+<div class="scroll"><table>
+<thead><tr><th>28.&nbsp;prosince</th><th>Co se stalo</th></tr></thead>
+<tbody>
+<tr><td>11:28</td><td>Ptám se, jestli by se vešlo víc než šest vlaků.</td></tr>
+<tr><td>12:05</td><td>Jen když se nebude nic posouvat. A nejdřív maketa.</td></tr>
+<tr><td>12:25</td><td>Maketa má dvě varianty pro telefon: malé karty, nebo jeden velký ovladač a výběr vlaku.</td></tr>
+<tr><td>12:29</td><td>Vyhrávají malé karty. U druhé varianty by zastavení jiného vlaku chtělo dvě klepnutí.</td></tr>
+<tr><td>12:39</td><td>Vychází verze 1.6.0.</td></tr>
+</tbody></table></div>
+<h2>Depo pro další vlaky</h2>
+<p>O den později se na Redditu ozval majitel víc než tuctu vlaků. Ptal se, jestli je při každém střídání bude muset znovu pojmenovat. Musel by: aplikace si pamatovala jen tolik vlaků, kolik se jich vešlo na obrazovku.</p>
+<figure><img alt="Obrazovka s vlaky a okno depa se seznamem vlaků, které zrovna nejezdí" src="/story/depot-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Vlaky na obrazovce a vlaky v depu. Vlaky jsou simulované.</figcaption></figure>
+<p>V 19:00 jsem chtěl maketu, v 19:06 byla hotová a ve 20:44 vyšla verze 1.10.0. Hodinu nato to potvrdil i skutečný vlak. Depo funguje takhle:</p>
+<ul>
+<li>Vejde se do něj až 40 vlaků. Každý si pamatuje jméno, barvu, obrázek i směr jízdy.</li>
+<li>Do depa vlak pošlete domečkem na kartě, když není připojený.</li>
+<li>Zpátky ho vrátíte ze seznamu, nebo ho prostě zapněte a připojte.</li>
+<li>Když je obrazovka plná, uvolní místo vlak, který nejezdil nejdéle. Připojený vlak sám nikdy neodjede.</li>
+<li>Má-li jeho barvu mezitím někdo jiný, dostane dočasně jinou.</li>
+</ul>
+<h2>Kolik vlaků dává smysl</h2>
+<p>Spojení je jedna věc, pozornost druhá. Jeden člověk uhlídá na společné trati tak dva nebo tři vlaky. Víc jich dává smysl, když má každý svůj okruh, nebo když <a href="/cs/blog/vlaky-z-vice-telefonu/">řídí víc lidí z vlastních telefonů</a>.</p>
+<p>Jestli jich máte doma sedm nebo osm, budu rád za zprávu, <a href="https://github.com/Pnaky/LeTrainGo/issues">kolik se jich připojilo a na jakém telefonu</a>. Tuhle zkoušku nám simulátor neudělá.</p>

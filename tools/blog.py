@@ -14,17 +14,29 @@ TEXTS = ROOT / 'articles'
 ADDRESS = 'https://letraingo.app/'
 LIST = json.loads((TEXTS / 'articles.json').read_text(encoding='utf-8'))  # the keys are the ids of the links in site/index.html
 PATHS = {'en': 'blog/', 'cs': 'cs/blog/'}
+MOVED = {item[c]['path']: (key, c) for key, item in LIST.items() if item.get('moved') for c in PATHS}  # until 2026-12-30 these articles were outside the blog
+for item in LIST.values():
+    for c in PATHS:
+        item[c]['path'] = PATHS[c] + item[c]['path']
 WORDS = {
     'en': {'lead': 'Guides for engine drivers at home, and notes on how Le Train Go is made.', 'desc': 'Guides to driving LEGO® Powered Up and DUPLO trains from a phone, and notes on how the free web app Le Train Go is made.',
-           'guides': 'Guides', 'making': 'How it is made', 'next': 'Read on', 'time': '{n}\u00a0min\u00a0read', 'other': 'Čeština', 'locale': 'en_US', 'author': 'https://www.janpnakovic.cz/en/', 
+           'guides': 'Guides', 'making': 'How it is made', 'next': 'Read on', 'time': '{n}\u00a0min\u00a0read', 'language': 'Language', 'locale': 'en_US', 'author': 'https://www.janpnakovic.cz/en/', 
            'try': 'Turn on the train, open the app in Chrome and drive. There is nothing to install.', 'go': 'Go forward at 40%',
            'quiet': 'This page measures nothing and loads nothing from Google.', 'share': 'A red brick-built electric locomotive with freight cars'},
     'cs': {'lead': 'Návody pro domácí strojvedoucí a zápisky o tom, jak Le Train Go vzniká.', 'desc': 'Návody, jak řídit vlaky LEGO® Powered Up a DUPLO z mobilu, a zápisky o tom, jak vzniká bezplatná webová aplikace Le Train Go.',
-           'guides': 'Návody', 'making': 'Jak to vzniká', 'next': 'Čtěte dál', 'time': '{n}\u00a0min\u00a0čtení', 'other': 'English', 'locale': 'cs_CZ', 'author': 'https://www.janpnakovic.cz/', 
+           'guides': 'Návody', 'making': 'Jak to vzniká', 'next': 'Čtěte dál', 'time': '{n}\u00a0min\u00a0čtení', 'language': 'Jazyk', 'locale': 'cs_CZ', 'author': 'https://www.janpnakovic.cz/', 
            'try': 'Zapněte vlak, otevřete aplikaci v Chromu a jeďte. Nic se neinstaluje.', 'go': 'Jeď dopředu na 40 %',
            'quiet': 'Tahle stránka nic neměří a nic nenačítá od Googlu.', 'share': 'Červená elektrická lokomotiva z kostek s nákladními vozy'}}
 MONTHS = 'ledna února března dubna května června července srpna září října listopadu prosince'.split()
+BRICKS = '#e3000f', '#ffd400', '#006cb7', '#ff7a00', '#4caf50'
 COVERS = {
+    'growth': '<svg viewBox="0 0 400 225">' + ''.join(f'<g fill="{BRICKS[n % 5]}" stroke="#14100e" stroke-width="2">' + ''.join(f'<rect x="{21 + 33 * n}" y="{195 - 15 * row}" width="29" height="15"/>' for row in range(n + 1))
+              + f'<path d="M{25 + 33 * n} {195 - 15 * n}v-5h8v5M{38 + 33 * n} {195 - 15 * n}v-5h8v5"/></g>' for n in range(11)) + '<path d="M0 211H400" stroke="#14100e" stroke-width="3"/><text x="18" y="174">1.0</text><text x="304" y="34">1.10</text></svg>',
+    'phones': '<div><img src="/img/together-main-{l}.webp" width="560" height="1138" alt=""><img src="/img/together-child-{l}.webp" width="560" height="1138" alt=""><img src="/img/together-adult-{l}.webp" width="900" height="1295" alt=""></div>',
+    'handset': '<img src="/img/remote.webp" width="1000" height="680" alt="">',
+    'inside': '<svg viewBox="0 0 400 225"><path d="M24 180H376" stroke="#14100e" stroke-width="3"/><path d="M110 180L132 108L157 88L190 65L230 45L306 35L376 27" fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/></svg><img src="/img/duplo-loco.webp" width="930" height="870" alt="">',
+    'kids': '<img src="/story/child-{l}.webp" width="1180" height="760" alt="">',
+    'eight': '<div>' + ''.join(f'<span><img src="/img/sets/{n}.svg" alt=""></span>' for n in (60337, 60198, 10277, 60336, 60470, 71044, 60197, 60509)) + '</div>',
     'duplo': '<span class="track"></span><img src="/img/duplo-train.webp" width="1800" height="460" alt="">',
     'many': '<img src="/story/tablet-{l}.webp" width="1600" height="950" alt="">',
     'connecting': '<img src="/img/p-hub.webp" width="720" height="540" alt=""><b>?</b>',
@@ -71,9 +83,10 @@ def card(key, code):
 
 def page(code, paths, title, description, data, inside, languages, kind='article'):
     words, text = WORDS[code], {**languages['en']['website'], **languages[code]['website']}
-    home, other = ('/cs/', 'en') if code == 'cs' else ('/', 'cs')
+    home = '/cs/' if code == 'cs' else '/'
     say = lambda t: html.escape(t, quote=True)
     menu = ''.join(f'<a href="{home}#{part}">{text[key] if key else "DUPLO"}</a>' for part, key in (('duplo', ''), ('together', 'tgH'), ('features', 'nF'), ('sets', 'nS'), ('start', 'nB')))
+    names = ''.join(f'<option value="/{paths[c]}" lang="{c}"{" selected" if c == code else ""}>{languages[c]["language"]}</option>' for c in PATHS)
     return f'''<!DOCTYPE html>
 <html lang="{code}">
 <head>
@@ -107,7 +120,17 @@ def page(code, paths, title, description, data, inside, languages, kind='article
 <header><div class="in"><a class="home" href="{home}"><img src="/img/logo.svg" width="330" height="238" alt="Le Train Go"></a>
 <nav>{menu}<a class="here" href="/{PATHS[code]}">Blog</a></nav>
 <a class="gh" href="{GITHUB}" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{MARK}"/></svg></a>
-<a class="lang" href="/{paths[other]}" hreflang="{other}" lang="{other}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.5 9h19M2.5 15h19M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20Z"/></svg>{words['other']}</a></div></header>
+<label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20ZM2.5 9h19M2.5 15h19M12 2c-5.5 5-5.5 15 0 20 5.5-5 5.5-15 0-20Z"/></svg><select id="lang" aria-label="{words['language']}" autocomplete="off">{names}</select></label></div></header>
+<script>
+{{
+  const choice = document.getElementById('lang'), here = choice.value;
+  choice.addEventListener('change', () => {{
+    try {{ localStorage.setItem('web-lang', choice.selectedOptions[0].lang); }} catch {{}} // the home page keeps the language too
+    location.href = choice.value;
+  }});
+  addEventListener('pageshow', () => {{ choice.value = here; }}); // after going back
+}}
+</script>
 {inside}
 <footer><div class="in"><div class="end"><img src="/img/logo.svg" width="330" height="238" alt="" loading="lazy"><a class="go" href="/play/">{text['open']}</a></div>
 <p class="legal">{text['z1']} {text['z2']} {words['quiet']}</p>
@@ -135,7 +158,9 @@ def article(key, code, languages):
     paths = {c: item[c]['path'] for c in PATHS}
     data = {'@type': 'BlogPosting', 'headline': own['title'], 'description': own['description'], 'inLanguage': code, 'url': ADDRESS + own['path'], 'image': ADDRESS + 'img/share.jpg',
             'datePublished': item['date'], 'dateModified': item.get('changed', item['date']), 'author': {'@type': 'Person', 'name': 'Jan Pňakovič', 'url': words['author']}}
-    rest = sorted((k for k in LIST if k != key), key=lambda k: LIST[k]['group'] != item['group'])[:3]  # first the others from the same group
+    keys = list(LIST)
+    after = keys[keys.index(key) + 1:] + keys[:keys.index(key)]
+    rest = sorted(after, key=lambda k: LIST[k]['group'] != item['group'])[:3]  # those that follow in the same group, so every article gets links
     caption = f'<figcaption>{tidy(own["caption"], code)}</figcaption>' if own.get('caption') else ''
     inside = f'''<main class="text"><p class="path"><a href="/{PATHS[code]}">Blog</a> › {words[item['group']]}</p>
 <h1>{tidy(html.escape(own['title'], quote=False), code)}</h1>
@@ -152,3 +177,23 @@ def article(key, code, languages):
 def pages(languages):
     """{address: page} of the whole blog."""
     return {**{PATHS[c]: index(c, languages) for c in PATHS}, **{LIST[k][c]['path']: article(k, c, languages) for k in LIST for c in PATHS}}
+
+def moved():
+    """{old address: page that leads to the new one}. GitHub Pages cannot redirect in another way, search engines take this as a permanent move."""
+    pages = {}
+    for old, (key, code) in MOVED.items():
+        own = LIST[key][code]
+        new, title = '/' + own['path'], html.escape(own['title'])
+        pages[old] = f'''<!DOCTYPE html>
+<html lang="{code}">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<link rel="canonical" href="{ADDRESS}{own['path']}">
+<script>location.replace('{new}' + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url={new}">
+</head>
+<body><a href="{new}">{title}</a></body>
+</html>
+'''
+    return pages

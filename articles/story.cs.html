@@ -68,8 +68,8 @@
 </table></div>
 <p>Časy jsou ze záznamů souborů a zpráv, ty noční jsou přibližné. A to, že je něco v tabulce, ještě neznamená, že to napoprvé fungovalo. K tomu se ještě dostanu.</p>
 <h2>Osm bajtů a jede</h2>
-<p>Vlak se rozjede, když do něj přes Bluetooth pošlete osm bajtů. Co znamenají a jak ho rozjet pár řádky JavaScriptu rovnou v prohlížeči, popisuje článek <a href="/lego-vlak-bluetooth/">Co se posílá do LEGO vlaku přes Bluetooth</a>.</p>
-<p>Rozjet vlak je ale snadné. Víc práce dalo, aby vždycky zastavil, když má. Nejvíc mě potrápil vlak, který do něčeho narazil: hub to nepozná a hranici, podle které to pozná aplikace, jsem hledal natřikrát. Jak to dopadlo, je v článku <a href="/zasekly-vlak/">Jak poznat zaseklý LEGO vlak</a>.</p>
+<p>Vlak se rozjede, když do něj přes Bluetooth pošlete osm bajtů. Co znamenají a jak ho rozjet pár řádky JavaScriptu rovnou v prohlížeči, popisuje článek <a href="/cs/blog/lego-vlak-bluetooth/">Co se posílá do LEGO vlaku přes Bluetooth</a>.</p>
+<p>Rozjet vlak je ale snadné. Víc práce dalo, aby vždycky zastavil, když má. Nejvíc mě potrápil vlak, který do něčeho narazil: hub to nepozná a hranici, podle které to pozná aplikace, jsem hledal natřikrát. Jak to dopadlo, je v článku <a href="/cs/blog/zasekly-vlak/">Jak poznat zaseklý LEGO vlak</a>.</p>
 <h2>V simulaci to prošlo, doma vlak jen blikal</h2>
 <p>Chrome si povolená Bluetooth zařízení běžně nepamatuje, takže po každém otevření stránky chce vybrat vlak ze seznamu znovu. Změní to dva experimentální přepínače:</p>
 <pre><code class="language-text">chrome://flags/#enable-web-bluetooth-new-permissions-backend
@@ -99,13 +99,13 @@ chrome://flags/#enable-experimental-web-platform-features
 <p><strong>Simulované huby.</strong> Soubor <code>fake_hub.js</code> v prohlížeči nahradí Bluetooth sedmi předstíranými huby. Odpovídají stejnými bajty jako skutečné, zapisují si přijaté příkazy, dají se vypnout a umí předstírat přidržený motor. Testy pak v opravdovém Chromiu klikají na tlačítka a kontrolují, co do hubu dorazilo. Při každé změně jich pro aplikaci, web a překlady běží přes 300, a dokud neprojdou, nová verze se nezveřejní.</p>
 <p><strong>Záznam ze skutečného vlaku.</strong> Naměřený proud se přehrál přes skutečný kód hlídání, jako by vlak jel znovu.</p>
 <p><strong>Vlak na kolejích.</strong> Jen on ukázal, že se při 20 % nezastaví a že automatické připojení nefunguje. O rádiu, dosahu a chování Chromu v konkrétním telefonu simulace neřekne nic.</p>
-<p>Na skutečném vlaku mám vyzkoušený set 60337 s motorem 88011 a DUPLO 10874, k tomu ovladač 88010. Ostatní sety a motory jsou doplněné podle protokolu a šest vlaků najednou zatím zvládl jen simulátor. Když máte doma jiný vlak, dejte vědět, jak jezdí. Jak na to, popisuje návod <a href="/vice-vlaku-najednou/">Jak ovládat více vlaků najednou</a>.</p>
+<p>Na skutečném vlaku mám vyzkoušený set 60337 s motorem 88011 a DUPLO 10874, k tomu ovladač 88010. Ostatní sety a motory jsou doplněné podle protokolu a šest vlaků najednou zatím zvládl jen simulátor. Když máte doma jiný vlak, dejte vědět, jak jezdí. Jak na to, popisuje návod <a href="/cs/blog/vice-vlaku-najednou/">Jak ovládat více vlaků najednou</a>.</p>
 <h2>Co potřebujete</h2>
 <ul>
 <li>telefon nebo tablet s Androidem a Chromem, případně počítač s Windows nebo macOS a Chromem či Edgem</li>
-<li>vlak s hubem 88009 nebo <a href="/vlak-duplo/">vlak DUPLO 10874 či 10875</a>; <a href="/cs/#sets">seznam setů a motorů</a> je na webu</li>
+<li>vlak s hubem 88009 nebo <a href="/cs/blog/vlak-duplo/">vlak DUPLO 10874 či 10875</a>; <a href="/cs/#sets">seznam setů a motorů</a> je na webu</li>
 <li>zavřenou oficiální aplikaci, hub přijme jen jedno spojení</li>
 </ul>
-<p>iPhone a iPad vlak nepřipojí, prohlížeče tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu. Podporované nejsou ani starší vlaky s Power Functions a na 9 V. Automatické připojení navíc stojí na experimentálních funkcích Chromu, které se můžou změnit. Bez něj jen po otevření vyberete vlak ze seznamu. Když v něm vlak chybí, pomůže <a href="/vlak-se-nepripoji/">osm kontrol</a>.</p>
+<p>iPhone a iPad vlak nepřipojí, prohlížeče tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu. Podporované nejsou ani starší vlaky s Power Functions a na 9 V. Automatické připojení navíc stojí na experimentálních funkcích Chromu, které se můžou změnit. Bez něj jen po otevření vyberete vlak ze seznamu. Když v něm vlak chybí, pomůže <a href="/cs/blog/vlak-se-nepripoji/">osm kontrol</a>.</p>
 <p>Ovládání si můžete zkusit i bez vlaku přímo na <a href="/cs/">letraingo.app</a>. Když vám nějaký vlak nebo motor chybí, napište na <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>. Ve frontě už je jeden nápad: dva Expresy v jedné soupravě pod jedním posuvníkem, lokomotiva na každém konci. U čtyř mašinek asi nekončíme.</p>
 <p>Napsali o nás: <a href="https://chiptron.cz/stante-se-vypravcim-lego-vlaku-ovladejte-je-z-prohlizece/">Chiptron.cz</a></p>

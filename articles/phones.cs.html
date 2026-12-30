@@ -1,0 +1,66 @@
+<p><strong>LEGO vlaky Powered Up může řídit víc lidí najednou, každý ze svého telefonu. Vlaky připojí jeden telefon nebo počítač s Chromem, ostatní se přidají QR kódem. Bluetooth nepotřebují, a tak jde řídit i z iPhonu a iPadu. Od nápadu k první jízdě to trvalo 72 minut a skoro všechno důležité se rozhodlo nad maketou.</strong></p>
+<h2>Jak se ke hře přidat</h2>
+<ol>
+<li>Na telefonu, tabletu nebo počítači s Chromem otevřete <a href="/play/">letraingo.app/play</a> a připojte vlaky.</li>
+<li>Klepněte nahoře na tlačítko hraní (trojúhelník v kroužku) a na <b>Hrajeme spolu</b>.</li>
+<li>Druhým telefonem namiřte fotoaparát na QR kód. Nebo v něm otevřete <a href="/join/">letraingo.app/join</a> a napište šestimístné číslo.</li>
+<li>Vyberte si postavičku a volný vlak. Klidně i víc vlaků.</li>
+<li>Na hlavním telefonu určete, kdo je dospělý. Každý nový hráč je nejdřív dítě.</li>
+</ol>
+<figure><img alt="Tři telefony: QR kód a rozdělení vlaků, hlavní telefon se čtyřmi vlaky a dětské ovládání s velkými tlačítky" src="/story/together-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Vlevo hlavní telefon s QR kódem, uprostřed totéž po zavření okna, vpravo telefon dítěte. Vlaky jsou simulované.</figcaption></figure>
+<p>Přidat se může až osm dalších telefonů nebo tabletů. Internet potřebují všechny, stejnou Wi-Fi ne. Funguje to i na mobilních datech.</p>
+<h2>Kdo co může</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Dítě</th><th>Dospělý</th><th>Hlavní telefon</th></tr></thead>
+<tbody>
+<tr><th>Řízení</th><td>velká tlačítka, tři rychlosti</td><td>posuvník, světla, zastávka</td><td>posuvník, světla, zastávka</td></tr>
+<tr><th>Vlaky</th><td>vezme si volné</td><td>vezme si volné</td><td>rozdává a převádí všechny</td></tr>
+<tr><th>Zastavit vše</th><td>jen svoje</td><td>všechny</td><td>všechny</td></tr>
+<tr><th>Povolit další jízdu</th><td>ne</td><td>ano</td><td>ano</td></tr>
+</tbody></table></div>
+<p>Vlak, který už někdo má nebo který zrovna jede, si nikdo další vzít nemůže. O vlaky se tak nedá přetahovat, převést je umí jen hlavní telefon.</p>
+<h2>Proč iPhone řídí, ale nepřipojí</h2>
+<p>Hub ve vlaku přijme jen jedno spojení. První úvaha proto zněla: každé dítě si připojí svůj vlak ke svému telefonu a rodič dostane tlačítko, které zastaví všechny. Jenže tak by iPhone zůstal mimo hru, protože prohlížeče v něm stránky k Bluetooth nepustí.</p>
+<p>Otočili jsme to. Všechny vlaky drží jeden telefon a ostatní mu jen posílají přání: přidej, zastav, rozsviť. On každé zkontroluje a teprve pak pošle povel do vlaku. Přidanému telefonu stačí obyčejný prohlížeč.</p>
+<h2>Sedmdesát dva minut</h2>
+<div class="scroll"><table>
+<thead><tr><th>28.&nbsp;prosince</th><th>Co se stalo</th></tr></thead>
+<tbody>
+<tr><td>16:34</td><td>Ptám se, co by aplikace ještě mohla umět. Dva telefony jsou poslední na seznamu, s poznámkou „velká úprava“.</td></tr>
+<tr><td>17:33</td><td>Nápad dostává zelenou. Vlaky by řídilo víc lidí v rodině.</td></tr>
+<tr><td>17:48</td><td>Hotová první maketa se třemi živými telefony vedle sebe.</td></tr>
+<tr><td>17:53</td><td>Moje připomínky: co mobilní data, proč vlak zastavuje při výpadku, kde vlaky rozdá rodič.</td></tr>
+<tr><td>18:12</td><td>Hra běží na počítači se skutečným kódem serveru.</td></tr>
+<tr><td>18:16</td><td>Víc vlaků na jeden telefon, rozdíl mezi dítětem a dospělým.</td></tr>
+<tr><td>18:34</td><td>Server jde na internet.</td></tr>
+<tr><td>18:45</td><td>Funguje to na skutečných telefonech.</td></tr>
+<tr><td>19:15</td><td>Venku je verze 1.8.0. Mezitím vznikly postavičky, texty v osmi jazycích a nová část webu.</td></tr>
+</tbody></table></div>
+<p>Od nápadu po vydání to bylo hodinu a 42 minut. Uvnitř toho stihla vyjít ještě verze 1.7.0 s <a href="/cs/blog/lego-vlak-pro-deti/">dětským režimem</a>, bez kterého by hra pro děti neměla na čem stát.</p>
+<h2>Co změnila maketa</h2>
+<figure><img alt="První maketa hry na více telefonech: hlavní telefon se čtyřmi vlaky, dětské ovládání a výběr zvířátka" src="/story/mockup.webp" width="1244" height="704" loading="lazy"><figcaption>První maketa z 28. prosince. Hráči byli zvířátka a každý měl jeden vlak.</figcaption></figure>
+<p>Na maketě šlo klepat a u každého telefonu se dal vypnout signál. Právě díky tomu se pravidla změnila dřív, než je někdo naprogramoval:</p>
+<div class="scroll"><table>
+<thead><tr><th>Otázka</th><th>Původní návrh</th><th>Jak to dopadlo</th></tr></thead>
+<tbody>
+<tr><td>Jak se telefony spojí</td><td>přes internet jen spárovat, dál po domácí Wi-Fi</td><td>vždy přes malý server, takže stačí i mobilní data</td></tr>
+<tr><td>Telefon ztratí signál</td><td>vlak plynule zastaví</td><td>vlak jede dál a zastaví ho hlavní telefon</td></tr>
+<tr><td>Po „Zastavit vše“</td><td>děti čekají na povolení</td><td>totéž, ale jde to vypnout</td></tr>
+<tr><td>Vlaků na telefon</td><td>jeden</td><td>kolik chcete</td></tr>
+<tr><td>Cizí vlak</td><td>dá se převzít</td><td>převede ho jen hlavní telefon</td></tr>
+<tr><td>Hráči</td><td>zvířátka</td><td>osm vlastních postaviček z kostek</td></tr>
+</tbody></table></div>
+<h2>Co je mezi telefony</h2>
+<p>Prostředníka dělá jeden soubor o 130 řádcích, který běží u Cloudflare. Zprávy nečte ani neukládá, jen je předává. Pamatuje si klíč hry a seznam odebraných telefonů a obojí zapomene, když hra skončí, nejpozději dvě hodiny po odchodu hlavního telefonu.</p>
+<p>Naměřili jsme 45 až 90 ms od klepnutí po povel pro vlak. Měřilo se proti skutečnému serveru, ale se simulovanými vlaky a mezi dvěma prohlížeči, ne mezi telefony. Bezplatný tarif na to stačí. Když se vyčerpá denní limit, server do půlnoci světového času odmítá spojení a nic se neúčtuje.</p>
+<p>Řízení z hlavního telefonu na internetu nezávisí. Když vypadne, vlaky jezdí dál přes Bluetooth, jen se nikdo další nepřipojí.</p>
+<h2>Co se nepovedlo napoprvé</h2>
+<ul>
+<li>Nová adresa serveru se pár minut šířila internetem a část spojení padala. Pomohlo chvíli počkat.</li>
+<li>Tlačítko „Zase jezdit“ svítilo na hlavním telefonu i potom, co jízdu povolil jiný dospělý. Chyběl jediný příkaz k překreslení.</li>
+<li>Věta o iPhonu se nevešla na web při šířce 900 bodů. Zachytil to test, takže se zkrátila věta, ne test.</li>
+</ul>
+<h2>Vlaky i z dalších telefonů</h2>
+<p>Jeden nápad jsem ten večer odložil: ať si vlastní vlaky přiveze i ten, kdo se přidá. Vyšel druhý den ve verzi 1.9.0. Telefon s Androidem má ve výběru tlačítko <b>Přidat vlak z tohoto telefonu</b> a vlak se objeví všem. Ve hře jich může být nejvýš osm.</p>
+<p>Takový vlak umí zastavit jen telefon, který ho drží. Zastaví ho proto sám, když mu zhasne displej, ztratí spojení nebo o hlavním telefonu deset sekund neslyší. Vyzkoušené to zatím máme jen se simulovanými vlaky. Jestli to doma rozjedete se skutečnými, <a href="https://github.com/Pnaky/LeTrainGo/issues">dejte mi vědět</a>.</p>
+<p>Raději opravdová tlačítka než další displej? Každý telefon s Bluetooth ve hře může mít vlastní <a href="/cs/blog/ovladac-88010/">ovladač LEGO 88010</a>.</p>

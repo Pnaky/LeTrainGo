@@ -138,9 +138,9 @@ def make_pages(languages):
     """A page for every language, the blog and the sitemap. They are not in the repository."""
     site = PAGES['website'].parent
     files = {site / code / 'index.html': build('website', languages, code) for code in languages if code != 'en'}
-    files.update((site / path / 'index.html', text) for path, text in blog.pages(languages).items())
+    files.update((site / path / 'index.html', text) for path, text in {**blog.pages(languages), **blog.moved()}.items())
     for path, text in {**files, site / 'sitemap.xml': sitemap(languages)}.items():
-        path.parent.mkdir(exist_ok=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_text(encoding='utf-8') != text:
             path.write_text(text, encoding='utf-8')
 

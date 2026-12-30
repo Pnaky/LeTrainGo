@@ -1,0 +1,69 @@
+<p><strong>Lokomotiva LEGO DUPLO 10874 toho o sobě řekne přes Bluetooth překvapivě hodně: jak rychle se točí kola, jakou barvu má kostka pod ní i jaké napětí mají baterie. Změřili jsme, co dělá s výkonem, jaké kódy mají barevné kostky a proč obyčejné „nabrat vodu“ vyšlo až na šestý pokus. Nic z toho jsme jinde takhle pohromadě nenašli.</strong></p>
+<p>Hledáte jen návod, jak vlak připojit? Ten je v článku <a href="/cs/blog/vlak-duplo/">Jak ovládat vlak DUPLO z telefonu</a>.</p>
+<h2>Co je uvnitř lokomotivy</h2>
+<div class="scroll"><table>
+<thead><tr><th>Port</th><th>Co to je</th><th>K čemu slouží</th></tr></thead>
+<tbody>
+<tr><td><code>00</code></td><td>motor</td><td>výkon −100 až 100</td></tr>
+<tr><td><code>01</code></td><td>reproduktor</td><td>pět zvuků</td></tr>
+<tr><td><code>11</code></td><td>světlo</td><td>barvy</td></tr>
+<tr><td><code>12</code></td><td>snímač barev</td><td>kostky v kolejích</td></tr>
+<tr><td><code>13</code></td><td>rychloměr</td><td>rychlost otáčení kol</td></tr>
+<tr><td><code>14</code></td><td>napětí</td><td>stav baterií</td></tr>
+</tbody></table></div>
+<p>Lokomotiva používá stejný protokol jako <a href="/cs/blog/lego-vlak-bluetooth/">huby Powered Up</a>, příkaz pro motor je dokonce stejný. Jen má napevno připojené jiné součástky.</p>
+<h2>Na polovinu výkonu jede skoro naplno</h2>
+<figure><img alt="Graf rychlosti kol vlaku DUPLO podle výkonu motoru" src="/story/duplo-speed-cs.webp" width="1200" height="810" loading="lazy"><figcaption>Údaj rychloměru z lokomotivy 10874. Není to rychlost v centimetrech za sekundu.</figcaption></figure>
+<p>Pod výkonem asi 25 se vlak nerozjede vůbec. Na 33 už ukazuje rychloměr 130, na 48 je to 195 a na 100 jen 272. Vlak má tedy polovinu své nejvyšší rychlosti už na třetině výkonu a zbytek posuvníku skoro nic nepřidá.</p>
+<p>V první verzi pro DUPLO proto vlak už při 10 % na posuvníku jel polovinou své rychlosti. Teď má aplikace vlastní převod, podle kterého posílá motoru tyto výkony:</p>
+<div class="scroll"><table>
+<thead><tr><th>Posuvník</th><th>10 %</th><th>20 %</th><th>30 %</th><th>40 %</th><th>50 %</th><th>60 %</th><th>70 %</th><th>80 %</th><th>90 %</th><th>100 %</th></tr></thead>
+<tbody><tr><th>Výkon</th><td>33</td><td>37</td><td>40</td><td>44</td><td>48</td><td>52</td><td>58</td><td>67</td><td>86</td><td>100</td></tr></tbody></table></div>
+<h2>Kódy barevných kostek</h2>
+<div class="scroll"><table>
+<thead><tr><th>Kostka</th><th>Kód</th><th>Co udělá Le Train Go</th></tr></thead>
+<tbody>
+<tr><td>modrá</td><td>3</td><td>zastaví, nabere vodu a jede dál</td></tr>
+<tr><td>zelená</td><td>5</td><td>otočí směr</td></tr>
+<tr><td>žlutá</td><td>7</td><td>zahouká</td></tr>
+<tr><td>červená</td><td>9</td><td>zastaví</td></tr>
+<tr><td>bílá</td><td>10</td><td>rozsvítí nebo zhasne</td></tr>
+<tr><td>nic</td><td>255</td><td>–</td></tr>
+</tbody></table></div>
+<p>Každý přejezd ohlásí lokomotiva jednou. Důležité je, že když je připojená k telefonu, sama na kostky nereaguje. Jen řekne, jakou barvu vidí, a rozhodnout musí aplikace. Ta odpověděla asi do setiny sekundy.</p>
+<h2>Nabrat vodu: šest pokusů za 80 minut</h2>
+<p>Modrá kostka zní jednoduše: zastavit, pustit zvuk vody, jet dál. Jenže lokomotiva umí jen jeden zvuk naráz a nový utne ten předchozí. A zdá se, že zvuk skončí i chvíli po tom, co se zastaví kola. Tohle jsou časy od kostky:</p>
+<div class="scroll"><table>
+<thead><tr><th>29.&nbsp;12.</th><th>Zvuk</th><th>Kola</th><th>Odjezd</th><th>Výsledek</th></tr></thead>
+<tbody>
+<tr><td>12:14</td><td>hned</td><td>nezastavila</td><td>–</td><td>slyšet je, ale vlak jede</td></tr>
+<tr><td>13:00</td><td>hned</td><td>stojí za 0,75 s</td><td>5,3 s</td><td>zvuk se utne</td></tr>
+<tr><td>13:11</td><td>za 1,05 s</td><td>dřív než zvuk</td><td>6,1 s</td><td>pozdě a bez konce</td></tr>
+<tr><td>13:20</td><td>za 0,85 s</td><td>dřív než zvuk</td><td>8,9 s</td><td>pozdě a stojí moc dlouho</td></tr>
+<tr><td>13:27</td><td>hned</td><td>stojí za 0,75 s</td><td>3,4 s</td><td>chybí jen konec</td></tr>
+<tr><td>13:35</td><td>hned</td><td>brzdí o 0,3 s později</td><td>asi 3 s</td><td>v pořádku</td></tr>
+</tbody></table></div>
+<p>Zvuk trvá asi sekundu. Pomohlo nechat kola o tři desetiny sekundy déle v pohybu.</p>
+<h2>Proč to trvalo skoro 29 hodin</h2>
+<p>Otázka, jestli by aplikace uměla i DUPLO, přišla 28. prosince v 8:59. V 11:38 byla hotová maketa a ve 12:05 jsme ji odložili. Protokol se dal najít, ale posílat příkazy vlaku, který nikdo z nás nemá v ruce, by byla loterie.</p>
+<p>Druhý den v 10:07 práce začala, v 11:34 přišel první záznam ze skutečné lokomotivy a ve 13:47 byla venku verze 1.9.0. Práce tedy trvala 3 hodiny a 40 minut, během kterých vzniklo jedenáct zkušebních sestavení a sedm záznamů z jízdy.</p>
+<h2>Příkazy k vyzkoušení</h2>
+<p>Vlak připojte stejně jako v <a href="/cs/blog/lego-vlak-bluetooth/">článku o Bluetooth</a>, jen <code>hub</code> je tentokrát lokomotiva. Zahoukání jsou dvě zprávy: přepnout reproduktor na zvuky a pustit číslo 9.</p>
+<pre><code class="language-js">const send = (...bytes) =&gt; hub.writeValueWithResponse(new Uint8Array(bytes));
+
+await send(10, 0, 0x41, 1, 1, 1, 0, 0, 0, 1);  // reproduktor: zvuky
+await send(8, 0, 0x81, 1, 0x11, 0x51, 1, 9);   // 9 = houkačka
+
+await send(10, 0, 0x41, 0x12, 1, 1, 0, 0, 0, 1);  // hlásit barvy kostek
+await send(10, 0, 0x41, 0x13, 0, 1, 0, 0, 0, 1);  // hlásit rychlost</code></pre>
+<p>Zvuky: 3 brzdy, 5 odjezd, 7 voda, 9 houkačka, 10 pára.</p>
+<h2>Co zatím nevíme</h2>
+<ul>
+<li><b>Proč se vlak třikrát sám zastavil.</b> Vždycky při jízdě dopředu a bez jediné zprávy. Aplikace to pozná do 0,8 sekundy podle rychloměru, příčinu ale neznáme.</li>
+<li><b>Baterie za jízdy.</b> Stojící vlak hlásil 99 %, na plný výkon 87 % a po zastavení zase skoro původní hodnotu. Aplikace proto ukazuje jen stav z klidu.</li>
+<li><b>Nákladní vlak 10875.</b> Podle dokumentace má stejnou lokomotivu, my jsme zkoušeli jen 10874. Dva vlaky DUPLO najednou taky ne.</li>
+<li><b>Sety 10427 a 10428.</b> Novější vlaky z roku 2025 mluví jinak a Le Train Go je neumí.</li>
+</ul>
+<p>Máte 10875? <a href="https://github.com/Pnaky/LeTrainGo/issues">Napište mi</a>, jestli jede.</p>
+<h2>Z čeho jsme vycházeli</h2>
+<p>Základ protokolu už před námi rozluštili jiní: <a href="https://github.com/corneliusmunz/legoino">Legoino</a>, <a href="https://github.com/nathankellenicki/node-poweredup">node-poweredup</a>, <a href="https://github.com/sharpbrick/powered-up">SharpBrick</a> a <a href="https://docs.pybricks.com/en/stable/pupdevices/duplotrain.html">Pybricks</a>. Rychlosti, časy a chování kostek v tomhle článku jsou naše měření na jedné lokomotivě.</p>

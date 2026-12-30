@@ -1,0 +1,68 @@
+<p><strong>Ovladač LEGO 88010 má jen pět kanálů a každému vlaku musíte kanál nejdřív přidělit. Když ho připojíte k Le Train Go, přepíná mezi všemi vlaky, které zrovna jezdí, a světlem ukáže, který řídí. V seznamu nápadů ležel přes den a půl. Práce to potom byla na tři hodiny.</strong></p>
+<h2>Jak ovladač připojit</h2>
+<ol>
+<li>Otevřete <a href="/play/">letraingo.app/play</a> v Chromu na telefonu s Androidem nebo na počítači a <b>nejdřív připojte vlaky</b>. Zapnutý ovladač si totiž hledá huby sám a mohl by vám vlak vzít.</li>
+<li>Zapněte ovladač zeleným tlačítkem uprostřed.</li>
+<li>Klepněte nahoře na ikonu ovladače a na <b>Připojit</b>. V seznamu Bluetooth se jmenuje <b>Handset</b>.</li>
+</ol>
+<figure><img alt="Hlavní obrazovka se čtyřmi vlaky, jeden má rámeček, a okno ovladače 88010 s popisem tlačítek" src="/story/handset-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Vlak, který ovladač řídí, má na displeji rámeček. Vlaky jsou simulované.</figcaption></figure>
+<h2>Co dělají tlačítka</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Vlevo</th><th>Vpravo</th></tr></thead>
+<tbody>
+<tr><th>+ a −</th><td>rychlost</td><td>další nebo předchozí vlak</td></tr>
+<tr><th>Červené</th><td>zastaví tento vlak</td><td>zastaví všechny vlaky</td></tr>
+</tbody></table></div>
+<p>Světlo na ovladači má barvu vlaku, který právě řídí, a hub vybraného vlaku dvakrát blikne. Poznáte to tedy i bez pohledu na displej. Přímo z jízdy dopředu na jízdu dozadu vlak nepřeskočí, vždycky nejdřív zastaví. V <a href="/cs/blog/lego-vlak-pro-deti/">dětském režimu</a> má ovladač jen tři rychlosti jako velká tlačítka na displeji.</p>
+<h2>Samotný ovladač, nebo přes aplikaci</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>88010 bez telefonu</th><th>88010 s Le Train Go</th></tr></thead>
+<tbody>
+<tr><th>Kolik vlaků</th><td>pět kanálů, <a href="/cs/blog/vice-vlaku-najednou/">na každou půlku ovladače jiný vlak</a></td><td>všechny vlaky v aplikaci, i osm</td></tr>
+<tr><th>Přepínání</th><td>zeleným tlačítkem po kanálech</td><td>+ a − vpravo</td></tr>
+<tr><th>Zastavit všechny</th><td>ne</td><td>jedním tlačítkem</td></tr>
+<tr><th>Vlaky DUPLO</th><td>ne</td><td>ano, 10874</td></tr>
+<tr><th>Omezení rychlosti</th><td>ne</td><td>podle nastavení aplikace</td></tr>
+<tr><th>Potřebuje telefon</th><td>ne</td><td>ano, se zapnutým displejem</td></tr>
+</tbody></table></div>
+<p>Samotný ovladač má pořád jednu velkou výhodu: vezmete ho a jedete. Aplikace se vyplatí, když vlaků přibývá nebo když si je mají půjčovat děti.</p>
+<h2>Třicet osm hodin, z toho tři práce</h2>
+<div class="scroll"><table>
+<thead><tr><th>Kdy</th><th>Co se stalo</th></tr></thead>
+<tbody>
+<tr><td>27.&nbsp;12. 23:07</td><td>Ovladač je v seznamu nápadů s poznámkou „velká úprava“. Přednost dostává něco jiného.</td></tr>
+<tr><td>28.&nbsp;12. 0:17</td><td>Druhý seznam, stejný výsledek.</td></tr>
+<tr><td>noc na 29.&nbsp;12.</td><td>Komentář na Redditu od autora aplikace NoppenExpress.</td></tr>
+<tr><td>29.&nbsp;12. 10:50</td><td>Pouštíme se do toho.</td></tr>
+<tr><td>11:09</td><td>Funguje v simulaci, prošlo 202 testů.</td></tr>
+<tr><td>12:02</td><td>Funguje se skutečným ovladačem.</td></tr>
+<tr><td>12:45</td><td>Do hlavičky chci ikonu. První kresba vypadala jako obličej.</td></tr>
+<tr><td>13:47</td><td>Vychází verze 1.9.0, společně s vlaky DUPLO.</td></tr>
+</tbody></table></div>
+<p>Rozhodla jedna věta z toho komentáře. S opravdovými tlačítky podle něj děti sledují koleje a telefony nekončí na zemi. Popsal i rozložení, které má sám: vlevo rychlost, vpravo výběr vlaku. Druhý den mi ukázal svou aplikaci <a href="https://github.com/graefemeister/NoppenExpress">NoppenExpress</a> pro Android. Náš kód už tou dobou běžel a posílal stejné povely.</p>
+<h2>Když si aplikace spletla ovladač s vlakem</h2>
+<p>První pokus s opravdovým ovladačem dopadl legračně. Zkušební verze pro DUPLO ho vzala jako další vlak a udělala mu kartu se jménem Handset. Vlak DUPLO poznávala podle světla a ovladač v sobě má světlo stejného typu, 23.</p>
+<p>Od té doby se aplikace nejdřív zeptá na typ zařízení. Ovladač odpoví <code>0x42</code>.</p>
+<h2>Pro programátory: co ovladač posílá</h2>
+<p>Ovladač mluví stejným protokolem jako huby. Základy jsou v článku <a href="/cs/blog/lego-vlak-bluetooth/">o řízení vlaku přes Bluetooth</a>, tady je jen to, co je navíc. Všechny hodnoty jsou šestnáctkově a bez úvodní délky a nuly.</p>
+<div class="scroll"><table>
+<thead><tr><th>Zpráva</th><th>Význam</th></tr></thead>
+<tbody>
+<tr><td><code>01 0b 06 42</code></td><td>odpověď na dotaz na typ: ovladač 88010</td></tr>
+<tr><td><code>04 port 01 37 00</code></td><td>port s tlačítky, <code>00</code> vlevo a <code>01</code> vpravo</td></tr>
+<tr><td><code>41 port 00 01 00 00 00 01</code></td><td>zapne hlášení tlačítek</td></tr>
+<tr><td><code>45 port 01</code></td><td>stisk +</td></tr>
+<tr><td><code>45 port ff</code></td><td>stisk −</td></tr>
+<tr><td><code>45 port 7f</code></td><td>stisk červeného</td></tr>
+<tr><td><code>45 port 00</code></td><td>puštění tlačítka</td></tr>
+<tr><td><code>81 34 11 51 00 barva</code></td><td>barva světla, 0 až 10</td></tr>
+</tbody></table></div>
+<p>Před první změnou barvy je potřeba přepnout světlo do režimu barev zprávou <code>41 34 00 01 00 00 00 00</code>.</p>
+<h2>Co je dobré vědět</h2>
+<ul>
+<li>Ovladač zabere jedno spojení Bluetooth, jako by to byl vlak. Kolik jich telefon zvládne, popisuje článek <a href="/cs/blog/osm-vlaku/">o osmi vlacích</a>.</li>
+<li>Když se ovladač odpojí, vlaky jedou dál. Aplikace to ohlásí a zastavíte je na displeji.</li>
+<li>K Le Train Go na iPhonu ho nepřipojíte. Ve <a href="/cs/blog/vlaky-z-vice-telefonu/">společné hře</a> ale může mít vlastní ovladač každý telefon, který má Chrome a Bluetooth.</li>
+<li>Po obnovení stránky ho většinou musíte připojit znovu. Aby se připojil sám, potřebuje Chrome zapnout experimentální volby.</li>
+</ul>
+<p>Máte 88010 v šuplíku? <a href="/play/">Vyzkoušejte ho</a> a <a href="https://github.com/Pnaky/LeTrainGo/issues">napište mi</a>, jestli vám rozložení tlačítek sedí.</p>

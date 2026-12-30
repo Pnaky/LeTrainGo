@@ -1,0 +1,48 @@
+<p><strong>The hub in a train talks to just one phone, but a phone can talk to several hubs. With Le Train Go you can connect six trains, and eight as an experiment. Forty more wait in the depot, so you don't have to name them again. Here is where the limit lies and how eight trains fit on a phone.</strong></p>
+<h2>How to connect more than six trains</h2>
+<ol>
+<li>Open <a href="/play/">letraingo.app/play</a> and find <b>Experimental features</b> in the settings.</li>
+<li>Switch on the option for eight trains.</li>
+<li>Connect the trains one by one with the same button as always.</li>
+<li>If another train won't connect, disconnect a smartwatch or earbuds. They take connections of the same phone.</li>
+</ol>
+<p>Up to six trains you don't have to switch anything on, the usual <a href="/blog/multiple-trains/">guide to several trains at once</a> is enough.</p>
+<h2>Where the limit lies</h2>
+<p>Neither the train nor the app sets the number, but Bluetooth in the phone. Android 13 and older hold seven low energy connections, newer versions promise at least eight according to the <a href="https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/system/internal_include/bt_target.h">source code of Android</a>. A watch may take one of them, and so does the <a href="/blog/lego-remote-88010/">remote 88010</a>.</p>
+<p>That is why six trains are the usual limit and eight only an experiment. We haven't tried six or more real trains at once yet, only simulated ones. Eight is also the number of colors: every train has its own so they don't get mixed up.</p>
+<h2>How eight trains fit on a phone</h2>
+<figure><img alt="Three phones with four, six and eight trains on one screen" src="/story/eight-en.webp" width="1600" height="954" loading="lazy"><figcaption>Four, six and eight trains. The trains are simulated.</figcaption></figure>
+<p>There was a single condition: no scrolling. If you have to look for a train first, it's too late to stop it.</p>
+<p>Up to four trains, each has a big card with a slider. From the fifth on, the cards shrink into two columns and keep the essentials: picture, speed, arrows and stop. Tap the picture and the card grows, with the slider and the lights. Nothing ever covers the <b>Stop all</b> button.</p>
+<div class="scroll"><table>
+<thead><tr><th>Screen</th><th>Eight trains</th></tr></thead>
+<tbody>
+<tr><td>phone</td><td>2 columns × 4 rows</td></tr>
+<tr><td>tablet, upright</td><td>2 columns × 4 rows</td></tr>
+<tr><td>tablet, sideways</td><td>4 columns × 2 rows</td></tr>
+</tbody></table></div>
+<p>We went through the layout on twelve screen sizes. The smallest buttons on a small phone are about 35 pixels, anything less would be hard to hit.</p>
+<h2>Eight trains: an hour and eleven minutes</h2>
+<div class="scroll"><table>
+<thead><tr><th>December&nbsp;28</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>11:28</td><td>I ask if more than six trains would fit.</td></tr>
+<tr><td>12:05</td><td>Only if nothing has to scroll. And a mock-up first.</td></tr>
+<tr><td>12:25</td><td>The mock-up has two versions for a phone: small cards, or one big control and a choice of train.</td></tr>
+<tr><td>12:29</td><td>Small cards win. In the other version, stopping a different train would take two taps.</td></tr>
+<tr><td>12:39</td><td>Version 1.6.0 is out.</td></tr>
+</tbody></table></div>
+<h2>A depot for the other trains</h2>
+<p>A day later, somebody with over a dozen trains wrote on Reddit. They asked if they would have to name them again each time they swapped them. They would have: the app remembered only as many trains as fit on the screen.</p>
+<figure><img alt="The screen with trains and the depot window with a list of trains that are not running now" src="/story/depot-en.webp" width="1600" height="954" loading="lazy"><figcaption>Trains on the screen and trains in the depot. The trains are simulated.</figcaption></figure>
+<p>At 19:00 I asked for a mock-up, at 19:06 it was ready, and at 20:44 version 1.10.0 was out. An hour later a real train confirmed it. This is how the depot works:</p>
+<ul>
+<li>It holds up to 40 trains. Each keeps its name, color, picture and direction.</li>
+<li>The little house on the card sends a train to the depot when it isn't connected.</li>
+<li>Bring it back from the list, or just switch it on and connect it.</li>
+<li>When the screen is full, the train that has been idle the longest makes room. A connected train never leaves by itself.</li>
+<li>If another train has taken its color in the meantime, it gets a different one for the time being.</li>
+</ul>
+<h2>How many trains make sense</h2>
+<p>Connections are one thing, attention another. On a shared track one person can watch two or three trains. More of them make sense when each has its own loop, or when <a href="/blog/trains-from-several-phones/">several people drive from their own phones</a>.</p>
+<p>If you have seven or eight at home, I would love to hear <a href="https://github.com/Pnaky/LeTrainGo/issues">how many connected and on which phone</a>. That is a test no simulator can do for us.</p>

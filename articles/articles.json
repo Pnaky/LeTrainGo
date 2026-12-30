@@ -3,6 +3,7 @@
     "file": "duplo",
     "group": "guides",
     "date": "2026-12-29",
+    "moved": true,
     "en": {
       "path": "duplo-train/",
       "title": "How to control a LEGO DUPLO train from your phone",
@@ -22,6 +23,7 @@
     "file": "many",
     "group": "guides",
     "date": "2026-12-28",
+    "moved": true,
     "en": {
       "path": "multiple-trains/",
       "title": "How to control multiple LEGO trains at once from one phone",
@@ -43,6 +45,7 @@
     "file": "connecting",
     "group": "guides",
     "date": "2026-12-28",
+    "moved": true,
     "en": {
       "path": "train-not-connecting/",
       "title": "LEGO train not connecting to your phone? 8 things to check",
@@ -60,10 +63,28 @@
       "caption": "Hub 88009. Zeleným tlačítkem se zapíná, vypíná i resetuje."
     }
   },
+  "iter": {
+    "file": "growth",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "version-by-version/",
+      "title": "17 versions in three days: how a LEGO train app grew",
+      "description": "From four sliders to eight trains, play on several phones, DUPLO and the remote 88010. How long each feature took from idea to release, and what I threw away.",
+      "card": "How long each feature took from idea to release, whose idea it was and what I threw away."
+    },
+    "cs": {
+      "path": "jak-rostla-aplikace/",
+      "title": "17 verzí za tři dny: jak rostla aplikace pro LEGO vlaky",
+      "description": "Od čtyř posuvníků k osmi vlakům, hře na víc telefonech, DUPLO a ovladači 88010. Jak dlouho trvala každá funkce od nápadu po vydání a co jsem zahodil.",
+      "card": "Jak dlouho trvala každá funkce od nápadu po vydání, kdo s ní přišel a co jsem zase zahodil."
+    }
+  },
   "story": {
     "file": "story",
     "group": "making",
     "date": "2026-12-27",
+    "moved": true,
     "changed": "2026-12-30",
     "en": {
       "path": "story/",
@@ -82,10 +103,96 @@
       "caption": "První noc. Vlevo náčrt s ukázkovými hodnotami, uprostřed první verze v mém telefonu, vpravo verze z 1:37 se světly, šipkami a zastávkou. Pravý snímek je z testu se simulovanými vlaky."
     }
   },
+  "phones": {
+    "file": "phones",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "trains-from-several-phones/",
+      "title": "How to drive LEGO trains from several phones, even iPhones",
+      "description": "Everybody drives their own LEGO® train from their own phone, even an iPhone without Bluetooth. Step by step, plus the story of a feature that ran in 72 minutes.",
+      "card": "Everybody has a phone and a train. The steps, and the story of a feature that ran 72 minutes after the idea."
+    },
+    "cs": {
+      "path": "vlaky-z-vice-telefonu/",
+      "title": "Jak řídit LEGO vlaky z více telefonů, i z iPhonu",
+      "description": "Každý řídí svůj LEGO® vlak z vlastního telefonu, i z iPhonu bez Bluetooth. Návod krok za krokem a příběh funkce, která byla za 72 minut na kolejích.",
+      "card": "Každý má svůj telefon a svůj vlak. Návod a příběh funkce, která jezdila 72 minut po nápadu."
+    }
+  },
+  "handset": {
+    "file": "handset",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "lego-remote-88010/",
+      "title": "LEGO remote 88010: one handset for all your trains",
+      "description": "How to connect the LEGO® remote 88010 to a phone and step through all your trains with it. What the buttons do, which messages it sends and why it had to wait.",
+      "card": "Real buttons for all the trains at once. How to connect the remote and which messages it sends."
+    },
+    "cs": {
+      "path": "ovladac-88010/",
+      "title": "Ovladač LEGO 88010: jeden na všechny vlaky",
+      "description": "Jak připojit ovladač LEGO® 88010 k telefonu a přepínat s ním mezi všemi vlaky. Co dělají tlačítka, jaké zprávy posílá a proč na to čekal den a půl.",
+      "card": "Opravdová tlačítka pro všechny vlaky najednou. Jak ovladač připojit a jaké zprávy posílá."
+    }
+  },
+  "inside": {
+    "file": "inside",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "duplo-train-bluetooth/",
+      "title": "Inside a LEGO DUPLO train: speed, bricks and Bluetooth",
+      "description": "Speed of the LEGO® DUPLO train 10874 by power, codes of the colored bricks, sounds and Bluetooth messages. Our measurements and six tries at taking on water.",
+      "card": "Measured speed, the codes of the colored bricks and six tries at taking on water."
+    },
+    "cs": {
+      "path": "vlak-duplo-bluetooth/",
+      "title": "Co umí vlak LEGO DUPLO přes Bluetooth: naše měření",
+      "description": "Rychlost vlaku LEGO® DUPLO 10874 podle výkonu, kódy barevných kostek, zvuky a zprávy Bluetooth. Naše měření a šest pokusů, než vlak správně nabral vodu.",
+      "card": "Změřená rychlost, kódy barevných kostek a šest pokusů, než vlak správně nabral vodu."
+    }
+  },
+  "kids": {
+    "file": "kids",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "lego-train-kids/",
+      "title": "LEGO trains for small kids: speed limit, lock and bedtime",
+      "description": "How to set up a LEGO® train for small children: top speed, child mode with big buttons and an end of play after 10 to 30 minutes. And what the app can't do.",
+      "card": "Three speeds instead of a slider, a lock you have to hold and trains that go to sleep."
+    },
+    "cs": {
+      "path": "lego-vlak-pro-deti/",
+      "title": "LEGO vlak a malé děti: rychlost, zámek a konec hraní",
+      "description": "Jak nastavit LEGO® vlak pro malé děti: nejvyšší rychlost, dětský režim s velkými tlačítky a konec hraní po 10 až 30 minutách. A co aplikace nezvládne.",
+      "card": "Tři rychlosti místo posuvníku, zámek na podržení a vlaky, které jdou večer spát."
+    }
+  },
+  "eight": {
+    "file": "eight",
+    "group": "making",
+    "date": "2026-12-30",
+    "en": {
+      "path": "eight-trains/",
+      "title": "Eight LEGO trains on one phone screen",
+      "description": "How many LEGO® trains connect to one phone, where the Bluetooth limit lies and how eight of them fit on the screen without scrolling. Forty more wait in a depot.",
+      "card": "Where the Bluetooth limit lies, how eight trains fit on a screen and where the others wait."
+    },
+    "cs": {
+      "path": "osm-vlaku/",
+      "title": "Osm LEGO vlaků na jedné obrazovce telefonu",
+      "description": "Kolik LEGO® vlaků se připojí k jednomu telefonu, kde je hranice Bluetooth a jak se jich osm vejde na displej bez posouvání. Dalších 40 počká v depu.",
+      "card": "Kde je hranice Bluetooth, jak se osm vlaků vejde na displej a kde počkají ostatní."
+    }
+  },
   "bytes": {
     "file": "bluetooth",
     "group": "making",
     "date": "2026-12-30",
+    "moved": true,
     "en": {
       "path": "lego-train-bluetooth/",
       "title": "What to send to a LEGO train over Bluetooth",
@@ -103,6 +210,7 @@
     "file": "stuck",
     "group": "making",
     "date": "2026-12-30",
+    "moved": true,
     "en": {
       "path": "stuck-train/",
       "title": "How to tell that a LEGO train is stuck",

@@ -1,0 +1,57 @@
+<p><strong>Le Train Go začínala jako čtyři posuvníky a jedno velké STOP. Za tři dny vyšlo sedmnáct verzí a přibyly světla, osm vlaků na jedné obrazovce, hra na víc telefonech, DUPLO, ovladač i depo. Tady je, kde se ty nápady vzaly, jak dlouho která funkce trvala od nápadu po vydání a co jsem zase vyhodil.</strong></p>
+<p>Jak appka vznikla během první noci a dne, popisuje <a href="/cs/blog/pribeh/">příběh o jejím začátku</a>. Tenhle článek na něj navazuje: začíná ve chvíli, kdy byla venku a začali se ozývat lidé.</p>
+<h2>Jak dlouho trvala cesta ven</h2>
+<p>Ke každé funkci mám čas prvního nápadu i čas, kdy odešla ven. Světlá část pruhu je čekání, tmavá práce. Osa jde od 27. prosince 22:00 do 29. prosince 22:00.</p>
+<div class="time">
+<div style="--a:1.7%;--b:1.7%;--w:2.7%"><b>Počítadlo použití</b><span>1 h 18 min</span><i></i></div>
+<div style="--a:2.3%;--b:4.9%;--w:.5%"><b>Slabý signál a jméno v hubu</b><span>1 h 26 min, z toho práce 11 min</span><i></i></div>
+<div style="--a:3.1%;--b:3.1%;--w:1.4%"><b>Výběr vlaku a směr motoru</b><span>40 min</span><i></i></div>
+<div style="--a:28.1%;--b:28.1%;--w:1.7%"><b>Animovaná jízda</b><span>48 min</span><i></i></div>
+<div style="--a:28.1%;--b:28.1%;--w:2.5%"><b>Osm vlaků na obrazovce</b><span>1 h 11 min</span><i></i></div>
+<div style="--a:38.7%;--b:38.7%;--w:3%"><b>Dětský režim a konec hraní</b><span>1 h 27 min</span><i></i></div>
+<div style="--a:40.7%;--b:40.7%;--w:3.5%"><b>Hra na víc telefonech</b><span>1 h 42 min</span><i></i></div>
+<div style="--a:42.5%;--b:76.7%;--w:6.2%"><b>Vlaky i z dalších telefonů</b><span>19 h 23 min, z toho práce 3 h</span><i></i></div>
+<div style="--a:22.9%;--b:75.2%;--w:7.7%"><b>Vlaky DUPLO</b><span>28 h 48 min, z toho práce 3 h 40 min</span><i></i></div>
+<div style="--a:2.3%;--b:76.6%;--w:6.3%"><b>Ovladač 88010</b><span>38 h 40 min, z toho práce 3 h</span><i></i></div>
+<div style="--a:93.1%;--b:93.8%;--w:3.6%"><b>Depo</b><span>2 h, z toho práce 1 h 44 min</span><i></i></div>
+</div>
+<p>„Ven“ znamená, že nová verze odešla na GitHub. Tam ji ještě 7 až 12 minut kontrolují testy a teprve pak ji dostanou lidé.</p>
+<p>Většinu funkcí nezdržela práce, ale čekání. Nejdéle ležel ovladač 88010: byl v seznamu už první večer s poznámkou „velká úprava“ a hnul s ním až komentář na Redditu o den a půl později. DUPLO čekalo, než ke mně dorazí skutečná mašinka. Jakmile byla doma, trvalo to 3 hodiny a 40 minut a jedenáct zkušebních sestavení.</p>
+<h2>Verzi po verzi</h2>
+<div class="scroll"><table>
+<thead><tr><th>Verze</th><th>Venku</th><th>Hlavní novinka</th></tr></thead>
+<tbody>
+<tr><td>1.0.0</td><td>27.&nbsp;12. 16:50</td><td>až šest vlaků, světla, zastávka, průvodce, záloha</td></tr>
+<tr><td>1.1.0, 1.2.0</td><td>27.&nbsp;12. večer</td><td>jméno Le Train Go, web, další sety a motory, osm jazyků</td></tr>
+<tr><td>1.3.0</td><td>28.&nbsp;12. 0:09</td><td>nový vlak se zeptá, který je, a sám si nastaví jméno a směr</td></tr>
+<tr><td>1.4.0</td><td>28.&nbsp;12. 0:33</td><td>varování před slabým signálem, jméno vlaku uložené v hubu</td></tr>
+<tr><td>1.5.0</td><td>28.&nbsp;12. 12:16</td><td>animovaná jízda, prst už neoznačuje texty</td></tr>
+<tr><td>1.6.0</td><td>28.&nbsp;12. 12:39</td><td><a href="/cs/blog/osm-vlaku/">pět až osm vlaků na jedné obrazovce</a></td></tr>
+<tr><td>1.7.0</td><td>28.&nbsp;12. 18:01</td><td><a href="/cs/blog/lego-vlak-pro-deti/">dětský režim, konec hraní</a>, dva motory, Najdi vlak</td></tr>
+<tr><td>1.8.0</td><td>28.&nbsp;12. 19:15</td><td><a href="/cs/blog/vlaky-z-vice-telefonu/">Hrajeme spolu na víc telefonech</a></td></tr>
+<tr><td>1.9.0</td><td>29.&nbsp;12. 13:47</td><td><a href="/cs/blog/vlak-duplo-bluetooth/">DUPLO</a>, <a href="/cs/blog/ovladac-88010/">ovladač 88010</a></td></tr>
+<tr><td>1.10.0</td><td>29.&nbsp;12. 20:44</td><td><a href="/cs/blog/osm-vlaku/">depo pro dalších 40 vlaků</a></td></tr>
+</tbody></table></div>
+<p>K tomu šest malých verzí s opravami. Od první veřejné verze k desáté velké uběhlo necelých 52 hodin.</p>
+<h2>Hlavní obrazovka se skoro nezměnila</h2>
+<figure><img alt="Hlavní obrazovka se čtyřmi vlaky ve verzi 1.2.0 a ve verzi 1.10.0" src="/story/versions-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Stejné čtyři vlaky ve verzi 1.2.0 (vlevo) a 1.10.0 (vpravo). Vlaky jsou simulované.</figcaption></figure>
+<p>Mezi těmi dvěma snímky je osm velkých verzí. Přibyly koleje pod obrázky, vzduch kolem jedoucích vlaků, kratší jména a dvě tlačítka v hlavičce. Zbytek novinek se ukáže, až když ho potřebujete. Domeček do depa je jen u vlaku, který není připojený. Značky DUPLO a City se objeví, až když jezdí obojí. Menší karty nastoupí od pátého vlaku.</p>
+<h2>Nejdřív maketa, potom kód</h2>
+<p>Kód píše Claude Code, já rozhoduju, co má appka umět, a zkouším to na kolejích. U větších věcí chci nejdřív maketu, na kterou jde klepat. Je hotová za pár minut a ukáže, co se z popisu nepozná.</p>
+<p>Nejvíc se to vyplatilo u hry na víc telefonech. V první maketě se zvířátka přidávala k jednomu vlaku a vlak se dal druhému vzít. Než vznikl první řádek serveru, změnila se půlka pravidel. Celou cestu včetně původní makety popisuje <a href="/cs/blog/vlaky-z-vice-telefonu/">samostatný článek</a>.</p>
+<h2>Kdo s čím přišel</h2>
+<p>Zpočátku jsem řešil vlastní potíže. Pak začali psát ostatní a směr určovali často oni:</p>
+<ul>
+<li><b>DUPLO:</b> 28. prosince ráno přišel dotaz, jestli by to umělo i vlaky pro menší děti.</li>
+<li><b>Dva motory na jednom hubu:</b> na českém fóru Kostky.org to chtěl někdo už v roce 2023. Appka je umí od verze 1.7.0.</li>
+<li><b>Ovladač:</b> autor aplikace <a href="https://github.com/graefemeister/NoppenExpress">NoppenExpress</a> napsal na Reddit, že děti s opravdovými tlačítky koukají na koleje, a ne do telefonu.</li>
+<li><b>Depo:</b> na Redditu se majitel víc než tuctu vlaků ptal, jestli si je bude muset pokaždé znovu pojmenovat. Uložit jich tehdy šlo šest, nejvýš osm.</li>
+</ul>
+<h2>Co jsem vrátil nebo zahodil</h2>
+<p><strong>Brzdění motorem.</strong> Verze 1.4.0 při každém stopu aktivně brzdila. Druhý den jsem si nebyl jistý, jestli to motoru neublíží, a nenašel jsem nic, co by to potvrdilo ani vyvrátilo. Po necelých dvanácti hodinách se z toho stal přepínač, který je ve výchozím stavu vypnutý.</p>
+<p><strong>Hlas z telefonu.</strong> Maketa konce hraní dvě minuty předem promluvila syntetickým hlasem. Nelíbil se mi, a tak se ven vůbec nedostal. Upozornění se jen ukáže na displeji.</p>
+<p><strong>Jízda podle času.</strong> Vlak by minutu jel, zastavil ve stanici a zase vyjel. Jenže stejný výkon znamená pokaždé jinou rychlost, záleží na váze soupravy i na baterii. Do stanice by se netrefil.</p>
+<p><strong>Dvojí odpočet.</strong> Zastávka chvíli odpočítávala na dvou místech najednou. Zůstal jen kroužek na tlačítku.</p>
+<h2>Testy rostly s aplikací</h2>
+<p>Vlak umělá inteligence na stole nemá, a tak každou změnu nejdřív projedou testy se simulovanými huby. U verze 1.3.0 jich bylo 69, u 1.6.0 už 102, u 1.8.0 173 a u 1.9.0 285. Dnes jich je i s webem přes 350. Aplikace sama mezitím narostla ze 173 na 384 kB a pořád je to jeden soubor.</p>
+<p>Co testy nepoznají, je skutečný svět. U každé funkce proto v <a href="https://github.com/Pnaky/LeTrainGo/blob/main/CHANGELOG.md">seznamu změn</a> píšu, jestli ji už někdo zkusil na opravdovém vlaku. Chybí vám něco? <a href="https://github.com/Pnaky/LeTrainGo/issues">Napište mi</a>. Jak je vidět, může to být venku ještě ten den.</p>

@@ -346,9 +346,28 @@ def test_article(browser, url, lang, other, name):
     assert get('link[rel=canonical]', 'href') == here == get('meta[property="og:url"]') and f'<loc>{here}</loc>' in tool.sitemap(tool.load())
     inside = page.evaluate("[...document.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))")
     assert all((SITE / h.split('#')[0].strip('/') / 'index.html').exists() for h in inside)
-    page.click('header [hreflang]')
+    assert all(h.startswith('/' + blog.PATHS[lang]) for h in inside if h.strip('/').split('/')[-1] in {i[lang]['path'].strip('/').split('/')[-1] for i in blog.LIST.values()})
+    assert page.locator('#lang option:checked').inner_text() == tool.load()[lang]['language']  # the language of this page, as on the home page
+    with page.expect_navigation():
+        page.select_option('#lang', '/' + blog.LIST[name][other]['path'])
     assert page.url == url + blog.LIST[name][other]['path']
+    page.click('header .home')
+    page.wait_for_load_state()
+    assert page.url == url + ('' if other == 'en' else other + '/') and page.get_attribute('html', 'lang') == other  # the home page keeps it
     page.close()
+
+
+def test_old_addresses_of_the_articles_lead_to_the_blog(browser, url):
+    assert len(blog.MOVED) == 12
+    for scripts in (True, False):
+        context = browser.new_context(java_script_enabled=scripts)
+        page = context.new_page()
+        for old, (name, lang) in blog.MOVED.items():
+            new = blog.LIST[name][lang]['path']
+            page.goto(url + old + '?utm_source=x')
+            page.wait_for_url(url + new + ('?utm_source=x' if scripts else ''))
+            assert page.locator('h1').count() == 1 and tool.ADDRESS + old + '<' not in tool.sitemap(tool.load())
+        context.close()
 
 
 def test_home_page_leads_to_the_blog(browser, url):

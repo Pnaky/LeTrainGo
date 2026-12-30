@@ -1,0 +1,68 @@
+<p><strong>The LEGO remote 88010 has only five channels, and you have to give each train a channel first. Connected to Le Train Go, it steps through all the trains that are running and its light shows which one it drives. The idea sat on a list for a day and a half. Then it was three hours of work.</strong></p>
+<h2>How to connect the remote</h2>
+<ol>
+<li>Open <a href="/play/">letraingo.app/play</a> in Chrome on an Android phone or a computer and <b>connect the trains first</b>. A remote that is on looks for hubs by itself and could take your train.</li>
+<li>Switch the remote on with the green button in the middle.</li>
+<li>Tap the remote icon at the top, then <b>Connect</b>. In the Bluetooth list it is called <b>Handset</b>.</li>
+</ol>
+<figure><img alt="The main screen with four trains, one of them in a frame, and the window of the remote 88010 with its buttons explained" src="/story/handset-en.webp" width="1600" height="954" loading="lazy"><figcaption>The train driven by the remote has a frame on the screen. The trains are simulated.</figcaption></figure>
+<h2>What the buttons do</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Left</th><th>Right</th></tr></thead>
+<tbody>
+<tr><th>+ and −</th><td>speed</td><td>next or previous train</td></tr>
+<tr><th>Red</th><td>stops this train</td><td>stops all trains</td></tr>
+</tbody></table></div>
+<p>The light on the remote has the color of the train it drives, and the hub of the chosen train blinks twice. So you know without looking at the screen. A train never jumps straight from forward to reverse, it always stops first. In <a href="/blog/lego-train-kids/">child mode</a> the remote has just three speeds, like the big buttons on the screen.</p>
+<h2>The remote alone, or with the app</h2>
+<div class="scroll"><table>
+<thead><tr><th></th><th>88010 without a phone</th><th>88010 with Le Train Go</th></tr></thead>
+<tbody>
+<tr><th>How many trains</th><td>five channels, <a href="/blog/multiple-trains/">a different train for each half of the remote</a></td><td>every train in the app, even eight</td></tr>
+<tr><th>Switching</th><td>green button, channel by channel</td><td>+ and − on the right</td></tr>
+<tr><th>Stop all trains</th><td>no</td><td>one button</td></tr>
+<tr><th>DUPLO trains</th><td>no</td><td>yes, 10874</td></tr>
+<tr><th>Speed limit</th><td>no</td><td>as set in the app</td></tr>
+<tr><th>Needs a phone</th><td>no</td><td>yes, with the screen on</td></tr>
+</tbody></table></div>
+<p>The remote alone still has one big advantage: you pick it up and go. The app pays off when the trains add up, or when children take turns with them.</p>
+<h2>Thirty-eight hours, three of them work</h2>
+<div class="scroll"><table>
+<thead><tr><th>When</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>Dec&nbsp;27, 23:07</td><td>The remote is on the list of ideas, marked as a big change. Something else goes first.</td></tr>
+<tr><td>Dec&nbsp;28, 0:17</td><td>A second list, the same result.</td></tr>
+<tr><td>night to Dec 29</td><td>A comment on Reddit from the author of NoppenExpress.</td></tr>
+<tr><td>Dec&nbsp;29, 10:50</td><td>We go for it.</td></tr>
+<tr><td>11:09</td><td>It works in simulation, 202 tests passed.</td></tr>
+<tr><td>12:02</td><td>It works with a real remote.</td></tr>
+<tr><td>12:45</td><td>I want an icon in the header. The first drawing looked like a face.</td></tr>
+<tr><td>13:47</td><td>Version 1.9.0 is out, together with the DUPLO trains.</td></tr>
+</tbody></table></div>
+<p>One sentence of that comment decided it: “Real buttons let them keep their eyes on the layout (and phones off the floor!)” It also described the layout its author uses: speed on the left, choice of train on the right. The next day they showed me their Android app, <a href="https://github.com/graefemeister/NoppenExpress">NoppenExpress</a>. By then our code was running and sending the same commands.</p>
+<h2>When the app took the remote for a train</h2>
+<p>The first try with a real remote was funny. A test version for DUPLO took it for another train and made it a card named Handset. It recognized a DUPLO train by its light, and the remote has a light of the same type, 23.</p>
+<p>Since then the app asks for the type of the device first. The remote answers <code>0x42</code>.</p>
+<h2>For programmers: what the remote sends</h2>
+<p>The remote speaks the same protocol as the hubs. The basics are in the article <a href="/blog/lego-train-bluetooth/">about driving a train over Bluetooth</a>, here is only what comes on top. All values are hexadecimal, without the length and the zero at the start.</p>
+<div class="scroll"><table>
+<thead><tr><th>Message</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>01 0b 06 42</code></td><td>answer to the question about the type: remote 88010</td></tr>
+<tr><td><code>04 port 01 37 00</code></td><td>a port with buttons, <code>00</code> left and <code>01</code> right</td></tr>
+<tr><td><code>41 port 00 01 00 00 00 01</code></td><td>switches on reports of the buttons</td></tr>
+<tr><td><code>45 port 01</code></td><td>+ pressed</td></tr>
+<tr><td><code>45 port ff</code></td><td>− pressed</td></tr>
+<tr><td><code>45 port 7f</code></td><td>red pressed</td></tr>
+<tr><td><code>45 port 00</code></td><td>button released</td></tr>
+<tr><td><code>81 34 11 51 00 color</code></td><td>color of the light, 0 to 10</td></tr>
+</tbody></table></div>
+<p>Before the first change of color, the light has to be switched to its color mode with <code>41 34 00 01 00 00 00 00</code>.</p>
+<h2>Good to know</h2>
+<ul>
+<li>The remote takes one Bluetooth connection, as if it were a train. How many a phone can manage is in the article <a href="/blog/eight-trains/">about eight trains</a>.</li>
+<li>When the remote disconnects, the trains go on. The app tells you and you stop them on the screen.</li>
+<li>You can't connect it to Le Train Go on an iPhone. But in a <a href="/blog/trains-from-several-phones/">game on several phones</a>, every phone with Chrome and Bluetooth can have its own remote.</li>
+<li>After the page is reloaded, you usually have to connect it again. Connecting by itself needs experimental options of Chrome switched on.</li>
+</ul>
+<p>Is there an 88010 in your drawer? <a href="/play/">Try it</a> and <a href="https://github.com/Pnaky/LeTrainGo/issues">tell me</a> if the layout of the buttons suits you.</p>

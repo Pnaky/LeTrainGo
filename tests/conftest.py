@@ -1,3 +1,4 @@
+import datetime
 import functools
 import http.server
 import json
@@ -10,6 +11,8 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).parent
+# The trains sleep until the next day, so for the app it is always 11 o'clock and no test runs over midnight
+NOON = f'Etc/GMT{datetime.datetime.now(datetime.timezone.utc).hour - 11:+d}'
 FAKE = (ROOT / 'fake_hub.js').read_text(encoding='utf-8')
 
 
@@ -55,7 +58,7 @@ def start(browser, site):
     opened = []
 
     def run(size=(384, 692), remember=False, trains=0, guide=False, lang='cs-CZ', scale=1):
-        context = browser.new_context(viewport={'width': size[0], 'height': size[1]}, locale=lang, device_scale_factor=scale, accept_downloads=True,
+        context = browser.new_context(viewport={'width': size[0], 'height': size[1]}, locale=lang, device_scale_factor=scale, accept_downloads=True, timezone_id=NOON,
                                       permissions=['clipboard-read', 'clipboard-write'])
         context.add_init_script(FAKE.replace('__REMEMBER__', 'true' if remember else 'false'))
         if not guide:
