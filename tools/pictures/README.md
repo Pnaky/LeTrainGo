@@ -3,13 +3,14 @@
 Trains, tracks and scenes are built in Blender from code. All models are our own designs. Do not add real sets, minifigures or logos.
 
 ```
-pip install bpy opencv-python-headless pillow playwright fonttools brotli
+pip install bpy opencv-python-headless pillow playwright fonttools brotli scikit-image
 python boxart.py hero .5 14      # preview of the main picture; 1 36 is the final quality
 python boxart.py passenger 1 30  # station; also front, side1, side2, sidetrack, sidescene
 python parts.py p-hub 1 28       # p-hub, p-motor, p-medium, p-light
 python screens.py                # screenshots of the app for the phone and for the README
 python act.py phone 1 40
 python together.py                # phones that play together, for the home page
+python bigshapes.py               # moulded shapes of the big-brick train for bigtrain.py, once
 python bigbricks.py big-train 1 60  # big bricks and the remote control; also big-track, big-loco, remote, p-remote
 python export_big.py              # finishes these pictures and saves them to site/img
 python mixed.py                  # the phone next to the remote control

@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-30, a more authentic DUPLO train
+
+- The big-brick train on the home page and in the blog looks like a real toy: an engine moulded in one piece, a carriage and a tipper. It no longer has a face
+
 ## 1.10.1 – 2026-12-30
 
 - Child mode: messages are shown under the lock. The advice to hold the lock used to cover it for eight seconds, so nobody could follow it at once

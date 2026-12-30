@@ -173,8 +173,8 @@ header .in{min-height:56px;gap:16px}
 .ride.big{--at:80%;--led:#e3000f}.ride.small{--at:84%;--led:#13a5a8}.ride.small .chip{bottom:calc(100% - var(--u)*3)}
 .says{position:absolute;left:calc(var(--at) + var(--side,62px));bottom:calc(100% + 4px);width:46px;height:46px;padding:9px;border-radius:50% 50% 50% 8px;background:#fff;color:var(--ink);box-shadow:0 6px 14px rgba(0,40,80,.3);opacity:0;transform:scale(.4);transform-origin:0 100%;transition:.18s}
 .says.on{opacity:1;transform:none}.says svg{display:none;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.says[data-say=horn] .horn,.says[data-say=water] .water,.says[data-say=lamp] .lampy{display:block}
-.beam{position:absolute;left:97.500%;bottom:calc(var(--u)*2.600);width:calc(var(--u)*13);height:calc(var(--u)*5);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);background:linear-gradient(90deg,rgba(255,246,190,.95),rgba(255,246,190,0));opacity:0;transition:opacity .2s}.beam.on{opacity:1}
-.steam i{position:absolute;left:90%;bottom:97%;width:calc(var(--u)*2.200);aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
+.beam{position:absolute;left:96%;bottom:calc(var(--u)*5.100);width:calc(var(--u)*13);height:calc(var(--u)*5);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);background:linear-gradient(90deg,rgba(255,246,190,.95),rgba(255,246,190,0));opacity:0;transition:opacity .2s}.beam.on{opacity:1}
+.steam i{position:absolute;left:90%;bottom:80%;width:calc(var(--u)*2.200);aspect-ratio:1;border-radius:50%;background:#fff;opacity:0}
 .moves .steam i{animation:steam 1.8s linear infinite}.moves .steam i:nth-child(2){animation-delay:-.6s}.moves .steam i:nth-child(3){animation-delay:-1.2s}
 @keyframes steam{0%{opacity:0;transform:scale(.5)}15%{opacity:.95}100%{opacity:0;transform:translate(calc(var(--u)*-7),calc(var(--u)*-6)) scale(2.100)}}
 .yard .brick{position:absolute;z-index:2;bottom:calc(var(--u)*3.900);width:calc(var(--u)*3.700);height:calc(var(--u)*1.150);border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--b),#fff 30%) 45%,var(--b) 45%);transform:translateX(-50%)}

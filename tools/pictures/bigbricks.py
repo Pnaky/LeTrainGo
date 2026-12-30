@@ -1,4 +1,4 @@
-"""Pictures of the part about DUPLO and the remote control on the home page. Own designs from big bricks, no copies of sets.
+"""Pictures of the part about DUPLO and the remote control on the home page. Own designs from big bricks, no copies of sets. The train is from bigtrain.py, run bigshapes.py once before it.
 
 python bigbricks.py big-train 1 60   # train from the side; .5 14 is a preview
 python bigbricks.py big-track 1 60   # one piece of the track, it repeats
@@ -8,6 +8,7 @@ python bigbricks.py p-remote 1 60    # remote control in the list of parts
 """
 import sys,pathlib,json; sys.path.insert(0,str(pathlib.Path(__file__).parent))
 from real import *
+import bigtrain as big
 from bpy_extras.object_utils import world_to_camera_view as w2c
 name=sys.argv[1]; scale=float(sys.argv[2]); spp=int(sys.argv[3]); reset()
 out=f'{HERE}/n-{name}{"-prev" if scale<1 else ""}.png'
@@ -31,54 +32,11 @@ def soft(x0,x1,z0,z1,r,n=7):
     for cx,cz,a0 in ((x1-r,z1-r,0),(x0+r,z1-r,90),(x0+r,z0+r,180),(x1-r,z0+r,270)):
         P+=[(cx+r*math.cos(math.radians(a0+90*i/n)),cz+r*math.sin(math.radians(a0+90*i/n))) for i in range(n+1)]
     return P
-def darker(c): return '#%02x%02x%02x'%tuple(int(int(c[i:i+2],16)*.8) for i in (1,3,5))
-def wheel(g,x,r=2.1,c=DGR,hub=YLW):
-    for s in (-1,1):
-        g.cyl(x,s*3.1,.75+r,r,1.1,'y',c,seg=64,bevel=.18); g.cyl(x,s*3.68,.75+r,r*.62,.16,'y',GRY,seg=48,bevel=.06); g.cyl(x,s*3.78,.75+r,r*.3,.22,'y',hub,seg=32,bevel=.07)
-def hook(g,x,s):
-    g.box(x+s*.9,0,2.3,2.2,1.5,.7,BLK); g.cyl(x+s*1.9,0,2.9,.62,1.1,'z',BLK,seg=32,bevel=.1)
-def loco(g):
-    """little steam locomotive with a face, front at x = 11"""
-    for x in (-6,.2,6.2): wheel(g,x)
-    slab(g,soft(-10.6,10.6,2.6,4.7,.7),-3.55,3.55,BLU); hook(g,-10.2,-1)
-    for s in (-1,1): bar(g,(-6,s*4.05,2.85),(6.2,s*4.05,2.85),.3,YLW)
-    # boiler, bands and front
-    g.cyl(3.6,0,7.9,3.25,12.4,'x',RD,seg=80,bevel=.2); slab(g,soft(-2.4,9.6,4.65,7.2,.25),-3.05,3.05,RD)
-    for x in (.4,4.6): g.cyl(x,0,7.9,3.34,.55,'x',YLW,seg=80,bevel=.1)
-    g.cyl(9.9,0,7.9,3.0,.9,'x',DGR,seg=80,bevel=.22); g.cyl(10.4,0,7.9,2.6,.5,'x',YLW,seg=72,bevel=.14)
-    for s in (-1,1): g.cyl(10.68,s*.98,8.5,.4,.16,'x',BLK,seg=40,bevel=.05); g.cyl(10.77,s*.98+.12,8.64,.12,.06,'x',WHT,seg=20,bevel=.02) # two dots and a smile on a yellow lid
-    for a in range(-62,63,4): t=math.radians(a); g.cyl(10.66,1.45*math.sin(t),8.1-1.45*math.cos(t),.15,.14,'x',BLK,seg=20,bevel=.03)
-    # chimney, dome and lamps
-    g.cyl(7.2,0,11.7,1.05,2.6,'z',BLK,seg=56,bevel=.1); g.cyl(7.2,0,13.3,1.15,1.1,'z',BLK,r2=1.75,seg=56,bevel=.1); g.cyl(7.2,0,13.95,1.8,.34,'z',YLW,seg=56,bevel=.12)
-    g.cyl(2.5,0,11.35,1.25,1.0,'z',YLW,seg=56,bevel=.1); g.cyl(2.5,0,12.0,1.25,.75,'z',YLW,r2=.55,seg=56,bevel=.16)
-    block(g,10.3,0,3.0,2,6,1.3,YLW,False)
-    for s in (-1,1): g.cyl(11.35,s*2.1,3.7,.52,.3,'x','#fff3cf','glow4',seg=36,bevel=.08)
-    # cab
-    block(g,-6.4,0,4.7,7.2,7,3.2,RD,False)
-    for s in (-1,1):
-        for x in (-9.3,-3.5): slab(g,soft(x-.62,x+.62,7.8,12.1,.1),s*3.5-(.9 if s>0 else 0),s*3.5+(0 if s>0 else .9),RD,bev=.1)
-        slab(g,soft(-9.1,-3.7,5.5,7.0,.35),s*3.52-.06,s*3.52+.06,YLW,bev=.05); slab(g,[(-7.0,5.7),(-5.7,6.25),(-7.0,6.8)],s*3.6-.04,s*3.6+.04,RD,bev=.02)
-    block(g,-6.4,0,7.8,5.4,5.6,.5,DGR,False); g.box(-3.75,0,8.6,.3,5,2.9,'#0b1218',kind='glass')
-    slab(g,[(-10.9,12),(-1.9,12),(-2.0,12.75),(-3.2,13.5),(-9.6,13.5),(-10.8,12.75)],-4.1,4.1,YLW); studs(g,(-8.4,-6.4,-4.4),(-2,0,2),13.5,YLW)
-def wagon(g,c,x0=-7.4,x1=7.4):
-    for x in (-4.2,4.2): wheel(g,x,1.75,DGR,WHT)
-    slab(g,soft(x0-.3,x1+.3,2.6,4.3,.6),-3.4,3.4,BLU); hook(g,x0,-1); hook(g,x1,1)
-    slab(g,soft(x0,x1,4.3,7.9,.35),-3.6,-3.0,c); slab(g,soft(x0,x1,4.3,7.9,.35),3.0,3.6,c)
-    for x in (x0+.3,x1-.3): g.box(x,0,4.3,.6,6.4,3.6,c)
-    for k in range(5): slab(g,soft(x0+.85+k*2.7,x0+2.85+k*2.7,5.0,7.2,.3),-3.72,-3.55,darker(c),bev=.05)
-def pup(g):
-    """the dog from the other pictures, from big bricks"""
-    block(g,0,0,0,5.6,4,3.4,WHT); block(g,2.4,0,3.4,4,4,3.0,WHT,False); block(g,2.2,0,6.4,4,4,1.1,'#7a4522')
-    for s in (-1,1): slab(g,soft(.7,2.3,3.4,6.2,.4),s*2.0-(0 if s>0 else .7),s*2.0+(.7 if s>0 else 0),'#7a4522'); g.cyl(4.42,s*.95,5.35,.33,.16,'x',BLK,seg=30,bevel=.05); g.cyl(3.4,s*2.02,5.3,.33,.16,'y',BLK,seg=30,bevel=.05)
-    block(g,4.6,0,3.5,1.3,2.2,1.4,WHT,False); g.cyl(5.3,0,4.55,.42,.3,'x',BLK,seg=30,bevel=.08)
-def train():
-    loco(T(28,0)); wagon(T(5.6,0),GRN); pup(T(4.3,0,0,4.6)); wagon(T(-13.4,0),YLW)
-    for x,z,l,c in ((-18,4.4,4,RD),(-13.6,4.4,4,SKY),(-9.4,4.4,4,ORA),(-15.8,6.9,4,GRN),(-11.4,6.9,4,RD),(-13.6,9.4,4,YLW)): block(T(x,0,0,z),0,0,0,l,4,2.5,c)
 def sky(v,c=(1,1,1,1)):
     w=bpy.data.worlds.new('w'); bpy.context.scene.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=c; w.node_tree.nodes['Background'].inputs[1].default_value=v
 def side(px,py,width,target,cam): sky(.6); light('AREA',(-30,-70,70),(0,0,4),60000,'#ffffff',60); light('AREA',(60,-60,20),(0,0,4),16000,'#ffffff',40); camera(cam,target,50,ortho=width); render(out,px,py,spp,scale,transparent=True,exposure=.1,look='AgX - High Contrast')
 def shadow(z): plane(-60,60,-60,60,z,mat('#ffffff','matt')).is_shadow_catcher=True
-if name=='big-train': train(); side(1800,460,65,(9,0,7.3),(9,-120,26))
+if name=='big-train': big.bigtrain(Matrix.Translation((30.2,0,.05))); side(1800,460,65,(9,0,7.3),(9,-120,26))
 if name=='big-track':
     # 16 units repeat exactly, the camera has no perspective. export_big.py cuts out the middle piece, the others are there for the shadows.
     # In front the big track at y = 0, behind it the small one at y = 24
@@ -90,7 +48,7 @@ if name=='big-track':
         studs(g,range(-7,9,2),(-13,-11,-9,-7,7,9,11,13,15,17,31,33,35,37,39),-.02,'#35a044','matt')
     slab(T(0,0),[(-60,-1.4),(60,-1.4),(60,-.2),(-60,-.2)],-14,40,'#35a044','matt',bev=0); side(960,360,32,(0,0,1.92),(0,-120,20.7))
 if name=='big-loco':
-    loco(T(0,0)); shadow(.7); sky(.55); light('AREA',(-10,-40,44),(0,0,4),30000,'#ffffff',26); light('AREA',(54,-20,20),(0,0,6),11000,'#ffffff',18); camera((70,-52,30),(.6,0,6.9),75); render(out,1200,1000,spp,scale,transparent=True,look='AgX - Medium High Contrast')
+    big.engine(T(0,0)); shadow(.7); sky(.55); light('AREA',(-10,-40,44),(0,0,4),30000,'#ffffff',26); light('AREA',(54,-20,20),(0,0,6),11000,'#ffffff',18); camera((70,-52,30),(.6,0,6.6),80); render(out,1200,1000,spp,scale,transparent=True,look='AgX - Medium High Contrast')
 if name in ('remote','p-remote'):
     LGT,DRK='#dfe2e3','#565d64'; g=T(0,0); W,D=22,13.6; B={}
     def pad(x,y,w,d,r,z0,z1,c,kind='abs',bev=.12): return g.poly([(px+x,pz+y) for px,pz in soft(-w/2,w/2,-d/2,d/2,r)],'z',z0,z1,c,kind,bev)

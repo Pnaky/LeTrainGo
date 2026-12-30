@@ -10,6 +10,7 @@ tools/pictures/assets/
 tools/pictures/app/
 tools/pictures/*.png
 tools/pictures/*.ttf
+tools/pictures/shapes/
 tools/pictures/home.json
 tools/pictures/remote.json
 # made by tools/languages.py
