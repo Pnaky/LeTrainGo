@@ -228,6 +228,13 @@ def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page.close()
 
 
+def test_summary_for_ai_assistants_lists_every_article():
+    """The sitemap is made from the list of articles, llms.txt is written by hand."""
+    notes = (SITE / 'llms.txt').read_text(encoding='utf-8')
+    missing = [path for path in tool.blog.pages(tool.load()) if path.startswith('blog/') and f']({tool.ADDRESS}{path})' not in notes]
+    assert not missing, f'add to site/llms.txt: {missing}'
+
+
 def test_control_on_the_page_looks_like_the_app(browser, url):
     """The website shows the control of the app, so a change of the card has to come to both."""
     fake = (pathlib.Path(__file__).parent / 'fake_hub.js').read_text(encoding='utf-8').replace('__REMEMBER__', 'false')

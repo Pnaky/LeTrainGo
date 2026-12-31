@@ -13,7 +13,7 @@
 | `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, its keys are the ids of the links in `site/index.html`. `moved` marks those that used to be outside `/blog/`, a page at the old address leads to the new one |
 | `tools/blog.py`, `site/blog/style.css` | Puts the header, the picture, the end and the links to other articles around the texts. `tools/languages.py` runs it, the finished pages are not in the repository |
 | `site/story` | Pictures for the blog |
-| `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets, a test compares them |
+| `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets and add every new English article with a short description, tests check both. The sitemap needs nothing, it is made from `articles.json` |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
 | `tools/drawings.py` | Generates the train drawings inside `index.html` |
 | `counter/` | Cloudflare Worker that counts how the app is used, see [Counting](#counting) |
