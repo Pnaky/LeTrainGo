@@ -432,6 +432,43 @@ def test_video_asks_youtube_for_nothing_before_a_click(browser, url):
     plain.close()
 
 
+@pytest.mark.parametrize('path', ['blog/', 'cs/blog/pribeh/'])
+def test_blog_measures_only_with_consent(browser, url, path):
+    context = browser.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 800})
+    asked, problems = [], []
+    context.route(lambda u: not u.startswith(url), lambda r: (asked.append(r.request.url), r.fulfill(body='')))
+    page = context.new_page()
+    page.on('pageerror', lambda e: problems.append(str(e)))
+    page.goto(url + path)
+    page.wait_for_load_state('networkidle')
+    words = tool.load()['cs' if path.startswith('cs/') else 'en']['website']
+    assert page.inner_text('#askt') == words['ck'] and page.locator('#ask').is_visible() and asked == []
+    page.click('#ask [value=denied]')
+    page.reload()
+    page.wait_for_load_state('networkidle')
+    assert page.locator('#ask').is_hidden() and asked == []
+    page.click('#privacy summary')
+    page.click('#cookies')  # the choice can be changed
+    with page.expect_request('https://www.googletagmanager.com/**'):
+        page.click('#ask [value=granted]')
+    page.goto(url)  # the choice is valid for the home page too
+    page.wait_for_load_state('networkidle')
+    assert page.locator('#ask').is_hidden() and len(asked) == 2
+    page.goto(url + path)
+    page.wait_for_load_state('networkidle')
+    page.evaluate("document.querySelector('a.go').addEventListener('click', (e) => e.preventDefault())")
+    page.click('a.go >> nth=0')
+    assert page.evaluate("window.dataLayer.map((a) => [...(a.length ? a : [])]).filter((a) => a[1] === 'open_app').map((a) => a[2].page_language)") == ['cs' if path.startswith('cs/') else 'en']
+    page.evaluate("document.cookie = '_ga=1;path=/'")
+    page.click('#privacy summary')
+    page.click('#cookies')
+    with page.expect_navigation():
+        page.click('#ask [value=denied]')
+    page.wait_for_load_state('networkidle')
+    assert '_ga' not in page.evaluate('document.cookie') and len(asked) == 3 and problems == []
+    context.close()
+
+
 def test_nothing_is_measured_without_consent(browser, url):
     context = browser.new_context(locale='en-US')
     asked = []

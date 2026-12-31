@@ -93,7 +93,7 @@ Social networks and most search engines read a page without running its script. 
 
 ## Measuring visits
 
-The website loads the Google tag (`TAG` at the end of `site/index.html`) only after the visitor allows it. The choice is in `localStorage` as `web-consent` and can be changed in the footer. The event `open_app` counts taps on the Play button. Google Analytics is never loaded in the app. In a copy of the project set `TAG` to an empty text, the question then disappears.
+The home page and the blog load the Google tag (`TAG` in `site/measure.js`) only after the visitor allows it. The choice is in `localStorage` as `web-consent` and can be changed in the footer. The event `open_app` counts taps on the Play button. Google Analytics is never loaded in the app. In a copy of the project set `TAG` to an empty text, the question then disappears.
 
 The video on the home page is a picture with a link (`#watch`, `data-en` and `data-cs` hold the addresses). A click replaces it with the player from `youtube-nocookie.com`, until then the page loads nothing from YouTube. The pictures are `site/img/video-en.webp` and `video-cs.webp`.
 

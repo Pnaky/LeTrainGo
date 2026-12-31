@@ -1,5 +1,10 @@
 # Changelog
 
+## Website – 2026-12-31, visits of the blog
+
+- The blog counts visits with Google Analytics too, only with consent. It asks the same question as the home page and the choice is valid for both
+- The footer of the blog has the part about privacy and cookies, where the choice can be changed
+
 ## Website – 2026-12-31, what the app counts
 
 - New article in English and Czech: why the app asks to send a summary, what is in it, three days of numbers in two charts and what they cannot show

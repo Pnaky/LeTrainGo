@@ -22,11 +22,11 @@ WORDS = {
     'en': {'lead': 'Guides for engine drivers at home, and notes on how Le Train Go is made.', 'desc': 'Guides to driving LEGO® Powered Up and DUPLO trains from a phone, and notes on how the free web app Le Train Go is made.',
            'guides': 'Guides', 'making': 'How it is made', 'next': 'Read on', 'time': '{n}\u00a0min\u00a0read', 'language': 'Language', 'locale': 'en_US', 'author': 'https://www.janpnakovic.cz/en/', 
            'try': 'Turn on the train, open the app in Chrome and drive. There is nothing to install.', 'go': 'Go forward at 40%',
-           'quiet': 'This page measures nothing and loads nothing from Google.', 'share': 'A red brick-built electric locomotive with freight cars'},
+           'share': 'A red brick-built electric locomotive with freight cars'},
     'cs': {'lead': 'Návody pro domácí strojvedoucí a zápisky o tom, jak Le Train Go vzniká.', 'desc': 'Návody, jak řídit vlaky LEGO® Powered Up a DUPLO z mobilu, a zápisky o tom, jak vzniká bezplatná webová aplikace Le Train Go.',
            'guides': 'Návody', 'making': 'Jak to vzniká', 'next': 'Čtěte dál', 'time': '{n}\u00a0min\u00a0čtení', 'language': 'Jazyk', 'locale': 'cs_CZ', 'author': 'https://www.janpnakovic.cz/', 
            'try': 'Zapněte vlak, otevřete aplikaci v Chromu a jeďte. Nic se neinstaluje.', 'go': 'Jeď dopředu na 40 %',
-           'quiet': 'Tahle stránka nic neměří a nic nenačítá od Googlu.', 'share': 'Červená elektrická lokomotiva z kostek s nákladními vozy'}}
+           'share': 'Červená elektrická lokomotiva z kostek s nákladními vozy'}}
 MONTHS = 'ledna února března dubna května června července srpna září října listopadu prosince'.split()
 BRICKS = '#e3000f', '#ffd400', '#006cb7', '#ff7a00', '#4caf50'
 COVERS = {
@@ -134,8 +134,11 @@ def page(code, paths, title, description, data, inside, languages, kind='article
 </script>
 {inside}
 <footer><div class="in"><div class="end"><img src="/img/logo.svg" width="330" height="238" alt="" loading="lazy"><a class="go" href="/play/">{text['open']}</a></div>
-<p class="legal">{text['z1']} {text['z2']} {words['quiet']}</p>
+<p class="legal">{text['z1']} {text['z2']}</p>
+<details class="priv" id="privacy"><summary>{text['prH']}</summary><p>{text['pr1']}</p><p>{text['pr2']}</p><button type="button" id="cookies">{text['prB']}</button></details>
 <p class="by"><span>© 2026 <a href="{words['author']}">Jan Pňakovič</a></span><a href="/{PATHS[code]}">Blog</a><a href="{GITHUB}">GitHub</a></p></div></footer>
+<section class="ask" id="ask" aria-labelledby="askt" hidden><p id="askt">{text['ck']}</p><div><button type="button" value="denied">{text['ckN']}</button><button type="button" value="granted">{text['ckY']}</button></div></section>
+<script src="/measure.js"></script>
 </body>
 </html>
 '''

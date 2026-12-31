@@ -531,8 +531,6 @@ footer .end{display:flex;align-items:center;justify-content:space-between;gap:24
 {
 // Address of the repository. The link stays hidden while it is empty.
 const REPO = 'https://github.com/Pnaky/LeTrainGo';
-// Google tag with Analytics, loaded only after consent. Empty: no question and no measuring
-const TAG = 'GTM-MSSJ2XT8';
 /* texts: made by tools/languages.py from translations/ */
 const LANGUAGES = {"en": "English", "cs": "Čeština", "de": "Deutsch", "es": "Español", "fr": "Français", "hu": "Magyar", "pl": "Polski", "pt": "Português"};
 const TEXT = {
@@ -755,31 +753,8 @@ const shown = new Set(), eye = new IntersectionObserver((list) => {
 });
 all('.corner .go,.own .go,footer .go').forEach((b) => eye.observe(b));
 
-// Google Analytics runs only on the website and only with consent, never in the app. The app has its own counting, see docs/development.md
-const ask = el('ask');
-let choice; try { choice = localStorage.getItem('web-consent'); } catch {}
-function measure() {
-  if (!TAG || window.gtag) return;
-  window.dataLayer = [];
-  window.gtag = function () { window.dataLayer.push(arguments); }; // the tag needs the arguments object, not an array
-  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-  gtag('set', { allow_google_signals: false, allow_ad_personalization_signals: false });
-  gtag('js', new Date());
-  document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtm.js?id=' + TAG }));
-}
-if (choice === 'granted') measure(); else ask.hidden = !TAG || choice === 'denied';
-all('#ask button').forEach((b) => b.addEventListener('click', () => {
-  try { localStorage.setItem('web-consent', b.value); } catch {}
-  ask.hidden = true;
-  if (b.value === 'granted') measure();
-  else if (window.gtag) { // consent taken back: remove the cookies and load the page without measuring
-    for (const c of document.cookie.split('; ')) if (c.startsWith('_ga')) for (const d of ['', ';domain=.' + location.hostname]) document.cookie = c.split('=')[0] + '=;path=/;max-age=0' + d;
-    location.reload();
-  }
-}));
-el('cookies').addEventListener('click', () => { ask.hidden = false; ask.querySelector('button').focus(); });
-all('a.go').forEach((a) => a.addEventListener('click', () => { window.gtag?.('event', 'open_app', { page_language: lang }); }));
 }
 </script>
+<script src="/measure.js"></script>
 </body>
 </html>
