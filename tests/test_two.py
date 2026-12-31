@@ -170,6 +170,39 @@ def test_lights_change_ends_with_the_direction(start):
     assert page.evaluate("[lamps(1), lamps(2)]") == [0, 0]
 
 
+def test_lights_can_be_swapped(start):
+    """The cable from the first hub may lead to the rear end, the direction of the train stays."""
+    page = start(trains=2)
+    couple(page)
+    page.locator('.lamp').first.click()
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")
+    page.locator('.name').first.click()
+    page.show('#crossrow')
+    page.locator('#crossrow').click()
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 100")
+    page.locator('#endsrow').click()  # both shine, there is nothing to swap
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 100")
+    assert page.locator('#crossrow').is_hidden()
+    page.locator('#endsrow').click()
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 100")
+    page.click('#done')
+    page.evaluate("fake.log.length = 0; go(trains[0], -40)")
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")
+    assert [x for x in powers(page, 1) if x] == [-40]  # the slider still means the same
+    page.evaluate("go(trains[0], 40)")
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 100")
+    with page.expect_download() as download:
+        page.evaluate("navigator.canShare = undefined; exportBackup()")
+    data = json.loads(open(download.value.path(), encoding='utf-8').read())
+    assert [t.get('cross') for t in data['trains']] == [True, None]
+    page.reload()
+    page.wait_for_selector('.card')
+    assert page.evaluate("trains[0].cross") is True
+    other = start()
+    other.evaluate("(text) => importBackup(new File([text], 'b.txt'))", json.dumps(data))
+    other.wait_for_function("trains.length === 1 && trains[0].second && trains[0].cross")
+
+
 def test_hub_with_lights_only(start):
     page = start()
     page.evaluate("fake.bare = [2]; prefs.ramp = 0; TRY.time = 80; window.lamps = (n) => (fake.log.filter((x) => x.n === n && x.m[0] === 0x81 && x.m[1] === 1).at(-1) || { m: [] }).m[5]")

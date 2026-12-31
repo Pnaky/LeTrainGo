@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.1 – 2026-12-31
+
+- **Two hubs in one train:** the front and rear lights can be swapped when editing the train. On some trains the rear ones shone while it went forward, and only the direction of the whole train could be changed
+
 ## 1.11.0 – 2026-12-31
 
 - **DUPLO trains 10427 and 10428** from 2025: driving, the horn, the light in the color of the train and the volume. They read the tiles on the track by themselves and the app shows what the train does. The phone may ask to pair with the train first
