@@ -557,7 +557,8 @@ def test_volume_of_a_new_duplo(start):
     page.evaluate("openEdit(trains[0])")
     assert page.input_value('#volume') == '50'
     page.select_option('#volume', '25')
-    page.wait_for_function("fake.volume === 25 && fake.log.at(-1).m.join() === [0x81, 0x34, 0x11, 0x51, 1, 7, 1, 0, 0].join()")
+    page.wait_for_function("""() => { const all = fake.log.map((x) => x.m.join()), set = all.indexOf([1, 0x12, 1, 25].join());  // and it honks after that
+        return fake.volume === 25 && set >= 0 && all.indexOf([0x81, 0x34, 0x11, 0x51, 1, 7, 1, 0, 0].join(), set) > set; }""")
     page.click('#done')
     page.evaluate("fake.volume = 50; trains[0].device.gatt.disconnect()")  # the train forgot it
     page.wait_for_function("!trains[0].connected")
