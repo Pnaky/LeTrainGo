@@ -11,7 +11,7 @@ Key facts:
 - An Xbox controller drives the trains too (from version 1.11.0), over Bluetooth or a cable. More controllers can be used at once.
 - One train can have two hubs (from version 1.11.0): two locomotives that pull together, or lights at the other end that follow the direction.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared) and 9 V trains are not supported. For hubs of other brands, such as Mould King or BuWizz, there is the separate Android app [NoppenExpress](https://github.com/graefemeister/NoppenExpress).
-- Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
+- Sets with the hub and motor in the box: 60337, 60536, 60336, 60470, 60508, 60198, 60197, 71044.
 - DUPLO trains (from version 1.9.0): 10874 and 10875, the hub and motor are built in. The app plays their four sounds (horn, steam, departure, water), switches the light and reacts to all five colored action bricks. From version 1.11.0 also the trains from 2025, 10427 and 10428: the app drives them, plays the horn, switches the light and sets the volume, and they read the tiles on the track by themselves.
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
 - Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.

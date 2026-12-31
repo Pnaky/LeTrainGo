@@ -191,3 +191,16 @@ def test_iphone_star_is_explained_in_every_language(start):
         page.evaluate("(lang) => { prefs.lang = lang; applyPrefs(); openGuide(1); }", lang)
         assert '*' in page.inner_text('#gbody ul') and page.inner_text('#gbody .small').startswith('* ') and 'beacio' in page.inner_text('#gbody .small'), lang
         page.evaluate("$('guide').close()")
+
+
+def test_every_row_of_the_play_menu_has_an_icon(start):
+    page = start(size=(340, 640), trains=1)
+    page.click('#play')
+    assert page.locator('#playbox .fico path[d^="M"]').count() == 4  # the end of the play, together, the child mode, turning off
+    left = page.evaluate("[...document.querySelectorAll('#playbox .fico')].map((x) => Math.round(x.getBoundingClientRect().left))")
+    assert max(left) - min(left) <= 1, left
+    text = page.evaluate("[...document.querySelectorAll('#playbox .fico + span')].map((x) => Math.round(x.getBoundingClientRect().left))")
+    assert len(text) == 4 and max(text) - min(text) <= 1, text  # the texts stand under each other too
+    for lang in page.evaluate('Object.keys(LANGUAGES)'):
+        page.evaluate("(lang) => { prefs.lang = lang; applyPrefs(); }", lang)
+        assert page.evaluate("[$('playbox'), ...document.querySelectorAll('#playbox .setrow, #playbox .field')].every((x) => x.scrollWidth <= x.clientWidth + 1)"), lang

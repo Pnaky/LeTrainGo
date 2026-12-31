@@ -106,6 +106,15 @@ def polar(c): # 70 cm: 29 + 19 + 20
     return tractor_car+link(115)+dome+link(193),loco
 
 
+def fast(c): # 81 cm: 30 + 21 + 28, a rounded white nose at both ends and the color around the dark windows
+    d=shade(c,.72)
+    def head(cabin): # faces right, from x = 194 to 312
+        return P('M194 44 V19 q0 -4 4 -4 H256 C279 15 296 26 308 35 q6 5 3 9 Z',L)+P('M194 19 H266 L251 31 L257 41 H194 Z',c)+P('M198 23 H255 L246 31 L250 36 H198 Z',W)+''.join(R(x,23,2.5,13,d) for x in (211,227))+P('M270 19 C280 21 288 25 294 30 H274 q-4 0 -4 -4 Z' if cabin else 'M272 21 C280 22 286 26 291 30 H275 q-3 0 -3 -3 Z',W)+R(299,34,7,3,Y,1.5)+P('M194 41 H312 q-1 7 -8 7 H198 q-4 0 -4 -4 Z','#6b7d98')+bogies(194,112,14)
+    middle=R(106,15,84,29,L,3)+R(106,19,84,22,c)+R(110,23,76,13,W,1.5)+''.join(R(x,20,8,21,d,1.5)+R(x+2,24,4,10,W,1) for x in (120,168))+R(106,41,84,6,'#6b7d98',1)+bogies(106,84)
+    tail=f'<g transform="translate(296 0) scale(-1 1)">{head(False)}</g>'
+    return tail+link(104)+middle+link(192),pantograph(203)+head(True)
+
+
 VIEW = '-54 -9 372 66'  # the same for every train, so that lengths can be compared
 # id (saved in browsers, never rename), set number, drawing, middle of the locomotive, middle of the whole train
 SETS = [
@@ -118,6 +127,7 @@ SETS = [
     ('historicky', '60511', vintage, 273, 219),
     ('polarni', '60470', polar, 254, 172),
     ('policejni', '60508', police, 255, 144),
+    ('rychlovlak', '60536', fast, 252, 148),
     ('krokodyl', '10277', crocodile, 212, 212),
     ('duploparni', '10874', duplo.steam, 258, 206),
     ('duplonakladni', '10875', duplo.cargo, 261, 156),
@@ -130,7 +140,7 @@ DUPLO = {'10874', '10875', '10427', '10428'}  # offered only for DUPLO trains
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
 REVERSED = {'60509'}
 
-COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446', '10427': '#97d163', '10428': '#f5c542'}
+COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '60536': '#ff9446', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446', '10427': '#97d163', '10428': '#f5c542'}
 
 
 def loco_view(name, x):

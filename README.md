@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.11.3-FF7A00" alt="Version 1.11.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.11.4-FF7A00" alt="Version 1.11.4"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -67,6 +67,7 @@ You can try the control without a train right on [letraingo.app](https://letrain
 | Set | Train | Hub and motor |
 |---|---|---|
 | [**60337**](https://www.lego.com/service/building-instructions/60337) | Express Passenger Train | in the box |
+| [**60536**](https://www.lego.com/service/building-instructions/60536) | High Speed Electric Passenger Train | in the box |
 | [**60336**](https://www.lego.com/service/building-instructions/60336) | Freight Train | in the box |
 | [**60470**](https://www.lego.com/service/building-instructions/60470) | Explorers’ Arctic Polar Express Train | in the box |
 | [**60508**](https://www.lego.com/service/building-instructions/60508) | Police Train Heist | in the box |

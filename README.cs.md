@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.11.3-FF7A00" alt="Verze 1.11.3"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.11.4-FF7A00" alt="Verze 1.11.4"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -67,6 +67,7 @@ Ovládání si vyzkoušíte i bez vlaku přímo na webu [letraingo.app](https://
 | Set | Vlak | Hub a motor |
 |---|---|---|
 | [**60337**](https://www.lego.com/service/building-instructions/60337) | Expres | v balení |
+| [**60536**](https://www.lego.com/service/building-instructions/60536) | Vysokorychlostní osobní vlak | v balení |
 | [**60336**](https://www.lego.com/service/building-instructions/60336) | Nákladní vlak s auty | v balení |
 | [**60470**](https://www.lego.com/service/building-instructions/60470) | Polární expres | v balení |
 | [**60508**](https://www.lego.com/service/building-instructions/60508) | Policejní vlak, honička | v balení |

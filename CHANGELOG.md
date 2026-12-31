@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.4 – 2027-01-01
+
+- **Set 60536**, the High Speed Electric Passenger Train from 2027, has its picture and name
+- The menu *Play* has icons
+
 ## 1.11.3 – 2026-12-31
 
 - On an iPhone* the app says how to connect trains and leads to the steps, instead of saying that it cannot. * In Safari with the free beacio add-on
