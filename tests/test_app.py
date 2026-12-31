@@ -612,7 +612,8 @@ def test_air_flows_around_a_moving_train(start, size):
     page.locator('input[type=range]').fill('100')
     page.wait_for_timeout(1500)
     fast = page.evaluate(RIDE)
-    assert slow['big'] == (size[0] == 1280) and 0 < slow['air'] < fast['air'] and not fast['back'] and slow['rails'] != fast['rails']
+    assert slow['big'] == (size[0] == 1280) and 0 < slow['air'] < fast['air'] and not fast['back']
+    page.wait_for_function(f'(rails) => ({RIDE})().rails !== rails', arg=fast['rails'], timeout=3000)  # the sleepers repeat, two random moments can look the same
     page.locator('input[type=range]').fill('-50')
     page.wait_for_timeout(2700)
     assert page.evaluate(RIDE)['back']
