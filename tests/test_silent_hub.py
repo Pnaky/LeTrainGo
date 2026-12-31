@@ -81,7 +81,8 @@ def test_slow_hub_is_not_disconnected(start):
     page.evaluate('go(trains[0], 10)')
     page.wait_for_function('trains[0].sent === 10', timeout=8000)
     assert counts(page) == {} and page.evaluate('trains[0].connected')
-    assert re.search(r'train 1;slow answer;1[67]\d\d ms, command 81 00$', diary(page, 'slow')[0])
+    slow = diary(page, 'slow')  # the app may be asking the hub about something else at the same time
+    assert any(re.search(r'train 1;slow answer;1[67]\d\d ms, command 81 00$', x) for x in slow), slow
 
 
 def test_trains_that_are_off_do_not_hold_it_up(start):

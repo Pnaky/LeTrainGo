@@ -163,3 +163,31 @@ def test_no_button_is_framed_when_a_dialog_opens(start):
         page.keyboard.press('Tab')  # the keyboard still leads to the first button, and there the frame belongs
         assert page.evaluate("document.activeElement.matches('button,summary,a,select') && document.activeElement.matches(':focus-visible')"), box
         page.evaluate(f"$('{box}').close()")
+
+
+def test_iphone_is_led_to_the_steps(start):
+    page = start(size=(340, 640))
+    page.evaluate("Object.defineProperty(navigator, 'userAgent', { value: 'iPhone Safari', configurable: true }), Object.defineProperty(navigator, 'bluetooth', { value: undefined, configurable: true }), 1")
+    for lang in page.evaluate('Object.keys(LANGUAGES)'):
+        page.evaluate("(lang) => { prefs.lang = lang; applyPrefs(); openGuide(1); }", lang)
+        link = page.locator('#gbody a.action')
+        assert link.get_attribute('href').endswith(('/' if lang == 'en' else f'/{lang}/') + '#ios')
+        assert 'iPhone*' in page.inner_text('#gbody') and 'beacio' in page.inner_text('#gbody') and link.inner_text().startswith('* ')
+        assert page.evaluate("[$('guide'), ...document.querySelectorAll('#gbody .action')].every((x) => x.scrollWidth <= x.clientWidth + 1)"), lang
+        page.evaluate("$('guide').close()")
+    page.click('#add')
+    assert 'beacio' in page.locator('#msg').text_content()
+
+
+def test_other_browsers_without_bluetooth_say_nothing_about_iphone_steps(start):
+    page = start()
+    page.evaluate("Object.defineProperty(navigator, 'bluetooth', { value: undefined, configurable: true }), openGuide(1), 1")
+    assert page.locator('#gbody a.action').count() == 0
+
+
+def test_iphone_star_is_explained_in_every_language(start):
+    page = start(size=(340, 640))
+    for lang in page.evaluate('Object.keys(LANGUAGES)'):
+        page.evaluate("(lang) => { prefs.lang = lang; applyPrefs(); openGuide(1); }", lang)
+        assert '*' in page.inner_text('#gbody ul') and page.inner_text('#gbody .small').startswith('* ') and 'beacio' in page.inner_text('#gbody .small'), lang
+        page.evaluate("$('guide').close()")

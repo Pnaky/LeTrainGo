@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.3 – 2026-12-31
+
+- On an iPhone* the app says how to connect trains and leads to the steps, instead of saying that it cannot. * In Safari with the free beacio add-on
+
 ## Website – 2026-12-31, iPhone*
 
 - An iPhone* connects trains too. * In Safari with beacio, a free add-on by another author that adds Bluetooth. The steps are under *Getting started*, and the website, the blog and the README say so everywhere
