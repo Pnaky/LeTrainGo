@@ -17,7 +17,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Čeština</b></p>
 
-**Le Train Go** ovládá vlaky Powered Up a vlaky DUPLO 10874, 10875, 10427 a 10428 z telefonu, tabletu nebo počítače s Chromem, až šest najednou. Je to webová stránka: nic se neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
+**Le Train Go** ovládá vlaky Powered Up a vlaky DUPLO 10874, 10875, 10427 a 10428 z Androidu, iPhonu* (* s bezplatným doplňkem beacio) nebo počítače, až šest najednou. Je to webová stránka: v Chromu se nic neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
 
 > **Fanouškovský projekt.** LEGO® a Powered Up jsou ochranné známky skupiny LEGO Group, která tento projekt nesponzoruje, neautorizuje ani neschvaluje.
 
@@ -85,7 +85,7 @@ Funguje i každý vlastní model s hubem **88009** a motorem **88011**. Seznam d
 
 ## Jak začít
 
-1. Otevřete **[letraingo.app/play](https://letraingo.app/play/)** v Chromu. Průvodce se spustí sám.
+1. Otevřete **[letraingo.app/play](https://letraingo.app/play/)** v Chromu, na iPhonu* v Safari. Průvodce se spustí sám.
 2. Stiskněte zelené tlačítko na hubu, klepněte na **Připojit vlak** a vyberte hub ze seznamu.
 3. Vyberte, který vlak to je. Jméno a směr se předvyplní, barvu si zvolíte. Později vše změníte klepnutím na obrázek vlaku.
 
@@ -96,16 +96,16 @@ Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a p
 <details>
 <summary><b>Na čem to běží?</b></summary>
 
-Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone a iPad vlaky nepřipojí, Safari ani Chrome tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu.
+Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone* vlaky připojí v Safari s doplňkem beacio. Bez něj se může přidat ke hře z jiného telefonu.
 
-Pokusně jde použít bezplatnou aplikaci [beacio](https://apps.apple.com/app/id6761301368) od jiného autora, rozšíření, které přidá Bluetooth do Safari (iOS 18 a novější). Vlak se nám přes ni na iPhonu připojil. Neví se, jestli zastaví, když zhasne displej, zůstaňte proto u něj.
+**\* iPhone s doplňkem beacio.** Bezplatné rozšíření [beacio](https://apps.apple.com/app/id6761301368) od jiného autora přidá Bluetooth do Safari (iOS 18 a novější):
 
 1. Nainstalujte beacio. Když se zeptá na Bluetooth, povolte ho.
 2. Otevřete *Nastavení → Aplikace → Safari → Rozšíření → beacio* a zapněte ho.
 3. Na stejném místě vyberte *Jiné weby → Povolit*. Bez toho se vlak nepřipojí.
 4. Otevřete `letraingo.app/play` přímo v Safari, ne z ikony na ploše, a připojte vlak.
 
-Když to zkusíte, napište nám prosím do [issues](https://github.com/Pnaky/LeTrainGo/issues).
+Napoprvé zkontrolujte, že vlak zastaví, když zhasne displej. Na iPhonu jsme to ještě nevyzkoušeli. Kdyby jel dál, použijte zelené tlačítko na hubu.
 </details>
 
 <details>

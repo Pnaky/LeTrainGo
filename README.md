@@ -17,7 +17,7 @@
 
 <p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a></p>
 
-**Le Train Go** drives Powered Up trains and the DUPLO trains 10874, 10875, 10427 and 10428 from a phone, tablet or computer with Chrome, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
+**Le Train Go** drives Powered Up trains and the DUPLO trains 10874, 10875, 10427 and 10428 from Android, iPhone* (* with the free beacio add-on) or a computer, up to six at once. It is a web page: in Chrome there is nothing to install, no account, and after the first start it works offline.
 
 > **Fan project.** LEGO® and Powered Up are trademarks of the LEGO Group of companies which does not sponsor, authorize or endorse this project.
 
@@ -85,7 +85,7 @@ Any model of your own with hub **88009** and motor **88011** works too. More mot
 
 ## Getting started
 
-1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome. The guide starts by itself.
+1. Open **[letraingo.app/play](https://letraingo.app/play/)** in Chrome, on an iPhone* in Safari. The guide starts by itself.
 2. Press the green button on the hub, tap **Connect a train** and pick the hub from the list.
 3. Choose which train it is. The name and direction are filled in, pick a color. Tap the picture of the train to change them later.
 
@@ -96,16 +96,16 @@ A train listens to one device at a time. Close the app on the others and keep th
 <details>
 <summary><b>Which devices work?</b></summary>
 
-Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. iPhone and iPad cannot connect trains, Safari and Chrome have no access to Bluetooth there. They can join a game of another phone.
+Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. An iPhone* connects trains in Safari with the beacio add-on. Without it, it can join a game of another phone.
 
-As an experiment you can use the free app [beacio](https://apps.apple.com/app/id6761301368) by another author, an extension that adds Bluetooth to Safari (iOS 18 or newer). We connected a train with it on an iPhone. It is not known whether the train stops when the screen turns off, so stay close to it.
+**\* iPhone with the beacio add-on.** The free extension [beacio](https://apps.apple.com/app/id6761301368) by another author adds Bluetooth to Safari (iOS 18 or newer):
 
 1. Install beacio. If it asks for Bluetooth, allow it.
 2. Open *Settings → Apps → Safari → Extensions → beacio* and turn it on.
 3. In the same place choose *Other Websites → Allow*. Without this the train will not connect.
 4. Open `letraingo.app/play` right in Safari, not from an icon on the home screen, and connect the train.
 
-If you try it, please tell us in an [issue](https://github.com/Pnaky/LeTrainGo/issues).
+The first time, check that the train stops when the screen turns off. We have not tested that on an iPhone yet. If it keeps going, use the green button on the hub.
 </details>
 
 <details>

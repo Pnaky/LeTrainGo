@@ -1,11 +1,11 @@
 # Le Train Go
 
-> Free web app that drives up to six LEGO® Powered Up trains, and the DUPLO trains 10874, 10875, 10427 and 10428, at once from one phone, tablet or computer with Chrome, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
+> Free web app that drives up to six LEGO® Powered Up trains, and the DUPLO trains 10874, 10875, 10427 and 10428, at once from Android, iPhone* or a computer, over Bluetooth (* iPhone with the free beacio add-on for Safari). Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
 
 Key facts:
 
 - The app runs at https://letraingo.app/play/ in Chrome on Android, or in Chrome or Edge on Windows, macOS and ChromeOS. After the first start it works offline.
-- iPhone and iPad cannot connect trains, because browsers there cannot use Bluetooth. They can join a game of a phone that has the trains. As an experiment, the free third-party app beacio, an extension for Safari on iOS 18 or newer, adds Bluetooth. A train was connected with it. It has to be allowed for other websites in Settings → Apps → Safari → Extensions.
+- iPhone*: in Safari on iOS 18 or newer with the free third-party extension beacio, which adds Bluetooth. It has to be allowed for other websites in Settings → Apps → Safari → Extensions → beacio. Steps: https://letraingo.app/#ios. Without it an iPhone can still join a game of a phone that has the trains.
 - Play together (from version 1.8.0): up to eight more phones or tablets join with a QR code or a number at https://letraingo.app/join and drive trains connected to the main phone. It needs the internet, not the same Wi-Fi. Children have big buttons, adults the usual control. The messages pass through a server at Cloudflare that does not store them. A phone with Bluetooth that joined can add trains connected to it, at most eight trains in a game.
 - The LEGO remote control 88010 connects to the app (from version 1.9.0) and drives any of its trains: left buttons speed and stop, right buttons another train and stop all.
 - An Xbox controller drives the trains too (from version 1.11.0), over Bluetooth or a cable. More controllers can be used at once.
