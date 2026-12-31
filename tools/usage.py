@@ -20,7 +20,8 @@ PARTS = [('Opened', ['first', 'start']), ('First opened in', ['first country']),
          ('Playing together', ['together started', 'guest joined']), ('Other phones in a play', ['play guests']),
          ('Connecting', ['connect', 'connect auto', 'connect cancelled', 'connect failed']),
          ('Connecting failed: error, step, trains already connected', ['connect failed at']),
-         ('Plays with problems', ['play with connect failed', 'play never connected', 'play with app error']),
+         ('Plays with problems', ['play with connect failed', 'play never connected', 'play with hung', 'play with app error']),
+         ('A hub stopped answering: trains connected', ['hung']),
          ('Errors: version, kind, line', ['app error']), ('Other problems', ['send failed', 'save failed']),
          ('Started from', ['play from']), ('Language', ['play language']), ('Version', ['play version'])]
 NAMES = {'first': 'first time on a device', 'start': 'again', 'play': 'plays', 'play with go': 'plays with a moving train', 'play with lost': 'plays with a connection lost while moving',
@@ -30,7 +31,7 @@ NAMES = {'first': 'first time on a device', 'start': 'again', 'play': 'plays', '
          'install': 'installed', 'go': 'departures', 'back': 'rides in reverse', 'light': 'light switched', 'lost': 'connection lost while moving',
          'stop tile': 'stopped by a DUPLO tile', 'two locomotives': 'two locomotives joined', 'game controller': 'game controller used',
          'connect': 'by hand', 'connect auto': 'automatic', 'connect cancelled': 'nothing chosen', 'connect failed': 'failed',
-         'play with connect failed': 'a connection failed', 'play never connected': 'and no train was connected in that play', 'play with app error': 'an error of the app',
+         'play with connect failed': 'a connection failed', 'play never connected': 'and no train was connected in that play', 'play with app error': 'an error of the app', 'play with hung': 'a hub stopped answering',
          'send failed': 'command not sent', 'save failed': 'settings not saved'}
 
 

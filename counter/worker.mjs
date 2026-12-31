@@ -66,7 +66,7 @@ function summary(data) {
   for (const [name, n] of Object.entries(data.counts).slice(0, MOST.counts)) {
     const many = whole(n, MOST.count);
     const failed = /^connect failed ([A-Za-z]{1,40})(?: ([a-z]{1,10}) (\d))?$/.exec(name); // step and connected trains since 1.10.2
-    const error = /^error ([A-Za-z]{1,40}) (\d{1,5})$/.exec(name), unsent = /^send failed ([A-Za-z]{1,40})$/.exec(name);
+    const error = /^error ([A-Za-z]{1,40}) (\d{1,5})$/.exec(name), unsent = /^send failed ([A-Za-z]{1,40})$/.exec(name), hung = /^hung (\d)$/.exec(name);
     if (!many) continue;
     if (failed) {
       seen.add('connect failed');
@@ -76,7 +76,10 @@ function summary(data) {
       seen.add('app error');
       rows.push(['app error', [data.version, error[1], error[2]].join(' '), many]); // a line means something only with the version
     } else if (unsent) rows.push(['send failed', unsent[1], many]);
-    else if (COUNTS.has(name)) rows.push([name, '', many]);
+    else if (hung) {
+      seen.add('hung');
+      rows.push(['hung', hung[1], many]);
+    } else if (COUNTS.has(name)) rows.push([name, '', many]);
     else continue;
     if (name === 'go' || name === 'lost') seen.add(name);
   }

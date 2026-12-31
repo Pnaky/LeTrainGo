@@ -10,10 +10,12 @@
 // motor does. volume = how loud it is. engine = the power its motor has now.
 // young: [3] makes hub 3 a DUPLO train from 2025, tile(n, power) is its motor driven by a tile on the track. unpaired: [3] = it says nothing
 // until the page reads or writes something that makes the phone pair with it, answering that is up to the test: pair(n).
+// hush: [1] = hub 1 leaves commands without an answer and goes on running, until it is connected again. A phone ends that only after 30 seconds.
+// delay = how long an answer takes, ms.
 (() => {
   const REMEMBER = __REMEMBER__;
   const store = (key, value) => value === undefined ? JSON.parse(localStorage.getItem('fake-' + key) || 'null') : localStorage.setItem('fake-' + key, JSON.stringify(value));
-  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, bare: [], young: [], unpaired: [], moves: '', mute: false, volume: 50, engine: 0, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {}, start: {} };
+  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, bare: [], young: [], unpaired: [], moves: '', mute: false, hush: [], delay: 4, volume: 50, engine: 0, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {}, start: {} };
   fake.signal = (n, dBm) => fake.emit[n]([6, 0, 1, 5, 6, dBm & 255]);
   fake.button = (n) => { fake.emit[n]([4, 0, 2, 0x30]); fake.on[n] = false; setTimeout(() => fake.devices[n].gatt.disconnect(), 50); };
   fake.wheels = (n, speed) => fake.emit[n]([6, 0, 0x45, 0x13, speed & 255, speed >> 8 & 255]);
@@ -54,7 +56,11 @@
     channel.writeValueWithResponse = async (data) => {
       if (!up) throw new Error('disconnected');
       const m = [...data];
-      await new Promise((r) => setTimeout(r, 4));
+      await new Promise((r) => setTimeout(r, fake.delay));
+      if (fake.hush.includes(n)) await new Promise((r, reject) => {
+        const since = performance.now(), end = () => { clearInterval(watch); reject(new DOMException('gone', 'NetworkError')); };
+        const watch = setInterval(() => { if (performance.now() - since > 30000) drop(); if (!up || !fake.hush.includes(n)) end(); }, 20);
+      });
       fake.log.push({ n, time: performance.now(), m: m.slice(2), power: m[2] === 0x81 && m[3] === (fake.young.includes(n) ? 0x32 : fake.duplo[n] ?? 0) ? signed(m[7]) : null });
       if (fake.unpaired.includes(n)) return;
       if (fake.young.includes(n)) {
@@ -88,7 +94,7 @@
     d.id = 'device-' + n;
     d.gatt = {
       get connected() { return up; },
-      connect: async () => { await new Promise((r) => setTimeout(r, 10)); if (!fake.on[n]) throw new Error('out of range'); up = true; return { getPrimaryService: async () => ({ getCharacteristic: async () => channel }) }; },
+      connect: async () => { await new Promise((r) => setTimeout(r, 10)); if (!fake.on[n]) throw new Error('out of range'); up = true; fake.hush = fake.hush.filter((x) => x !== n); return { getPrimaryService: async () => ({ getCharacteristic: async () => channel }) }; },
       disconnect: drop
     };
     d.forget = async () => store('known', (store('known') || []).filter((x) => x !== n));

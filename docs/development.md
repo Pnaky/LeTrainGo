@@ -137,6 +137,7 @@ What the counters of problems mean. They come only from plays with consent.
 | `play with connect failed`, `play never connected` | | In how many plays it happened, and in how many of them no train was connected at all |
 | `app error`, `play with app error` | `1.10.2 TypeError 1234` | Version, kind and line of `site/play/index.html` in that version, 0 = line unknown |
 | `send failed` | `NetworkError` | A command did not reach a connected train |
+| `hung`, `play with hung` | `3` | A connected hub did not answer a command in 2.5 seconds, and how many trains were connected. The app then connects again, which counts as `connect auto` |
 | `save failed` | | The browser did not save the trains or the settings |
 
 Steps of connecting: `choose` (the list of the browser), `link` (Bluetooth connection), `service` (the service of LEGO in the hub), `listen` (messages from the hub), `address`, `setup` (first commands).
@@ -144,6 +145,10 @@ Steps of connecting: `choose` (the list of the browser), `link` (Bluetooth conne
 The line of an error: `git log -S"VERSION = '1.10.2'" --oneline -- site/play/index.html` shows the commit of the version, `git show <commit>:site/play/index.html | sed -n 1234p` the line.
 
 Failures of the automatic connection are not counted, the app keeps trying to reach hubs that are turned off.
+
+`lost` also counts a train that was told to stop, but the stop did not reach it before the connection was lost. Up to 1.11.1 such a train was left out.
+
+**Connection log.** *Settings → Help and version → Send connection log* shares a text file with what happened on that phone: opening and hiding the app, connecting, disconnecting, slow answers (over 0.7 s) and hubs that did not answer, with the signal, the battery and the type of the phone. No names or addresses of trains. When a train stopped listening, look at the rows before `NO ANSWER`: a weak signal and slow answers point to the range or interference, a good signal and quick answers to the hub, and only one of more trains to that hub or its batteries.
 
 ## Playing together
 
@@ -202,6 +207,7 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-joined` | The game this phone joined and what it proves itself with |
 | `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
 | `vlaky-unsent` | Summaries waiting to be sent, at most 50 |
+| `vlaky-diary` | What happened to the connections, the last 400 rows. It leaves the phone only when somebody sends it |
 
 ## How stopping works
 
@@ -209,6 +215,7 @@ Everything is in `localStorage` of the page's origin:
 - A stop skips the steps and is sent as the next command. The motor is switched off and the train rolls out. With the experimental *Brake with the motor* it brakes, after a second the wheels turn freely again.
 - When the page is hidden, every train is stopped. Android may pause a hidden page, so it could not stop them later.
 - If the connection is lost while a train runs, the app can no longer stop it. Use the button on the hub.
+- Every command waits for the answer to the previous one. When a hub does not answer, the connection still looks fine and the train runs on, but nothing can be sent, not even a stop. Android ends such a connection only after 30 seconds (`GATT_WAIT_FOR_RSP_TIMEOUT_MS` in [gatt_int.h](https://android.googlesource.com/platform/packages/modules/Bluetooth/+/refs/heads/main/system/stack/gatt/gatt_int.h)). The app waits `HUNG` = 2.5 seconds, then disconnects, connects again and stops the train (`hang`, `comeBack`). **Why a hub does not answer is not known, and this was tried only with a simulated one.**
 
 ## How many trains
 

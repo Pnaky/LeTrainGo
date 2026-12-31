@@ -1,5 +1,12 @@
 # Changelog
 
+## Next version
+
+- **A train that stops listening is back in about three seconds.** Sometimes a hub does not answer a command: the connection looked fine, the train ran on and *STOP* did nothing until Android gave up after 30 seconds. The app now connects again after 2.5 seconds without an answer and stops the train. Tried only with a simulated hub
+- *Settings → Help and version → Send connection log*: when a train stopped listening or disconnected, the log says what came before. No names, and it goes only where you send it
+- A train whose connection was lost before a stop reached it gets the warning that it may still be running
+- The summary for development, sent only with consent, also counts hubs that stopped answering
+
 ## 1.11.1 – 2026-12-31
 
 - **Two hubs in one train:** the front and rear lights can be swapped when editing the train. On some trains the rear ones shone while it went forward, and only the direction of the whole train could be changed

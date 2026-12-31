@@ -18,7 +18,7 @@ jobs:
           - part: app
             files: test_app.py
           - part: trains
-            files: test_duplo.py test_depot.py test_two.py
+            files: test_duplo.py test_depot.py test_two.py test_silent_hub.py
           - part: together
             files: test_together.py test_remote.py test_menus.py
     name: test (${{ matrix.part }})
