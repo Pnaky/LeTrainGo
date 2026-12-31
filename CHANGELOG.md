@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-31, iPhone and iPad as an experiment
+
+- Under *Getting started* there are two apps that should let an iPhone or iPad connect a train, beacio and Bluefy. Marked as an experiment: nobody has confirmed them with this app and a real train yet
+
 ## 1.11.2 – 2026-12-31
 
 - **A train that stops listening is back in about three seconds.** Sometimes a hub does not answer a command: the connection looked fine, the train ran on and *STOP* did nothing until Android gave up after 30 seconds. The app now connects again after 2.5 seconds without an answer and stops the train. Tried only with a simulated hub

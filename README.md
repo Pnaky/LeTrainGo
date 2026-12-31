@@ -97,6 +97,8 @@ A train listens to one device at a time. Close the app on the others and keep th
 <summary><b>Which devices work?</b></summary>
 
 Android phones and tablets with Chrome, and Windows, macOS or ChromeOS computers with Chrome or Edge. On Linux, Chrome has Bluetooth for web pages only behind `chrome://flags/#enable-experimental-web-platform-features`. iPhone and iPad cannot connect trains, Safari and Chrome have no access to Bluetooth there. They can join a game of another phone.
+
+As an experiment you can try two free apps by other authors: [beacio](https://apps.apple.com/app/id6761301368), an extension that adds Bluetooth to Safari (iOS 18 or newer), and [Bluefy](https://apps.apple.com/app/id1492822055), a browser with Bluetooth. Nobody has confirmed them with this app and a real train yet, and it is not known whether the train stops when the screen turns off, so stay close to it. If you try it, please tell us in an [issue](https://github.com/Pnaky/LeTrainGo/issues).
 </details>
 
 <details>
