@@ -1,6 +1,6 @@
 # Le Train Go
 
-> Free web app that drives up to six LEGO® Powered Up trains, and the DUPLO trains 10874 and 10875, at once from one phone, tablet or computer with Chrome, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
+> Free web app that drives up to six LEGO® Powered Up trains, and the DUPLO trains 10874, 10875, 10427 and 10428, at once from one phone, tablet or computer with Chrome, over Bluetooth. Nothing to install, no account, open source (MIT). It is an independent fan project, not a product of the LEGO Group.
 
 Key facts:
 
@@ -8,15 +8,17 @@ Key facts:
 - iPhone and iPad cannot connect trains, because browsers there cannot use Bluetooth. They can join a game of a phone that has the trains.
 - Play together (from version 1.8.0): up to eight more phones or tablets join with a QR code or a number at https://letraingo.app/join and drive trains connected to the main phone. It needs the internet, not the same Wi-Fi. Children have big buttons, adults the usual control. The messages pass through a server at Cloudflare that does not store them. A phone with Bluetooth that joined can add trains connected to it, at most eight trains in a game.
 - The LEGO remote control 88010 connects to the app (from version 1.9.0) and drives any of its trains: left buttons speed and stop, right buttons another train and stop all.
+- An Xbox controller drives the trains too (from version 1.11.0), over Bluetooth or a cable. More controllers can be used at once.
+- One train can have two hubs (from version 1.11.0): two locomotives that pull together, or lights at the other end that follow the direction.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared) and 9 V trains are not supported. For hubs of other brands, such as Mould King or BuWizz, there is the separate Android app [NoppenExpress](https://github.com/graefemeister/NoppenExpress).
 - Sets with the hub and motor in the box: 60337, 60336, 60470, 60508, 60198, 60197, 71044.
-- DUPLO trains (from version 1.9.0): 10874 and 10875, the hub and motor are built in. The app plays their four sounds (horn, steam, departure, water), switches the light and reacts to all five colored action bricks. The DUPLO trains from 2025 are not supported.
+- DUPLO trains (from version 1.9.0): 10874 and 10875, the hub and motor are built in. The app plays their four sounds (horn, steam, departure, water), switches the light and reacts to all five colored action bricks. From version 1.11.0 also the trains from 2025, 10427 and 10428: the app drives them, plays the horn, switches the light and sets the volume, and they read the tiles on the track by themselves.
 - Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
 - Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.
 - Tested on a real train: set 60337 with motor 88011 and the DUPLO set 10874. The remote control 88010 was tested too. The other sets and motors are supported according to the protocol, and six or more trains at once have run only in a simulator.
 - Depot (from version 1.10.0): the app remembers up to 40 more trains with their names, colors and pictures, and swaps them with those on the main screen. The limit of six or eight applies to trains that run at once.
 - Up to eight trains at once is an experimental feature, switched on in the settings. How many connect depends on the phone.
-- Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. Only DUPLO trains have sounds.
+- Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, light and dark mode, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. Only DUPLO trains have sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
 - A hub accepts one connection at a time, so the official app has to be closed and the original remote stays off until the trains are connected.
 - The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees. The website uses Google Analytics only with consent and loads the YouTube player only after a click on the video.
@@ -28,7 +30,7 @@ Key facts:
 - [Home page](https://letraingo.app/): features, supported sets and motors, first start, and a train to drive right on the page
 - [App](https://letraingo.app/play/): the controller itself
 - [How to control multiple trains at once](https://letraingo.app/blog/multiple-trains/): the remote, the official app and Le Train Go compared, with steps
-- [How to control a LEGO DUPLO train from your phone](https://letraingo.app/blog/duplo-train/): the official app and Le Train Go compared, connecting the trains 10874 and 10875, action bricks
+- [How to control a LEGO DUPLO train from your phone](https://letraingo.app/blog/duplo-train/): the official app and Le Train Go compared, connecting the trains 10874, 10875, 10427 and 10428, action bricks
 - [Train not connecting](https://letraingo.app/blog/train-not-connecting/): eight checks for a hub the phone cannot find
 - [Blog](https://letraingo.app/blog/): all the guides and articles, in Czech at https://letraingo.app/cs/blog/
 - [How it was made](https://letraingo.app/blog/story/): from a sketch to a moving train in a quarter of an hour, what passed in simulation but failed at home, the website, and what the AI did

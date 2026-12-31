@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.11.0 – 2026-12-31
+
+- **DUPLO trains 10427 and 10428** from 2025: driving, the horn, the light in the color of the train and the volume. They read the tiles on the track by themselves and the app shows what the train does. The phone may ask to pair with the train first
+- **Xbox controller** drives the trains, over Bluetooth or a cable. The triggers change the speed, buttons choose a train, stop it or stop all of them. More controllers can be used at once
+- **Two hubs in one train:** two locomotives pull together with one control, and when one of them disconnects, the other one stops. The second hub can also have only lights
+- **Lights by the direction:** a train with lights at both ends shines only at the front one, and they change when it goes the other way
+- **Light mode**, or a mode that follows the phone. The dark one stays the default
+- Settings, editing of a train and remote controls are in groups that open one at a time. *What is new* in the settings leads to the new features
+- The app has its own dialogs instead of those of the browser. It asks before everything that removes or disconnects a train, a remote control or a phone
+- A pencil at the picture of a train shows that a tap opens the editing
+- The summary for development, sent only with consent, also counts the use of a game controller and of two locomotives, and stops of a DUPLO train by a tile
+- The website, the guide about DUPLO and the README list the new trains and features
+
 ## Website – 2026-12-31, visits of the blog
 
 - The blog counts visits with Google Analytics too, only with consent. It asks the same question as the home page and the choice is valid for both

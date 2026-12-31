@@ -62,7 +62,7 @@ await send(10, 0, 0x41, 0x13, 0, 1, 0, 0, 0, 1);  // report speed</code></pre>
 <li><b>Why the train stopped by itself three times.</b> Always going forward and without a single message. The app notices within 0.8 seconds from the speedometer, but we don't know the cause.</li>
 <li><b>The battery during a ride.</b> The standing train reported 99%, at full power 87%, and after stopping nearly the original value again. So the app shows only the value of a standing train.</li>
 <li><b>The cargo train 10875.</b> According to other projects it has the same engine, we have only tried 10874. We haven't tried two DUPLO trains at once either.</li>
-<li><b>Sets 10427 and 10428.</b> The newer trains from 2025 talk differently and Le Train Go doesn't support them.</li>
+<li><b>Sets 10427 and 10428.</b> The newer trains from 2025 talk differently, so the measurements in this article don't apply to them. Le Train Go drives them from version 1.11.0, their messages are in the <a href="https://github.com/Pnaky/LeTrainGo/blob/main/docs/protocol.md#trains-from-2025">documentation</a>.</li>
 </ul>
 <p>Do you have a 10875? <a href="https://github.com/Pnaky/LeTrainGo/issues">Let me know</a> if it runs.</p>
 <h2>What we built on</h2>

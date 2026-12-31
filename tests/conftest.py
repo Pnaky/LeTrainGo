@@ -52,6 +52,13 @@ def browser():
         b.close()
 
 
+def show(page, what):
+    """Opens the group of rows the element is in."""
+    fold = page.locator('.fold', has=page.locator(what)).first
+    if fold.get_attribute('open') is None:
+        fold.locator('summary').click()
+
+
 @pytest.fixture
 def start(browser, site):
     """start(size, remember, trains, guide) opens the app and connects the given number of trains."""
@@ -65,9 +72,10 @@ def start(browser, site):
             context.add_init_script("localStorage.setItem('vlaky-guide', '1')")
         page = context.new_page()
         page.errors = []
+        page.show = lambda what: show(page, what)
         page.dialogs = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
-        page.on('dialog', lambda d: (page.dialogs.append(d.message), d.accept()))
+        page.on('dialog', lambda d: (page.dialogs.append(d.message), d.dismiss()))
         page.goto(site.url)
         page.wait_for_function("navigator.serviceWorker.controller")
         for n in range(trains):
@@ -81,4 +89,5 @@ def start(browser, site):
     yield run
     for context, page in opened:
         assert page.errors == []
+        assert page.dialogs == []  # the app has its own
         context.close()

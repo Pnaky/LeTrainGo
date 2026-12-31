@@ -86,4 +86,27 @@ Sets 10874 and 10875 (2018) speak the same protocol and have everything built in
 - While the app is connected, the train does nothing on the colored bricks by itself. The app plays the horn on yellow, stops for three seconds and plays the water on blue, switches the light on white, stops on red and turns back on green. The colors and their mode come from [sharpbrick/powered-up](https://github.com/sharpbrick/powered-up). A real train reported each color once for every pass over a brick.
 - One sound cuts off another ([duplo-train](https://github.com/wotzlaff/duplo-train) says it too), so the train leaves the water without the departure sound. Sound 7 lasts about a second. It seems that the train also ends a sound soon after its wheels stop, therefore the app brakes 0.3 s after the water began.
 - One author saw the train miss a command from time to time, so the app sends the last speed three times.
-- Trains 10427 and 10428 (2025) want pairing with the phone and have the motor on port `32`, the hub light of a City hub. The app sends no colors there. Their horn and lights work differently and are not supported.
+
+### Trains from 2025
+
+Sets 10427 and 10428 have other parts on other ports. The bytes come from [ha-duplo-train](https://github.com/KostaMadorsky/ha-duplo-train), [my-10427](https://github.com/Arrowana/my-10427) and [RailJoy](https://github.com/hornad-studio/railjoy).
+
+| Port | Type | Part |
+|---|---|---|
+| `32` | 41 | Motor. A City hub has its light on this port, so the app sends no colors there |
+| `34` | 90 | One part for the light, the horn and orders to drive |
+| `36` | 44 | Speedometer |
+
+| Bytes | Meaning |
+|---|---|
+| `81 32 11 51 00 power` | Power of the motor |
+| `81 34 11 51 01 order 01 power 00` | Order to drive: 1 forward, 2 back, 3 stop |
+| `81 34 11 51 01 04 01 color 00` | Light: 1 white, 7 green, 8 yellow, 9 light blue, 10 purple, 11 light pink, 12 red, 15 dark blue, 0 off. There is no orange, the app sends yellow |
+| `81 34 11 51 01 07 01 00 00` | Horn |
+| `41 34 01 01 00 00 00 01` | Report what the train does, `45 34 01 a0` and 100 + power |
+| `01 12 05`, `01 12 01 volume` | Ask for the volume and set it, 0 to 100 % |
+
+- The train says nothing until the phone is paired with it. A page cannot ask for pairing, but reading or writing makes the phone offer it, so the app keeps asking for a while.
+- The projects do not agree on which of the two commands moves the train. The app sends the power, and when the train does not confirm the direction in 0.9 s, it tries the order and then both. A stop goes both ways until one of them is confirmed.
+- The app sends at most five speeds a second, a stop at once. More of them block the connection.
+- The train reads the tiles on the track by itself and the app only follows what its motor does.

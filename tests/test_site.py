@@ -315,7 +315,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
         assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
         assert page.locator('link[hreflang]').count() == len(languages) + 1
         assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
-        assert page.locator('.line a.num').count() == 12 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
+        assert page.locator('.line a.num').count() == 14 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
         image = get('meta[property="og:image"]')
         assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
     context.close()

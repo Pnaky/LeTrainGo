@@ -109,6 +109,7 @@ def test_remote_window_connects_and_disconnects(start):
     page.click('#app .padbtn')
     assert 'Handset' in page.inner_text('#padstate')
     page.evaluate("fake.pick = 9")
+    page.show('#padgo')
     page.click('#padgo')
     page.wait_for_function("pad && pad.connected && pad.led !== null")
     page.wait_for_function("document.getElementById('msg').textContent === T('padReady')")
@@ -116,6 +117,10 @@ def test_remote_window_connects_and_disconnects(start):
     page.click('#app .padbtn')
     assert '64' in page.inner_text('#padstate') and page.evaluate("trains[0].name") in page.inner_text('#padstate')
     page.click('#padgo')
+    page.click('#askno')
+    assert page.evaluate("pad.connected") and page.locator('#padbox').is_visible()
+    page.click('#padgo')
+    page.click('#askyes')
     page.wait_for_function("!pad && !fake.devices[9].gatt.connected")
     assert page.locator('.card.onpad').count() == 0
     assert page.evaluate("localStorage.getItem('vlaky-pad')") is None
@@ -267,6 +272,8 @@ def test_train_of_a_phone_that_left(play):
     host.wait_for_function("trains[1].connected", timeout=8000)
     person = row(host, 1)
     person.locator('.mout').click()
+    assert host.inner_text('#asktext').endswith(host.evaluate("T('outOwn')"))  # its train leaves with it
+    host.click('#askyes')
     host.wait_for_function("trains.length === 1")
     ann.wait_for_function("held[0].sent === 0")
     assert host.locator('.card').count() == 1
@@ -280,6 +287,10 @@ def test_guest_takes_its_train_back_and_page_loaded_again_holds_none(play):
     ann.locator('#held button').first.click()
     assert ann.inner_text('#remove') == 'Odebrat ze hry'
     ann.click('#remove')
+    ann.click('#askno')
+    assert ann.evaluate('held.length') == 2 and ann.locator('#edit').is_visible()
+    ann.click('#remove')
+    ann.click('#askyes')
     host.wait_for_function("trains.length === 2 && trains[1].set === 'osobni'")
     assert ann.evaluate("JSON.parse(localStorage.getItem('vlaky')).length") == 2  # still remembered for the next time
     ann.reload()
@@ -379,3 +390,98 @@ def test_windows_and_buttons_fit(play, size):
     ann.click('#gready')
     connect_pad(host)
     assert host.evaluate(inside, '.card.onpad, #stop')
+
+
+# A game controller, as the browser shows it
+A, B, X, Y, LB, RB, LT, RT, MENU, UP, DOWN = 0, 1, 2, 3, 4, 5, 6, 7, 9, 12, 13
+
+
+def controllers(page, count=1):
+    page.evaluate("""(count) => {
+      window.pads = Array.from({ length: count }, (_, index) => ({ index, connected: true, mapping: 'standard', buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }));
+      navigator.getGamepads = () => pads;
+      dispatchEvent(new Event('gamepadconnected'));
+    }""", count)
+    page.wait_for_function("(count) => players.size === count", arg=count)
+
+
+def hold(page, button, value=1, index=0):
+    page.evaluate("([i, b, value]) => { pads[i].buttons[b] = { pressed: value > 0, value }; }", [index, button, value])
+    page.evaluate("() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))")
+
+
+def tap(page, button, index=0):
+    hold(page, button, 1, index)
+    hold(page, button, 0, index)
+
+
+def test_controller_drives_in_steps_and_changes_trains(start):
+    page = start(trains=3)
+    controllers(page)
+    assert page.locator('.card.onpad').count() == 1
+    tap(page, UP), tap(page, UP)
+    assert speeds(page) == [20, 0, 0]
+    tap(page, RB), tap(page, DOWN)
+    assert speeds(page) == [20, -10, 0]
+    tap(page, LB), tap(page, B)
+    assert speeds(page) == [0, -10, 0]
+    tap(page, MENU)
+    assert speeds(page) == [0, 0, 0]
+
+
+def test_triggers_of_the_controller(start):
+    page = start(trains=1)
+    page.evaluate("prefs.ramp = 0")
+    controllers(page)
+    hold(page, RT)
+    page.wait_for_function("trains[0].speed >= 40")
+    hold(page, RT, 0)
+    speed = speeds(page)[0]
+    page.wait_for_timeout(300)
+    assert speeds(page) == [speed]  # it goes on
+    hold(page, LT)
+    page.wait_for_function("trains[0].speed === 0")
+    page.wait_for_timeout(400)
+    assert speeds(page) == [0]  # not straight into the other direction
+    hold(page, LT, 0), hold(page, LT)
+    page.wait_for_function("trains[0].speed <= -20")
+    page.click('.halt')  # stopped on the screen while the trigger is still held
+    page.wait_for_timeout(400)
+    assert speeds(page) == [0]
+
+
+def test_controller_of_a_child_and_a_lost_one(start):
+    page = start(trains=1)
+    controllers(page)
+    page.evaluate("setKid(true)")
+    hold(page, RT)
+    page.wait_for_timeout(400)
+    assert speeds(page) == [30]
+    hold(page, RT, 0)
+    tap(page, X)
+    assert page.evaluate("trains[0].station") is None  # no stations for children
+    page.evaluate("pads[0].connected = false")
+    page.wait_for_function("players.size === 0")
+    assert page.evaluate("$('msg').textContent === T('padLost')")
+    assert speeds(page) == [30]
+
+
+def test_held_trigger_does_not_set_off_another_train(start):
+    page = start(trains=2)
+    controllers(page)
+    hold(page, RT)
+    page.wait_for_function("trains[0].speed >= 20")
+    page.evaluate("fake.devices[1].gatt.disconnect()")  # the controller now has the other train
+    page.wait_for_function("[...players.values()][0].drives === trains[1]")
+    page.wait_for_timeout(400)
+    assert speeds(page)[1] == 0
+    hold(page, RT, 0), hold(page, RT)
+    page.wait_for_function("trains[1].speed >= 10")
+
+
+def test_two_controllers_have_their_own_trains(start):
+    page = start(trains=2)
+    controllers(page, 2)
+    tap(page, UP, 0), tap(page, DOWN, 1)
+    assert speeds(page) == [10, -10]
+    assert page.locator('.card.onpad').count() == 2

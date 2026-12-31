@@ -430,3 +430,194 @@ def test_remote_control_is_in_the_header(start, size, lang):
     assert cut == [True, True]
     page.evaluate("setKid(true)")
     assert not button.is_visible()
+
+
+# Trains 10427 and 10428 from 2025, their hub is simulated by what other projects found out.
+YOUNG_MOTOR, YOUNG_PLAY = 0x32, 0x34
+
+
+def connect_young(page, unpaired=False):
+    page.evaluate("(u) => { fake.young = [1]; fake.unpaired = u ? [1] : []; prefs.ramp = 0; void connectTrain(null); }", unpaired)
+    if unpaired:
+        page.wait_for_function("fake.asked === 1", timeout=8000)
+        assert page.evaluate("trains.length") == 0
+        page.evaluate("fake.pair(1)")
+    page.wait_for_selector('#picker[open]', timeout=8000)
+    page.locator('#sets .setrow').last.click()
+    page.click('#done')
+
+
+def test_new_duplo_drives_and_plays_only_the_horn(start):
+    page = start()
+    connect_young(page)
+    assert page.evaluate("[trains[0].duplo, trains[0].port, trains[0].play]") == [True, YOUNG_MOTOR, YOUNG_PLAY]
+    page.click('.fwd')
+    page.wait_for_function(f"fake.log.some(x => x.power === {LOWEST})")
+    assert page.locator('.snd button:visible').count() == 1
+    page.locator('.snd button:visible').click()
+    page.wait_for_function("fake.log.some(x => x.m.join() === [0x81, 0x34, 0x11, 0x51, 1, 7, 1, 0, 0].join())")
+    page.click('.lamp')
+    page.wait_for_function("fake.log.some(x => x.m.join() === [0x81, 0x34, 0x11, 0x51, 1, 4, 1, 0, 0].join())")
+    page.click('.halt')
+    page.wait_for_function("trains[0].sent === 0")
+    page.wait_for_timeout(500)
+    assert not [m for m in sent(page) if m[:2] == [0x81, YOUNG_MOTOR] and (m[3:5] != [0x51, 0] or m[5] == 127)]  # no color and no brake for the motor
+    assert not [m for m in sent(page) if m[1] in (0, 1) and m[0] in (0x41, 0x81)]
+
+
+def orders(page):
+    """Commands that move a train from 2025: the power for its motor, and the orders for its other part."""
+    return [[m[1], m[5] - 256 if m[5] > 127 else m[5]] if m[1] == YOUNG_MOTOR else [m[1], {1: 1, 2: -1, 3: 0}[m[5]] * m[7]]
+            for m in sent(page) if m[0] == 0x81 and (m[1] == YOUNG_MOTOR or (m[1] == YOUNG_PLAY and m[5] < 4))]
+
+
+def test_new_duplo_that_answers_gets_no_second_kind_of_command(start):
+    page = start()
+    connect_young(page)
+    page.evaluate("go(trains[0], 50)")
+    page.wait_for_function("fake.engine === 48")
+    page.wait_for_timeout(1500)
+    page.evaluate("go(trains[0], -50)")
+    page.wait_for_function("fake.engine === -48")
+    page.wait_for_timeout(1500)
+    page.evaluate("halt(trains[0])")
+    page.wait_for_function("fake.engine === 0")
+    page.wait_for_timeout(1500)
+    moving = [x for x in orders(page) if x[1]]
+    assert moving == [[YOUNG_MOTOR, 48], [YOUNG_MOTOR, -48]]  # once each, repeating would make it set off again
+    assert page.evaluate("[trains[0].path, trains[0].sure, trains[0].doubt]") == [0, 0, None]
+
+
+@pytest.mark.parametrize('mute', [False, True])
+@pytest.mark.parametrize('moves', ['order', 'power'])
+def test_new_duplo_is_driven_in_the_way_it_obeys(start, moves, mute):
+    page = start()
+    page.evaluate("([moves, mute]) => Object.assign(fake, { moves, mute })", [moves, mute])
+    connect_young(page)
+    page.evaluate("go(trains[0], 50)")
+    page.wait_for_function("fake.engine === 48", timeout=4000)
+    page.wait_for_timeout(2300 if mute else 0)  # without an answer both ways are tried first
+    for speed, power in ((80, 67), (-50, -48), (0, 0), (30, 40)):
+        page.evaluate("(x) => x ? go(trains[0], x) : halt(trains[0])", speed)
+        page.wait_for_function("(x) => fake.engine === x", arg=power, timeout=4000)
+        assert page.evaluate("trains[0].speed") == speed
+        page.wait_for_timeout(2300)
+        assert page.evaluate("[fake.engine, trains[0].speed]") == [power, speed]
+
+
+def test_first_stop_of_a_new_duplo_goes_both_ways_at_once(start):
+    page = start()
+    page.evaluate("fake.moves = 'order'; fake.mute = true")
+    connect_young(page)
+    page.evaluate("fake.engine = 48; go(trains[0], 50)")  # it moves and the app does not know yet why
+    page.wait_for_function("trains[0].sent === 50")
+    page.click('#stop')
+    page.wait_for_function("fake.engine === 0", timeout=400)
+
+
+def test_new_duplo_without_an_announced_motor_still_drives(start):
+    page = start()
+    page.evaluate("""() => { fake.moves = 'order'; fake.young = [1]; prefs.ramp = 0; void connectTrain(null); }""")
+    page.wait_for_selector('#picker[open]')
+    page.locator('#sets .setrow').last.click()
+    page.click('#done')
+    page.evaluate("""() => { const t = trains[0]; Object.assign(t, { port: null, play: null, path: 0 }); fake.emit[1]([15, 0, 4, 0x34, 1, 90, 0, 0, 0, 0, 0, 0, 0, 0, 0]); go(t, 50); }""")
+    page.wait_for_function("fake.engine === 48", timeout=700)
+
+
+def test_new_duplo_gets_at_most_five_speeds_a_second_and_a_stop_at_once(start):
+    page = start()
+    connect_young(page)
+    page.evaluate("""async () => { for (let i = 0; i < 60; i++) { go(trains[0], 40 + i % 50); await new Promise((r) => setTimeout(r, 20)); } }""")
+    times = page.evaluate("fake.log.filter((x) => x.power).map((x) => x.time)")
+    assert 4 <= len(times) <= 9 and all(b - a > 180 for a, b in zip(times, times[1:]))
+    page.evaluate("window.at = performance.now(); go(trains[0], 90); setTimeout(() => halt(trains[0]), 30)")
+    page.wait_for_function("fake.log.some((x) => x.power === 0 && x.time > at)")
+    assert page.evaluate("fake.log.find((x) => x.power === 0 && x.time > at).time - at") < 150
+
+
+def test_colors_of_a_new_duplo_differ_from_those_of_a_hub(start):
+    page = start()
+    connect_young(page)
+    lamp = "fake.log.map((x) => x.m).filter((m) => m[0] === 0x81 && m[1] === 0x34 && m[5] === 4).at(-1)[7]"
+    for name, light in (('#ff6b6b', 12), ('#6ea8ff', 15), ('#97d163', 7), ('#ff9446', 8)):
+        page.evaluate("(hex) => { trains[0].color = COLORS.findIndex((c) => c.hex === hex); trains[0].light = 100; void setLed(trains[0]); }", name)
+        page.wait_for_function(f"{lamp} === {light}")
+    page.evaluate("trains[0].light = 0; void setLed(trains[0])")
+    page.wait_for_function(f"{lamp} === 0")
+    page.evaluate("void blink(trains[0], 2)")  # it blinks even with the light off
+    page.wait_for_function(f"{lamp} === 8")
+
+
+def test_volume_of_a_new_duplo(start):
+    page = start()
+    connect_young(page)
+    page.wait_for_function("trains[0].volume === 50")
+    assert 1 not in page.evaluate("fake.log.filter((x) => x.m[0] === 1 && x.m[1] === 0x12).map((x) => x.m[2])")  # only read, nothing changed by itself
+    page.evaluate("openEdit(trains[0])")
+    assert page.input_value('#volume') == '50'
+    page.select_option('#volume', '25')
+    page.wait_for_function("fake.volume === 25 && fake.log.at(-1).m.join() === [0x81, 0x34, 0x11, 0x51, 1, 7, 1, 0, 0].join()")
+    page.click('#done')
+    page.evaluate("fake.volume = 50; trains[0].device.gatt.disconnect()")  # the train forgot it
+    page.wait_for_function("!trains[0].connected")
+    page.evaluate("void connectTrain(trains[0])")
+    page.wait_for_function("fake.volume === 25")
+    assert page.evaluate("JSON.parse(localStorage.getItem('vlaky'))[0].loud") == 25
+
+
+def test_volume_is_only_for_the_new_duplo(start):
+    page = start()
+    connect(page, duplo=[1])
+    page.evaluate("openEdit(trains[0])")
+    assert not page.is_visible('#volumerow')
+    assert not [m for m in sent(page) if m[:2] == [1, 0x12]]
+
+
+def test_card_follows_a_new_duplo_that_obeys_a_tile(start):
+    page = start()
+    connect_young(page)
+    page.evaluate("go(trains[0], 50)")
+    page.wait_for_function("trains[0].sent === 50")
+    page.wait_for_timeout(1100)  # the echo and the repeats are over
+    before = len(sent(page))
+    page.evaluate("fake.tile(1, 0)")
+    assert page.evaluate("trains[0].speed") == 0
+    page.wait_for_timeout(1200)
+    page.evaluate("fake.tile(1, 48)")
+    assert page.evaluate("trains[0].speed") == 50
+    page.evaluate("fake.tile(1, -100)")
+    assert page.evaluate("trains[0].speed") == -100
+    page.wait_for_timeout(1000)
+    assert len(sent(page)) == before  # the app does not fight with the train
+    page.click('#stop')
+    page.wait_for_function("fake.log.filter(x => x.power !== null).at(-1).power === 0")
+
+
+def test_new_duplo_waits_for_pairing(start):
+    page = start()
+    connect_young(page, unpaired=True)
+    assert page.evaluate("trains.length === 1 && trains[0].connected && trains[0].port") == YOUNG_MOTOR
+
+
+def test_new_duplo_that_is_never_paired_says_what_to_do(start):
+    page = start()
+    page.evaluate("setHelp(true)")
+    page.evaluate("() => { fake.young = fake.unpaired = [1]; const real = setTimeout; window.setTimeout = (f, ms, ...rest) => real(f, ms === 3000 ? 60 : ms, ...rest); void connectTrain(null); }")
+    page.wait_for_function("$('msg').textContent.includes('10427')", timeout=12000)
+    page.wait_for_function("$('msg').textContent.includes(T('pairFirst'))", timeout=12000)
+    assert page.evaluate("trains.length") == 0
+    assert page.evaluate("[play.counts['connect failed NotPaired address 0'], fake.devices[1].gatt.connected]") == [1, False]
+
+
+def test_pictures_belong_to_the_generation_of_the_train(start):
+    numbers = "[...document.querySelectorAll('#sets small')].map(x => x.textContent).filter(x => /^\\d+$/.test(x))"
+    page = start()
+    page.evaluate("fake.young = [1]; void connectTrain(null)")
+    page.wait_for_selector('#picker[open]')
+    assert page.evaluate(numbers) == ['10427', '10428']
+    page.locator('#sets .setrow').first.click()
+    assert page.evaluate("trains[0].set") == 'duplozeleny'
+    page = start()
+    connect(page, duplo=[1], choose=False)
+    assert page.evaluate(numbers) == ['10874', '10875']

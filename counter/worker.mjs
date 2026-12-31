@@ -5,8 +5,8 @@ const APP = 'https://letraingo.app';
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i;
 // Everything the app may count, see count() in site/play/index.html
 const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled', 'save failed',
-  'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off',
-  'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined']);
+  'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off', 'stop tile',
+  'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined', 'two locomotives', 'game controller']);
 const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, counts: 60, size: 4000 };
 
 export default {

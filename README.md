@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.10.2-FF7A00" alt="Version 1.10.2"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.11.0-FF7A00" alt="Version 1.11.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -17,7 +17,7 @@
 
 <p align="center"><b>English</b> · <a href="README.cs.md">Čeština</a></p>
 
-**Le Train Go** drives Powered Up trains and the DUPLO trains 10874 and 10875 from a phone, tablet or computer with Chrome, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
+**Le Train Go** drives Powered Up trains and the DUPLO trains 10874, 10875, 10427 and 10428 from a phone, tablet or computer with Chrome, up to six at once. It is a web page: nothing to install, no account, and after the first start it works offline.
 
 > **Fan project.** LEGO® and Powered Up are trademarks of the LEGO Group of companies which does not sponsor, authorize or endorse this project.
 
@@ -34,7 +34,9 @@
 - 💡 **Lights** full, dimmed or off, and the hub light in the color of the train.
 - 👨‍👩‍👧 **Play together:** up to eight more phones or tablets join with a QR code and everyone drives their own trains, children with big buttons, adults with the usual control. An iPhone can join too. An Android phone that joins can also add its own trains.
 - 🎮 **Remote control 88010** connects to the app: left buttons for speed, right ones for another train. Its light has the color of the train. Every phone in the game can have its own.
-- 🧱 **DUPLO trains** with their four sounds and the light. They react to all five action bricks: horn, light, water, stop and turning back.
+- 🕹️ **Xbox controller** over Bluetooth or a cable: triggers for the speed, buttons to choose a train and to stop. With more controllers, more people drive at once.
+- 🚃 **Two hubs in one train:** two locomotives pull together with one control, or the second hub has only lights and just the front end shines.
+- 🧱 **DUPLO trains** with their four sounds and the light. They react to all five action bricks: horn, light, water, stop and turning back. The trains from 2025 (10427, 10428) read their tiles by themselves, the app drives them, honks, switches the light and sets the volume.
 - 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
 - 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.
 - 📴 **Automatic stop** when the screen turns off or another app opens.
@@ -43,6 +45,7 @@
 - 🔦 **Find the train:** its hub blinks, so you know which one you are connecting.
 - 🔗 **Two motors** on one hub drive together, a short test finds the direction of each.
 - 📷 **A drawing by set**, or your own photo of the train.
+- ☀️ **Dark or light mode**, or as the phone has it.
 - 💾 **Backup** for moving to another device.
 
 ## How it looks
@@ -53,7 +56,7 @@
   <tr>
     <td width="33%"><img src="docs/images/phone.png" alt="Four trains on a phone"><br><sub><b>Phone</b>: four trains without scrolling</sub></td>
     <td width="33%"><img src="docs/images/guide.png" alt="First start guide"><br><sub><b>Guide</b> on the first start</sub></td>
-    <td width="33%"><img src="docs/images/settings.png" alt="Settings"><br><sub><b>Settings</b>: speed, station stop, order</sub></td>
+    <td width="33%"><img src="docs/images/settings.png" alt="Settings"><br><sub><b>Settings</b> in groups, one open at a time</sub></td>
   </tr>
 </table>
 
@@ -75,6 +78,8 @@ You can try the control without a train right on [letraingo.app](https://letrain
 | [**10277**](https://www.lego.com/service/building-instructions/10277) | Crocodile Locomotive | add 88009 + 88013 |
 | [**10874**](https://www.lego.com/service/building-instructions/10874) | DUPLO Steam Train | built in |
 | [**10875**](https://www.lego.com/service/building-instructions/10875) | DUPLO Cargo Train | built in |
+| [**10427**](https://www.lego.com/service/building-instructions/10427) | DUPLO Interactive Adventure Train | built in |
+| [**10428**](https://www.lego.com/service/building-instructions/10428) | DUPLO Big Interactive Community Train | built in |
 
 Any model of your own with hub **88009** and motor **88011** works too. More motors are listed on the [website](https://letraingo.app/#sets).
 
@@ -122,7 +127,7 @@ The app can no longer stop the train. Use the green button on the hub or lift th
 <details>
 <summary><b>Do older trains work?</b></summary>
 
-Not those with Power Functions (infrared) or 9 V. DUPLO trains 10874 and 10875 do, the ones from 2025 (10427, 10428) do not. A train for the standard track can be fitted with hub 88009 and motor 88011.
+Not those with Power Functions (infrared) or 9 V. DUPLO trains 10874 and 10875 from 2018 do, and so do the newer 10427 and 10428. A train for the standard track can be fitted with hub 88009 and motor 88011.
 </details>
 
 ## Privacy
@@ -133,7 +138,7 @@ When the app opens, it lets the counter know. The counter stores only sums per d
 
 While more phones play together, the names, drawings, speeds and batteries of the trains and the chosen characters pass through that server. It only passes them on. Until the game ends it keeps a random key of the game and anonymous marks of the phones that were removed from it. Photos are not sent.
 
-After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether child mode and the end of play were used, whether more phones played together and how many, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
+After the first longer ride the app asks whether it may help with development. Only if you agree, it sends a summary after each play: length, number of trains, their pictures and motors, how many times they started and stopped, highest speed, lights, lost connections and connection problems, whether child mode and the end of play were used, whether a game controller or two locomotives were used, whether more phones played together and how many, whether it was installed or started from the icon, language and version. No names, photos, train addresses or identifiers. You can turn it off in the settings at any time.
 
 The website letraingo.app counts visits with Google Analytics, but only after the visitor allows it. Without consent nothing is loaded from Google, except the YouTube video on the home page after the visitor plays it.
 

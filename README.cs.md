@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.10.2-FF7A00" alt="Verze 1.10.2"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.11.0-FF7A00" alt="Verze 1.11.0"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -17,7 +17,7 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Čeština</b></p>
 
-**Le Train Go** ovládá vlaky Powered Up a vlaky DUPLO 10874 a 10875 z telefonu, tabletu nebo počítače s Chromem, až šest najednou. Je to webová stránka: nic se neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
+**Le Train Go** ovládá vlaky Powered Up a vlaky DUPLO 10874, 10875, 10427 a 10428 z telefonu, tabletu nebo počítače s Chromem, až šest najednou. Je to webová stránka: nic se neinstaluje, není potřeba účet a po prvním otevření funguje i bez internetu.
 
 > **Fanouškovský projekt.** LEGO® a Powered Up jsou ochranné známky skupiny LEGO Group, která tento projekt nesponzoruje, neautorizuje ani neschvaluje.
 
@@ -34,7 +34,9 @@
 - 💡 **Světla** naplno, ztlumená, nebo vypnutá, a světlo na hubu v barvě vlaku.
 - 👨‍👩‍👧 **Hrajeme spolu:** přidá se až osm dalších telefonů nebo tabletů přes QR kód a každý řídí své vlaky, děti velkými tlačítky, dospělí běžným ovládáním. Přidat se může i iPhone. Android, který se přidá, může do hry připojit i vlastní vlaky.
 - 🎮 **Ovladač 88010** se připojí k aplikaci: levá tlačítka mění rychlost, pravá přepínají vlaky. Svítí barvou vlaku, který řídí. Každý telefon ve hře může mít svůj.
-- 🧱 **Vlaky DUPLO** se čtyřmi zvuky a světlem. Reagují na všech pět akčních kostek: houkačku, světlo, vodu, zastavení a otočení směru.
+- 🕹️ **Ovladač Xbox** přes Bluetooth nebo kabel: rychlost na spouštích, tlačítka pro výběr vlaku a zastavení. S více ovladači řídí víc lidí najednou.
+- 🚃 **Dva huby v jednom vlaku:** dvě lokomotivy táhnou společně a mají jedno ovládání, nebo má druhý hub jen světla a svítí vždy ta vpředu.
+- 🧱 **Vlaky DUPLO** se čtyřmi zvuky a světlem. Reagují na všech pět akčních kostek: houkačku, světlo, vodu, zastavení a otočení směru. Vlaky z roku 2025 (10427, 10428) čtou destičky na kolejích samy, aplikace je řídí, houká, zapíná světlo a nastavuje hlasitost.
 - 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
 - 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.
 - 📴 **Automatické zastavení**, když zhasne displej nebo se otevře jiná aplikace.
@@ -43,6 +45,7 @@
 - 🔦 **Najdi vlak:** jeho hub zabliká, takže víte, který připojujete.
 - 🔗 **Dva motory** na jednom hubu jedou společně, krátká zkouška zjistí směr každého z nich.
 - 📷 **Kresba podle setu**, nebo vlastní fotka vlaku.
+- ☀️ **Tmavý nebo světlý režim**, případně podle telefonu.
 - 💾 **Záloha** pro přenos na jiné zařízení.
 
 ## Jak to vypadá
@@ -53,7 +56,7 @@
   <tr>
     <td width="33%"><img src="docs/images/cs/phone.png" alt="Čtyři vlaky na telefonu"><br><sub><b>Telefon</b>: čtyři vlaky bez posouvání</sub></td>
     <td width="33%"><img src="docs/images/cs/guide.png" alt="Průvodce prvním spuštěním"><br><sub><b>Průvodce</b> při prvním spuštění</sub></td>
-    <td width="33%"><img src="docs/images/cs/settings.png" alt="Nastavení"><br><sub><b>Nastavení</b>: rychlost, zastávka, pořadí</sub></td>
+    <td width="33%"><img src="docs/images/cs/settings.png" alt="Nastavení"><br><sub><b>Nastavení</b> po skupinách, otevřená je vždy jedna</sub></td>
   </tr>
 </table>
 
@@ -75,6 +78,8 @@ Ovládání si vyzkoušíte i bez vlaku přímo na webu [letraingo.app](https://
 | [**10277**](https://www.lego.com/service/building-instructions/10277) | Lokomotiva Krokodýl | doplnit 88009 + 88013 |
 | [**10874**](https://www.lego.com/service/building-instructions/10874) | DUPLO Parní vlak | uvnitř vlaku |
 | [**10875**](https://www.lego.com/service/building-instructions/10875) | DUPLO Nákladní vlak | uvnitř vlaku |
+| [**10427**](https://www.lego.com/service/building-instructions/10427) | DUPLO Interaktivní dobrodružný vlak | uvnitř vlaku |
+| [**10428**](https://www.lego.com/service/building-instructions/10428) | DUPLO Velký interaktivní komunitní vlak | uvnitř vlaku |
 
 Funguje i každý vlastní model s hubem **88009** a motorem **88011**. Seznam dalších motorů je na [webu](https://letraingo.app/#sets).
 
@@ -122,7 +127,7 @@ Aplikace už vlak nezastaví. Použijte zelené tlačítko na hubu, nebo vlak zv
 <details>
 <summary><b>Fungují starší vlaky?</b></summary>
 
-Vlaky s Power Functions (infračervené) a na 9 V ne. Z vlaků DUPLO fungují 10874 a 10875, ty z roku 2025 (10427, 10428) ne. Vlak na běžné koleje můžete doplnit o hub 88009 a motor 88011.
+Vlaky s Power Functions (infračervené) a na 9 V ne. Z vlaků DUPLO fungují 10874 a 10875 z roku 2018 i novější 10427 a 10428. Vlak na běžné koleje můžete doplnit o hub 88009 a motor 88011.
 </details>
 
 ## Soukromí
@@ -133,7 +138,7 @@ Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za d
 
 Při hře na více telefonech jdou přes tento server jména, kresby, rychlosti a baterie vlaků a vybrané postavičky. Server je jen předává. Do konce hry si nechává náhodný klíč hry a anonymní značky telefonů, které jste z ní odebrali. Fotky se neposílají.
 
-Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se použil dětský režim a konec hraní, jestli se hrálo na více telefonech a na kolika, jestli se aplikace nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
+Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se použil dětský režim a konec hraní, herní ovladač nebo dvě lokomotivy, jestli se hrálo na více telefonech a na kolika, jestli se aplikace nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
 
 Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte, kromě videa z YouTube na úvodní stránce, když ho návštěvník spustí.
 

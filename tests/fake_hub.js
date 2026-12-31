@@ -5,13 +5,20 @@
 // duplo: { 3: 0 } makes hub 3 a DUPLO train with the motor on port 0, silent: [3] lets it not tell its address.
 // late: true sends the parts of DUPLO and of the remote control only after the address, as the real ones do.
 // wheels(n, speed) is what the speedometer of DUPLO says, it follows the motor until then. brick(n, color) = it went over a colored brick.
+// bare: [2] = hub 2 has only lights and no motor.
+// moves: 'power' or 'order' = the only command that moves a DUPLO train from 2025, without it both do. mute: true = it does not say what its
+// motor does. volume = how loud it is. engine = the power its motor has now.
+// young: [3] makes hub 3 a DUPLO train from 2025, tile(n, power) is its motor driven by a tile on the track. unpaired: [3] = it says nothing
+// until the page reads or writes something that makes the phone pair with it, answering that is up to the test: pair(n).
 (() => {
   const REMEMBER = __REMEMBER__;
   const store = (key, value) => value === undefined ? JSON.parse(localStorage.getItem('fake-' + key) || 'null') : localStorage.setItem('fake-' + key, JSON.stringify(value));
-  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {} };
+  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, bare: [], young: [], unpaired: [], moves: '', mute: false, volume: 50, engine: 0, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {}, start: {} };
   fake.signal = (n, dBm) => fake.emit[n]([6, 0, 1, 5, 6, dBm & 255]);
   fake.button = (n) => { fake.emit[n]([4, 0, 2, 0x30]); fake.on[n] = false; setTimeout(() => fake.devices[n].gatt.disconnect(), 50); };
   fake.wheels = (n, speed) => fake.emit[n]([6, 0, 0x45, 0x13, speed & 255, speed >> 8 & 255]);
+  fake.tile = (n, power) => { fake.engine = power; fake.emit[n]([7, 0, 0x45, 0x34, 1, 0xa0, 100 + power]); fake.emit[n]([5, 0, 0x45, 0x36, power]); };
+  fake.pair = (n) => { fake.unpaired = fake.unpaired.filter((x) => x !== n); fake.start[n](); };
   fake.press = (port, value) => { for (const x of [value & 255, 0]) fake.emit[9]([5, 0, 0x45, port, x]); };
   fake.brick = (n, color) => { for (const x of [color, 255]) fake.emit[n]([5, 0, 0x45, 0x12, x]); };
   const signed = (x) => x > 127 ? x - 256 : x;
@@ -21,7 +28,10 @@
     let up = false, power = 0, timer = null;
     let late = null, meter = false;
     const parts = () => { for (const [port, type] of [[fake.duplo[n], 41], [1, 42], [0x11, 23], [0x12, 43], [0x13, 44], [0x14, 20]]) emit([15, 0, 4, port, 1, type, 0, 0, 0, 0, 0, 0, 0, 0, 0]); };
-    const channel = { startNotifications: async () => {
+    const young = () => { for (const [port, type] of [[0x32, 41], [0x33, 91], [0x34, 90], [0x35, 20], [0x36, 44]]) emit([15, 0, 4, port, 1, type, 0, 0, 0, 0, 0, 0, 0, 0, 0]); };
+    const channel = { readValue: async () => { fake.asked = n; throw new Error('not permitted'); }, startNotifications: async () => {
+      if (fake.unpaired.includes(n)) return;
+      if (fake.young.includes(n)) { if (fake.late) late = young; else young(); return; }
       if (n === 9) {
         const own = () => { for (const [port, type] of [[0, 55], [1, 55], [0x34, 23], [0x3b, 20], [0x3c, 56]]) emit([15, 0, 4, port, 1, type, 0, 0, 0, 0, 0, 0, 0, 0, 0]); };
         if (fake.late) late = own; else own();
@@ -32,18 +42,29 @@
         parts();
         return;
       }
+      if (fake.bare.includes(n)) { emit([15, 0, 4, 1, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]); return; }
       emit([15, 0, 4, 0, 1, fake.motor, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
       if (fake.twin.includes(n)) emit([15, 0, 4, 1, 1, fake.motor, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
       else if (n <= 2) emit([15, 0, 4, 1, 1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
     } };
     const emit = (bytes) => channel.oncharacteristicvaluechanged && channel.oncharacteristicvaluechanged({ target: { value: new DataView(new Uint8Array(bytes).buffer) } });
     fake.emit[n] = emit;
+    fake.start[n] = young;
     const drop = () => { if (!up) return; up = false; power = 0; clearInterval(timer); if (d.ongattserverdisconnected) d.ongattserverdisconnected(); d.dispatchEvent(new Event('gattserverdisconnected')); };
     channel.writeValueWithResponse = async (data) => {
       if (!up) throw new Error('disconnected');
       const m = [...data];
       await new Promise((r) => setTimeout(r, 4));
-      fake.log.push({ n, time: performance.now(), m: m.slice(2), power: m[2] === 0x81 && m[3] === (fake.duplo[n] ?? 0) ? signed(m[7]) : null });
+      fake.log.push({ n, time: performance.now(), m: m.slice(2), power: m[2] === 0x81 && m[3] === (fake.young.includes(n) ? 0x32 : fake.duplo[n] ?? 0) ? signed(m[7]) : null });
+      if (fake.unpaired.includes(n)) return;
+      if (fake.young.includes(n)) {
+        const order = m[2] === 0x81 && m[3] === 0x34 && m[8] === 1 && m[7] < 4, now = m[2] === 0x81 && m[3] === 0x32 ? signed(m[7]) : order ? [0, 1, -1, 0][m[7]] * m[9] : null;
+        if (now !== null && now !== fake.engine && fake.moves !== (order ? 'power' : 'order')) {
+          fake.engine = now;
+          if (!fake.mute) { emit([7, 0, 0x45, 0x34, 1, 0xa0, 100 + now]); emit([5, 0, 0x45, 0x36, now & 255]); }
+        }
+        if (m[2] === 1 && m[3] === 0x12) { if (m[4] === 1) fake.volume = m[5]; else emit([6, 0, 1, 0x12, 6, fake.volume]); }
+      }
       if (m[2] === 1 && m[3] === 0x0d && !fake.silent.includes(n)) emit([11, 0, 1, 0x0d, 6, 1, 2, 3, 4, 5, n]);
       if (m[2] === 1 && m[3] === 0x0b) emit([6, 0, 1, 0x0b, 6, n === 9 ? 0x42 : 0x41]);
       if (m[2] === 1 && m[3] === 0x0d && late) { setTimeout(late, 30); late = null; }

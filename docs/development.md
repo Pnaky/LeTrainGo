@@ -132,7 +132,7 @@ What the counters of problems mean. They come only from plays with consent.
 
 | Counter | Detail | Meaning |
 |---|---|---|
-| `connect failed` | `NetworkError` | Kind of the error. `NoAnswer`: connected, but the hub did not tell its address in 6 seconds. `HubGone`: it disconnected before that. Up to 1.10.1 both are `Error` |
+| `connect failed` | `NetworkError` | Kind of the error. `NoAnswer`: connected, but the hub did not tell its address in 6 seconds. `HubGone`: it disconnected before that. `NotPaired`: it said nothing at all, as the DUPLO trains from 2025 do until the phone is paired with them (since 1.11.0). Up to 1.10.1 both are `Error` |
 | `connect failed at` | `NetworkError link 3` | Kind, step and how many trains were already connected. Since 1.10.2 |
 | `play with connect failed`, `play never connected` | | In how many plays it happened, and in how many of them no train was connected at all |
 | `app error`, `play with app error` | `1.10.2 TypeError 1234` | Version, kind and line of `site/play/index.html` in that version, 0 = line unknown |

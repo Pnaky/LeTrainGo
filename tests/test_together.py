@@ -5,6 +5,8 @@ import subprocess
 
 import pytest
 
+from test_menus import FAINT
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DRIVER, FIREFIGHTER = 0, 1
 
@@ -287,6 +289,11 @@ def test_an_adult_gives_trains_and_removes_a_phone(play):
     ann.wait_for_selector('.gtrains')
     assert speeds(host) == [0, 30]  # it goes on, only somebody else drives it
     host.locator('.mout').click()
+    host.click('#askno')
+    assert host.locator('.man').count() == 3 and host.locator('#family').is_visible()
+    host.locator('.mout').click()
+    assert 'Hasič' in host.inner_text('#asktext') and not host.inner_text('#asktext').endswith(host.evaluate("T('outOwn')"))
+    host.click('#askyes')
     ben.wait_for_selector('#gform')
     assert ben.inner_text('#gnote') == 'Telefon s vlaky vás ze hry odebral.'
     assert speeds(host) == [0, 30] and host.locator('.man').count() == 2
@@ -347,6 +354,10 @@ def test_the_game_goes_on_after_the_app_is_loaded_again_and_ends_for_all(play):
     ann.wait_for_function("document.getElementById('gtname').textContent === 'Vlak 1 · není připojený'")
     host.evaluate('openFamily()')
     host.click('#gameover')
+    host.click('#askno')
+    assert host.evaluate('game.people.size') == 1 and host.locator('#family').is_visible()
+    host.click('#gameover')
+    host.click('#askyes')
     ann.wait_for_selector('#gform')
     assert ann.inner_text('#gnote') == 'Společná hra skončila.'
     host.reload()
@@ -542,3 +553,24 @@ def test_worker_keeps_a_game_while_its_phone_is_away_and_then_forgets_it():
     """)
     assert log['alarm'] == 2 and log['a'] == [{'host': True}, {'host': False}, {'host': True}, {'host': False}, 4005]
     assert log['late'] == [4001] and log['host3'][-1] == 4005 and log['later'] == [4001]
+
+
+def test_light_mode_on_the_phones_that_joined(play):
+    host, ann = play()
+    bad = {}
+    look = lambda name, page: bad.update({name: page.evaluate(FAINT)})
+    for page in (host, ann):
+        page.evaluate("prefs.theme = 'light'; showTheme('light')")
+    look('trains', ann)
+    host.evaluate("openFamily()")
+    host.locator('.mhead').nth(1).click()
+    look('window', host)
+    host.click('#family .closer')
+    take(ann, 0)
+    ann.click('#gfwd')
+    host.wait_for_function('trains[0].speed === 30')
+    look('driving', ann)
+    look('host', host)
+    grown_up(host, ann)
+    look('adult', ann)
+    assert not {k: v for k, v in bad.items() if v}

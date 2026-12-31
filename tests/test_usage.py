@@ -156,11 +156,13 @@ def test_switch_in_settings(start, site):
     page = start(trains=1)
     page.click('#gear')
     assert not page.locator('#help').is_checked()
+    page.show('#help')
     page.check('#help')
     page.reload()
     page.click('#gear')
     assert page.locator('#help').is_checked()
     page.evaluate("saveUnsent(['{}'])")
+    page.show('#help')
     page.uncheck('#help')
     assert page.evaluate("[play, localStorage.getItem('vlaky-help'), localStorage.getItem('vlaky-unsent')]") == [None, 'no', None]
 
@@ -229,6 +231,7 @@ def test_a_copy_on_another_address_counts_nothing(start, site):
     assert page.locator('#helpask').is_hidden() and site.server.opened == []
     assert page.evaluate('PAGES.length') == 6  # no question in the guide either
     page.click('#gear')
+    page.show('#helprow')
     assert page.locator('#helprow').is_hidden()
 
 
@@ -246,6 +249,7 @@ def test_a_copy_from_a_disk_only_shows_the_question(start, site):
     assert page.get_attribute('[data-help=yes]', 'aria-pressed') == 'true'
     page.click('#gclose')
     page.click('#gear')
+    page.show('#helprow')
     assert page.locator('#helprow').is_visible() and page.locator('#help').is_checked()
     page.click('#settings .closer')
     long_ride(page)

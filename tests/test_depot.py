@@ -75,7 +75,9 @@ def test_connected_trains_never_leave_by_themselves(start):
     assert state(page) == before and '6' in page.inner_text('#msg')
     assert not page.evaluate("fake.devices[11].gatt.connected || depot[0].connected")
     page.click('#gear')
+    page.show('#addmore')
     assert not page.locator('#addmore').is_visible()
+    page.show('#setdepot')
     page.click('#setdepot')
     assert page.locator('.stall .out:not(:disabled)').count() == 0 and '6' in page.inner_text('#depotnote')
     page.locator('.stall .bay').first.click()
@@ -117,6 +119,7 @@ def test_removing_from_the_depot(start):
     page.click('#opendepot')
     page.locator('.bay').click()
     page.click('#remove')
+    page.click('#askyes')
     page.wait_for_function("!depot.length")
     assert page.locator('dialog[open]').count() == 0 and page.locator('.shed:visible').count() == 0
     assert page.evaluate("[localStorage.getItem('vlaky-depo'), localStorage.getItem(photoKey({ mac: '01:02:03:04:05:0b' }))]") == ['[]', None]
@@ -134,6 +137,7 @@ def test_backup_holds_the_depot(start, tmp_path):
     fill(page)
     page.click('#gear')
     with page.expect_download() as download:
+        page.show('#export')
         page.click('#export')
     file = tmp_path / 'backup.txt'
     download.value.save_as(file)
@@ -142,7 +146,8 @@ def test_backup_holds_the_depot(start, tmp_path):
     other.set_input_files('#backup', file)
     other.wait_for_function("trains.length === 6 && depot.length === 4")
     assert state(other) == state(page)
-    assert other.evaluate("depot.map((t) => t.color)") == [0, 1, 2, 3] and other.dialogs[-1].endswith('10.')
+    assert other.evaluate("depot.map((t) => t.color)") == [0, 1, 2, 3] and other.inner_text('#asktext').endswith('10.')
+    other.click('#askyes')
     other.set_input_files('#backup', file)  # once more changes nothing
     other.wait_for_timeout(300)
     assert state(other) == state(page)

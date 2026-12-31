@@ -121,14 +121,16 @@ SETS = [
     ('krokodyl', '10277', crocodile, 212, 212),
     ('duploparni', '10874', duplo.steam, 258, 206),
     ('duplonakladni', '10875', duplo.cargo, 261, 156),
+    ('duplozeleny', '10427', duplo.adventure, 259, 202),
+    ('duplozluty', '10428', duplo.community, 259, 156),
 ]
-DUPLO = {'10874', '10875'}  # offered only for DUPLO trains
+DUPLO = {'10874', '10875', '10427', '10428'}  # offered only for DUPLO trains
 
 # The motor is built in the other way round, so forward and reverse are swapped. The official instructions show it:
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
 REVERSED = {'60509'}
 
-COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446'}
+COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446', '10427': '#97d163', '10428': '#f5c542'}
 
 
 def loco_view(name, x):

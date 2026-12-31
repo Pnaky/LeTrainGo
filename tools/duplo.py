@@ -1,4 +1,4 @@
-"""Drawings of the two DUPLO trains, used by drawings.py. The same scale and colors {c}, {d} as there."""
+"""Drawings of the DUPLO trains, used by drawings.py. The same scale and colors {c}, {d} as there."""
 import math
 
 G,K,B,BS,Y,W,L,M='#1d2a3d','#46566f','#323d50','#46536a','#f5c542','#f2f5fa','#93a2b8','#6b7d98'
@@ -43,3 +43,22 @@ def cargo(c):
     wag+=S('M30 15L36.500 4.500',L,3.6)+S('M33.500 1.200L36 5 40.500 3',L,2.6)+R(4,39,98,6,B,2)+C(5,43,3,B)+wheel(26)+wheel(80)+R(7,12,92,28,'{c}',2.5)+R(5.5,11,95,4.5,'{c}',2)+S('M7 15.700H99','{d}',1.2)
     wag+=''.join(R(x,19,5,16,'{d}',2.5) for x in (13,22,31,40,60,69,78,87))+S('M52.500 16V39','{d}',1.4)
     return wag,loco
+
+# The trains from 2025 stand on a dark blue frame and have big open windows
+N,ND='#24406b','#1a3052'
+lamps=lambda x,y: C(x,y,2.6,W)+C(x-6.5,y,2.6,W)
+base=lambda: ''.join(wheel(x,6) for x in (234,284))+P('M210 37H310V41Q310 48 302 48H216Q210 48 210 42Z',N)+R(212,45,96,3,ND,1.5)
+def carriage(x,w,c): # the passenger one, seen through its windows
+    n=2; gap=(w-16-n*5)/(n+1)
+    return R(x-4,40,w+8,6,N,2)+wheel(x+22)+wheel(x+w-22)+studs((x+6,x+w-13),-3,c,7)+R(x,0,w,40,c,5)+''.join(R(x+8+i*(gap+5),6,gap,18,G,2.5) for i in range(n+1))+R(x,34,w,6,'{d}',2)+studs(range(int(x)+14,int(x+w)-16,10),20,N,6)
+def adventure(c):
+    loco=base()+studs((217,228),-6,c)+P('M210 38V4Q210 -2 216 -2H268Q275 -2 279 4L302 27Q309 33 309 38Z',c)
+    loco+=P('M266 2H268Q272 2 275 6L294 25Q290 27 284 27H266Q264 27 264 25V4Q264 2 266 2Z',G)+R(217,4,17,19,G,2.5)+R(239,4,20,19,G,2.5)+S('M268 8L281 22',M,1.4)
+    loco+=num('1',222,28.5,Y)+P(star(233,31.2,3.2),Y)+num('2',240,28.5,Y)+S('M252 33V28L257 27V32',Y,1.3)+C(251,33,1.4,Y)+C(256,32,1.4,Y)+R(210,35,99,3,'{d}',1)+lamps(305,40.5)
+    return R(200,41,14,3.5,Y,1.5)+R(94,41,10,3.5,N,1.5)+carriage(104,94,c),loco
+def community(c):
+    loco=base()+P('M210 38V2Q210 -3 215 -3H252Q256 -3 257 1L261 13H296Q305 13 308 22L309 38Z',c)
+    loco+=R(217,3,15,20,G,2.5)+P('M238 3H249Q251 3 252 5L256 21Q256 23 254 23H238Q236 23 236 21V5Q236 3 238 3Z',G)+studs((267,277,287),8.5,c,7)
+    loco+=S('M266 21H284M266 25.500H284','{d}',1.8)+R(210,35,99,3,'{d}',1)+P('M222 27.500L217.500 32H221L219.500 36 225.500 30.500H222Z','#ff9446')+S('M232 31.500H252',N,1.6)+lamps(305,40.5)
+    tub=P('M6 9H98L90 32Q89 36 85 36H19Q15 36 14 32Z','#ff9446')+R(4,8,96,5,'#ffb066',2)+S('M36 16L39 32M68 16L65 32','#d9762f',1.5)+R(46,30,12,9,'#d9762f',2)+studs((26,36,62,72),3.5,'#97d163',7)
+    return R(200,41,14,3.5,Y,1.5)+R(98,41,14,3.5,N,1.5)+carriage(108,90,c)+R(4,39,98,6,N,2)+wheel(26)+wheel(80)+tub,loco

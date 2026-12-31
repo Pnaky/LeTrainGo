@@ -1,0 +1,209 @@
+"""Two locomotives, each with its own hub, as one train."""
+import json
+
+from test_app import powers
+
+
+def couple(page, first=False, second=True):
+    """Through the dialogs. True = this one is turned the other way."""
+    page.evaluate("prefs.ramp = 0; TRY.time = 80; window.lamps = (n) => (fake.log.filter((x) => x.n === n && x.m[0] === 0x81 && x.m[1] === 1).at(-1) || { m: [] }).m[5]")
+    page.locator('.name').first.click()
+    page.click('#tworow')
+    page.locator('#others .setrow').first.click()
+    page.click('#mnext')
+    for back in (first, second):
+        page.wait_for_selector('#mback:not(:disabled)')
+        page.click('#mback' if back else '#mfwd')
+    page.wait_for_selector('#mnext')
+    assert page.evaluate("$('mtitle').textContent === T('twoOk')")
+    page.click('#mnext')
+
+
+def test_two_locomotives_run_as_one(start):
+    page = start(trains=3)
+    couple(page)
+    assert page.locator('.card').count() == 2
+    page.evaluate("fake.log.length = 0")
+    page.locator('.fwd').first.click()
+    page.wait_for_function("trains[0].sent === 10")
+    runs = lambda n: [x for x in powers(page, n) if x]  # a standing one may be told to stand once more after the coupling
+    assert (runs(1), runs(2), runs(3)) == ([10], [-10], [])  # the other one is built in the other way
+    times = page.evaluate("fake.log.filter((x) => x.power).map((x) => x.time)")
+    assert abs(times[0] - times[1]) < 20
+    page.locator('.lamp').first.click()
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")  # the one in front
+    page.locator('.halt').first.click()
+    page.wait_for_function("[1, 2].every((n) => fake.log.filter((x) => x.n === n && x.power !== null).at(-1).power === 0)")
+    page.locator('.fwd').first.click()
+    page.click('#stop')
+    page.wait_for_function("[1, 2].every((n) => fake.log.filter((x) => x.n === n && x.power !== null).at(-1).power === 0)")
+    page.evaluate("fake.log.length = 0")
+    page.evaluate("setLed(trains[0])")
+    page.wait_for_timeout(100)
+    leds = page.evaluate("fake.log.filter((x) => x.m[1] === 0x32).map((x) => [x.n, x.m[5]])")
+    assert sorted(leds) == [[1, leds[0][1]], [2, leds[0][1]]]
+
+
+def test_both_stop_when_one_is_lost(start):
+    for lost, other in ((1, 2), (2, 1)):
+        page = start(trains=2)
+        couple(page)
+        page.evaluate("go(trains[0], 50)")
+        page.wait_for_function("trains[0].sent === 50")
+        page.evaluate("(n) => { fake.on[n] = false; fake.devices[n].gatt.disconnect(); }", lost)
+        page.wait_for_function("(n) => fake.log.filter((x) => x.n === n && x.power !== null).at(-1).power === 0", arg=other)
+        assert page.evaluate("trains[0].speed === 0 && trains[0].lost && !$('far').hidden")
+        assert page.locator('.state').first.inner_text() == page.evaluate("T('twoWaits')")
+        page.evaluate("go(trains[0], 50)")  # half of the train does not set off
+        page.wait_for_timeout(200)
+        assert page.evaluate("trains[0].speed") == 0
+        page.evaluate("(n) => { fake.on[n] = true; }", lost)
+        page.locator('.again').first.click()
+        page.wait_for_function("rides(trains[0])")
+        page.evaluate("fake.log.length = 0; go(trains[0], 20)")
+        page.wait_for_function("trains[0].sent === 20 && [1, 2].every((n) => fake.log.some((x) => x.n === n && Math.abs(x.power) === 20))")
+
+
+def test_couple_is_remembered_parked_and_split(start):
+    page = start(trains=2)
+    names = page.evaluate("trains.map((t) => t.name)")
+    couple(page)
+    page.reload()
+    page.wait_for_selector('.card')
+    assert page.evaluate("[trains.length, trains[0].second.name, trains[0].second.reversed]") == [1, names[1], True]
+    page.evaluate("fake.pick = 2")
+    page.locator('.again').click()  # the second one answers first
+    page.wait_for_function("trains[0].second.connected && !trains[0].connected && !connecting")
+    page.evaluate("fake.pick = 1")
+    page.locator('.again').click()
+    page.wait_for_function("rides(trains[0])")
+    assert page.evaluate("trains.length") == 1
+    page.evaluate("devices().forEach((t) => t.device.gatt.disconnect())")
+    page.evaluate("toDepot(trains[0]); save()")
+    page.reload()
+    page.wait_for_function("depot.length === 1 && depot[0].second && !trains.length")
+    page.evaluate("fake.pick = 2; void connectTrain(null)")
+    page.wait_for_function("trains.length === 1 && trains[0].second.connected && !depot.length && !connecting")
+    page.evaluate("fake.pick = 1; void connectTrain(trains[0])")
+    page.wait_for_function("rides(trains[0])")
+    page.locator('.name').click()
+    assert page.locator('#remove').is_hidden() and page.locator('#tworow').is_hidden()
+    page.show('#splitrow')
+    page.click('#splitrow')
+    page.click('#askno')
+    assert page.evaluate("trains.length") == 1 and page.locator('#edit').is_visible()
+    page.click('#splitrow')
+    assert all(name in page.inner_text('#asktext') for name in names)
+    page.click('#askyes')
+    page.wait_for_function("trains.length === 2")
+    assert page.evaluate("trains.map((t) => [t.name, t.reversed, t.second, t.first])") == [[names[0], False, None, None], [names[1], False, None, None]]
+    assert page.locator('.state').nth(1).inner_text()
+    page.evaluate("fake.log.length = 0; go(trains[1], 30)")
+    page.wait_for_function("trains[1].sent === 30")
+    assert powers(page, 1) in ([], [0]) and powers(page, 2)[-1] == 30
+
+
+def test_couple_in_a_backup(start):
+    page = start(trains=3)
+    couple(page)
+    with page.expect_download() as download:
+        page.evaluate("navigator.canShare = undefined; exportBackup()")
+    data = json.loads(open(download.value.path(), encoding='utf-8').read())
+    assert [('behind' in t) for t in data['trains']] == [False, True, False]
+    other = start()
+    other.evaluate("(text) => importBackup(new File([text], 'b.txt'))", json.dumps(data))
+    other.wait_for_function("trains.length === 2 && trains[0].second")
+    assert other.evaluate("trains[0].second.reversed && trains[0].second.solo === false")
+
+
+def test_new_direction_turns_both(start):
+    page = start(trains=2)
+    couple(page, False, False)
+    page.locator('.name').first.click()
+    page.show('#reversed')
+    page.locator('label:has(#reversed)').click()
+    page.click('#done')
+    page.evaluate("fake.log.length = 0; go(trains[0], 40)")
+    page.wait_for_function("trains[0].sent === 40")
+    assert (powers(page, 1), powers(page, 2)) == ([-40], [-40])
+
+
+def test_no_couple_with_duplo_or_an_offline_one(start):
+    page = start(trains=2)
+    page.evaluate("fake.duplo = { 3: 0 }; fake.pick = 3; void connectTrain(null)")
+    page.wait_for_selector('#picker[open]')
+    page.locator('#sets .setrow').last.click()
+    page.click('#done')
+    page.evaluate("fake.devices[2].gatt.disconnect()")
+    page.locator('.name').first.click()
+    page.click('#tworow')
+    assert page.locator('#others .setrow').count() == 1
+    assert page.locator('#others .setrow').is_disabled()
+
+
+def test_lights_change_ends_with_the_direction(start):
+    page = start(trains=2)
+    couple(page)
+    page.locator('.lamp').first.click()
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")
+    page.evaluate("go(trains[0], -40)")
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 100")
+    page.evaluate("halt(trains[0])")
+    page.wait_for_timeout(200)
+    assert page.evaluate("[lamps(1), lamps(2)]") == [0, 100]  # it stands and has not turned
+    page.locator('.lamp').first.click()  # dimmed
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 30")
+    page.evaluate("go(trains[0], 20)")
+    page.wait_for_function("lamps(1) === 30 && lamps(2) === 0")
+    page.locator('.name').first.click()
+    page.show('#endsrow')
+    page.locator('#endsrow').click()
+    page.wait_for_function("lamps(1) === 30 && lamps(2) === 30")
+    page.locator('#endsrow').click()
+    page.wait_for_function("lamps(1) === 30 && lamps(2) === 0")
+    page.click('#done')
+    page.locator('.lamp').first.click()
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 0")
+    page.evaluate("go(trains[0], -20)")
+    page.wait_for_function("trains[0].sent === -20")
+    page.wait_for_timeout(100)
+    assert page.evaluate("[lamps(1), lamps(2)]") == [0, 0]
+
+
+def test_hub_with_lights_only(start):
+    page = start()
+    page.evaluate("fake.bare = [2]; prefs.ramp = 0; TRY.time = 80; window.lamps = (n) => (fake.log.filter((x) => x.n === n && x.m[0] === 0x81 && x.m[1] === 1).at(-1) || { m: [] }).m[5]")
+    for n in (1, 2):
+        page.evaluate("(n) => { fake.pick = n; void connectTrain(null); }", n)
+        page.wait_for_selector('#picker[open]')
+        page.locator('#sets .setrow').last.click()
+        page.click('#done')
+    name = page.evaluate("trains[0].name")
+    page.locator('.name').nth(1).click()  # from the card of the lights, the train with the motor stays anyway
+    page.click('#tworow')
+    page.locator('#others .setrow').first.click()
+    page.click('#mnext')
+    page.wait_for_selector('#mfwd:not(:disabled)')
+    page.click('#mfwd')
+    assert page.evaluate("$('mtitle').textContent === T('twoOkLight')")  # nothing to try on the other one
+    page.click('#mnext')
+    assert page.evaluate("[trains.length, trains[0].name, trains[0].second.bare]") == [1, name, True]
+    page.locator('.lamp').click()
+    page.locator('.back').click()
+    page.wait_for_function("lamps(1) === 0 && lamps(2) === 100")
+    assert not [x for x in powers(page, 2) if x]
+    page.evaluate("fake.on[2] = false; fake.devices[2].gatt.disconnect()")
+    page.wait_for_function("lamps(1) === 100")  # the only light that is left
+    assert page.evaluate("trains[0].speed") == -10  # the train goes on
+    assert page.locator('.state').inner_text() == page.evaluate("T('twoDark')")
+    page.reload()
+    page.evaluate("fake.bare = [2]; fake.pick = 1; window.lamps = (n) => (fake.log.filter((x) => x.n === n && x.m[0] === 0x81 && x.m[1] === 1).at(-1) || { m: [] }).m[5]")
+    page.locator('.again').click()
+    page.wait_for_function("rides(trains[0]) && !connecting")
+    page.evaluate("fake.pick = 2")
+    page.locator('.name').click()
+    page.show('#relight')
+    page.click('#relight')
+    page.wait_for_function("trains[0].second.connected && !connecting")
+    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")
+    assert page.evaluate("trains.length") == 1
