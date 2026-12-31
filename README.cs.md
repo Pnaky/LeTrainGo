@@ -98,7 +98,14 @@ Vlak poslouchá vždy jen jedno zařízení. Na ostatních aplikaci zavřete a p
 
 Na telefonech a tabletech s Androidem a Chromem a na počítačích s Windows, macOS nebo ChromeOS a Chromem či Edgem. Na Linuxu má Chrome Bluetooth pro weby jen po zapnutí `chrome://flags/#enable-experimental-web-platform-features`. iPhone a iPad vlaky nepřipojí, Safari ani Chrome tam k Bluetooth nepustí. Můžou se ale přidat ke hře z jiného telefonu.
 
-Pokusně jde vyzkoušet dvě bezplatné aplikace jiných autorů: [beacio](https://apps.apple.com/app/id6761301368), rozšíření, které přidá Bluetooth do Safari (iOS 18 a novější), a [Bluefy](https://apps.apple.com/app/id1492822055), prohlížeč s Bluetooth. S touto aplikací a skutečným vlakem je zatím nikdo nepotvrdil a neví se, jestli vlak zastaví, když zhasne displej. Zůstaňte proto u něj. Když to zkusíte, napište nám prosím do [issues](https://github.com/Pnaky/LeTrainGo/issues).
+Pokusně jde použít bezplatnou aplikaci [beacio](https://apps.apple.com/app/id6761301368) od jiného autora, rozšíření, které přidá Bluetooth do Safari (iOS 18 a novější). Vlak se nám přes ni na iPhonu připojil. Neví se, jestli zastaví, když zhasne displej, zůstaňte proto u něj.
+
+1. Nainstalujte beacio. Když se zeptá na Bluetooth, povolte ho.
+2. Otevřete *Nastavení → Aplikace → Safari → Rozšíření → beacio* a zapněte ho.
+3. Na stejném místě vyberte *Jiné weby → Povolit*. Bez toho se vlak nepřipojí.
+4. Otevřete `letraingo.app/play` přímo v Safari, ne z ikony na ploše, a připojte vlak.
+
+Když to zkusíte, napište nám prosím do [issues](https://github.com/Pnaky/LeTrainGo/issues).
 </details>
 
 <details>

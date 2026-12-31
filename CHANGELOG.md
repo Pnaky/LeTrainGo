@@ -2,7 +2,7 @@
 
 ## Website – 2026-12-31, iPhone and iPad as an experiment
 
-- Under *Getting started* there are two apps that should let an iPhone or iPad connect a train, beacio and Bluefy. Marked as an experiment: nobody has confirmed them with this app and a real train yet
+- Under *Getting started* there are steps for connecting a train from an iPhone or iPad through beacio, a free app by another author that adds Bluetooth to Safari. A train was connected this way on an iPhone. It is still an experiment: nobody knows yet whether the train stops when the screen turns off
 
 ## 1.11.2 – 2026-12-31
 
