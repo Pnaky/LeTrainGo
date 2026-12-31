@@ -1,6 +1,6 @@
 # Changelog
 
-## Next version
+## 1.11.2 – 2026-12-31
 
 - **A train that stops listening is back in about three seconds.** Sometimes a hub does not answer a command: the connection looked fine, the train ran on and *STOP* did nothing until Android gave up after 30 seconds. The app now connects again after 2.5 seconds without an answer and stops the train. Tried only with a simulated hub
 - *Settings → Help and version → Send connection log*: when a train stopped listening or disconnected, the log says what came before. No names, and it goes only where you send it
