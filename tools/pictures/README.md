@@ -15,6 +15,7 @@ python bigbricks.py big-train 1 60  # big bricks and the remote control; also bi
 python export_big.py              # finishes these pictures and saves them to site/img
 python mixed.py                  # the phone next to the remote control
 python export.py                 # finishes the pictures and saves them to site/img
+python counting.py 28 1 48       # charts of the blog article about the counter; also 29, 30, bricks, then export
 python layers.py                 # train, track and trees of the playable part
 python cards.py                  # share picture and README banner
 python logo.py figtree-latin-900-normal.woff2
