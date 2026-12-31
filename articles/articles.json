@@ -80,6 +80,23 @@
       "card": "Jak dlouho trvala každá funkce od nápadu po vydání, kdo s ní přišel a co jsem zase zahodil."
     }
   },
+  "counting": {
+    "file": "counting",
+    "group": "making",
+    "date": "2026-12-31",
+    "en": {
+      "path": "what-the-app-counts/",
+      "title": "What a LEGO train app counts, and what it can't see",
+      "description": "Why Le Train Go asks to send a summary after you play with LEGO® trains, what is in it, how it led to a fix in one night, and what the numbers can't show.",
+      "card": "Why the app asks for a summary, what is in it and why one attempt to connect in five failed."
+    },
+    "cs": {
+      "path": "co-aplikace-pocita/",
+      "title": "Co aplikace pro LEGO vlaky počítá a co o vás neví",
+      "description": "Proč se Le Train Go ptá, jestli smí po hraní s LEGO® vlaky poslat souhrn, co v něm je, jak pomohl opravit připojování a co z čísel poznat nejde.",
+      "card": "Proč se aplikace ptá na souhrn, co v něm je a proč každý pátý pokus o připojení nevyšel."
+    }
+  },
   "story": {
     "file": "story",
     "group": "making",

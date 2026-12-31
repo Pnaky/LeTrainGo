@@ -1,0 +1,41 @@
+<p><strong>Le Train Go běží celá ve vašem telefonu. Když se u vás vlak nepřipojí, já se o tom nedozvím. Proto se aplikace ptá, jestli smí po hraní poslat krátký souhrn. Tady je, co v něm je, co už díky němu vím a co z čísel poznat nejde.</strong></p>
+<h2>Proč se vůbec ptám</h2>
+<p>Zkoušet můžu jen na svých vlacích. Vy máte jiné telefony, jiné sety a někdy víc vlaků než já. A když se vlak nechytne, málokdo o tom napíše. Zkusí to znovu, nebo aplikaci zavře.</p>
+<p>Testy se simulovanými huby poznají, že jsem něco rozbil. Nepoznají ale, na čem se lidé zasekávají doma na koberci. Bez čísel bych jen hádal, co opravit jako první.</p>
+<h2>Co se počítá</h2>
+<p><strong>Otevření aplikace, vždycky.</strong> Aplikace dá vědět, že se spustila, a jestli to na tomhle zařízení bylo poprvé. K tomu se přičte země a druh zařízení, třeba Android. Nic víc.</p>
+<p><strong>Souhrn po hraní, jen když ho povolíte.</strong> Vypadá třeba takhle:</p>
+<pre><code>{ "version": "1.10.2", "lang": "cs", "icon": true, "minutes": 22,
+  "trains": 2, "moving": 1, "top": 60, "kid": true, "guests": 0,
+  "motors": [2, 2], "pictures": ["expres", "photo"],
+  "counts": { "go": 14, "back": 3, "connect": 2,
+              "connect failed NoAnswer address 0": 1 } }</code></pre>
+<p>Tahle hra tedy trvala 22 minut se dvěma vlaky a čtrnácti rozjezdy. Jeden hub napoprvé neodpověděl.</p>
+<p>Souhrn se nikam neuloží vcelku. Počítadlo ho rozebere a každé číslo přičte k součtu za ten den. Zůstane třeba „30.&nbsp;prosince: 465 rozjezdů“ a už nejde zjistit, kolik z nich bylo vašich.</p>
+<p>Jména vlaků, fotky ani adresy hubů se neposílají. Když se pokazí sama aplikace, odejde jen druh chyby a číslo řádku v kódu, ne její text. IP adresu Cloudflare vidí jako každý server. Použije ji k omezení na 20 zpráv za minutu a do čísel se nedostane.</p>
+<h2>Tři dny na kolejích</h2>
+<figure><div class="legend"><span><i class="new"></i>poprvé na zařízení</span><span><i></i>znovu</span></div>
+<div class="trains">
+<div><b>28.&nbsp;prosince</b><span>60 otevření: 36 poprvé, 24 znovu</span><div class="wagons" aria-hidden="true"><div><i style="--n:24"></i><i class="new" style="--n:36"></i></div><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 32V6h24v10h22l9 9v7Z" fill="#e3000f"/><path d="M8 11h12v8H8Z" fill="#fff"/><path d="M36 16V8h8v8Z" fill="#14100e"/><g fill="#14100e"><circle cx="14" cy="33" r="6"/><circle cx="30" cy="33" r="6"/><circle cx="46" cy="33" r="6"/></g></svg></div></div>
+<div><b>29.&nbsp;prosince</b><span>73 otevření: 29 poprvé, 44 znovu</span><div class="wagons" aria-hidden="true"><div><i style="--n:44"></i><i class="new" style="--n:29"></i></div><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 32V6h24v10h22l9 9v7Z" fill="#e3000f"/><path d="M8 11h12v8H8Z" fill="#fff"/><path d="M36 16V8h8v8Z" fill="#14100e"/><g fill="#14100e"><circle cx="14" cy="33" r="6"/><circle cx="30" cy="33" r="6"/><circle cx="46" cy="33" r="6"/></g></svg></div></div>
+<div><b>30.&nbsp;prosince</b><span>82 otevření: 19 poprvé, 63 znovu</span><div class="wagons" aria-hidden="true"><div><i style="--n:63"></i><i class="new" style="--n:19"></i></div><svg viewBox="0 0 60 40" aria-hidden="true"><path d="M2 32V6h24v10h22l9 9v7Z" fill="#e3000f"/><path d="M8 11h12v8H8Z" fill="#fff"/><path d="M36 16V8h8v8Z" fill="#14100e"/><g fill="#14100e"><circle cx="14" cy="33" r="6"/><circle cx="30" cy="33" r="6"/><circle cx="46" cy="33" r="6"/></g></svg></div></div>
+</div><figcaption>Kolikrát se aplikace otevřela. Jeden vagon je 10 otevření, lokomotiva se nepočítá. Den se láme v 1 hodinu v noci, protože počítadlo používá světový čas.</figcaption></figure>
+<p>Nových zařízení každý den ubylo, návratů přibylo. Vypadá to, že se lidé k vlakům vracejí. Část těch návratů jsem ale já, svoje vlastní otevření v součtech odlišit neumím.</p>
+<h2>Každý pátý pokus nevyšel</h2>
+<figure><div class="legend"><span><i></i>49 připojených vlaků</span><span><i class="red"></i>8× chyba Bluetooth</span><span><i class="new"></i>5× hub neodpověděl nebo se odpojil</span></div>
+<div class="bricks" role="img" aria-label="62 kostek, jedna za každý pokus: 49 připojených vlaků, 8 chyb Bluetooth, 5 hubů bez odpovědi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="red"></i><i class="new"></i><i class="new"></i><i class="new"></i><i class="new"></i><i class="new"></i></div><figcaption>Jedna kostka je jeden pokus připojit vlak ručně. 30.&nbsp;prosince, jen ze souhrnů od lidí, kteří je povolili. Zavřené výběry bez vlaku tu nejsou.</figcaption></figure>
+<p>Třináct pokusů z 62 skončilo chybou. Bez souhrnů bych o tom nevěděl.</p>
+<p>První čtyři selhání z toho dne měla v počítadle jen obecné jméno <code>Error</code>. V kódu ale taková chyba při připojování vznikala na jediném místě: telefon se s hubem spojil a hub mu do čtyř sekund neposlal svou adresu. Když jsme to napodobili v simulaci, ukázala se ještě druhá chyba. Aplikace to vzdala, ale hub neodpojila, takže mohl zůstat obsazený.</p>
+<p>Verze 1.10.2 vyšla ještě tu noc. Hubu se zeptá dvakrát, počká šest sekund, a když to nevyjde, zase ho pustí. Na skutečném hubu, který neodpovídá, jsme ji zatím nevyzkoušeli, jen v simulaci.</p>
+<p>Zbylých osm pokusů ukončila chyba Bluetooth a tam příčinu neznám. Proto se od téhle verze počítá i to, ve kterém kroku připojení selhalo a kolik vlaků už v tu chvíli bylo připojených. Když bude zlobit hlavně čtvrtý a pátý vlak, naráží se nejspíš na <a href="/cs/blog/osm-vlaku/">možnosti telefonu</a>. Když i první, půjde spíš o vypnutý hub nebo dosah.</p>
+<h2>Co z čísel nepoznám</h2>
+<ul>
+<li><strong>Kdo hrál.</strong> Nevím, jestli těch třináct selhání potkalo jednoho člověka, nebo deset.</li>
+<li><strong>Jak se hraje bez souhlasu.</strong> Kdo souhrn nepovolí, v těchhle číslech prostě chybí.</li>
+<li><strong>Proč.</strong> Číslo řekne, že se hub odpojil. Jestli došly baterie, nebo ho někdo vypnul, už ne.</li>
+<li><strong>Co platí obecně.</strong> Jsou to tři dny a 41 her, možná i s nějakou mojí. Na velké závěry je to málo.</li>
+</ul>
+<p>Proto mi pořád nejvíc pomůže, když napíšete na <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a>, co se stalo a s jakým setem.</p>
+<h2>Zapnout, vypnout, zkontrolovat</h2>
+<p>Přepínač <b>Pomoct s vývojem</b> je v nastavení aplikace. Bez něj funguje všechno stejně. Když ho vypnete, smažou se i souhrny, které v telefonu ještě čekají na odeslání.</p>
+<p>Věřit mi nemusíte. <a href="https://github.com/Pnaky/LeTrainGo/blob/main/counter/worker.mjs">Celý kód počítadla</a> je veřejný a má necelých sto řádků. A jestli se vlak nechce připojit zrovna vám, projděte <a href="/cs/blog/vlak-se-nepripoji/">osm věcí, které zkontrolovat</a>.</p>

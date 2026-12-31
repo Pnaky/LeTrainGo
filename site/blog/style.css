@@ -58,6 +58,8 @@ nav{display:flex;gap:30px;margin-right:auto}nav a{color:#fff;font-weight:700;fon
 .eight{background:#ffd9b0}.eight div{inset:5%;display:grid;grid-template-columns:repeat(2,1fr);gap:5% 3%}.eight span{display:grid;place-items:center;border-radius:2cqw;background:#10151f}.eight img{width:88%}
 .stuck{background:#fff}.stuck svg{inset:0;width:100%;height:100%}.stuck text{font:800 17px Figtree,sans-serif}
 
+.counting{background:#2f8f46}.counting svg{inset:0;width:100%;height:100%;overflow:visible}
+
 .text{max-width:800px;margin-inline:auto;padding:clamp(28px,4vw,52px) 20px 64px}
 .path{font-weight:700;font-size:16px}.path a{color:inherit}
 .text h1{font-size:clamp(32px,4.6vw,54px);line-height:1.06;font-weight:900;letter-spacing:-.015em;margin:14px 0 12px;text-wrap:balance}
@@ -70,6 +72,15 @@ article li{margin-bottom:6px}article ul,article ol{padding-left:22px;margin:0 0 
 /* how long the features took: the light part is waiting, the dark one work */
 .time{margin:6px 0 22px}.time>div{padding:9px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:16px;line-height:1.35}.time span{color:var(--soft)}
 .time i{flex-basis:100%;height:12px;margin-top:6px;border-radius:3px;background:linear-gradient(90deg,var(--pale) var(--a),#9fcdee var(--a) var(--b),var(--blue) var(--b) calc(var(--b) + var(--w)),var(--pale) 0)}
+/* charts of the counter: a wagon is 10 openings, a brick is one attempt */
+.legend{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:16px;font-weight:600;line-height:1.35;margin-bottom:12px}.legend i{display:inline-block;width:20px;height:12px;margin-right:8px;border-radius:2px;background:var(--blue)}
+.legend .new,.wagons .new,.bricks .new{background:var(--orange)}.legend .red,.bricks .red{background:var(--red)}
+.trains{container-type:inline-size}.trains>div{padding:10px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 16px;font-size:16px;line-height:1.35}.trains span{color:var(--soft)}
+.wagons{--w:10.4cqw;flex-basis:100%;display:flex;align-items:flex-end;margin-top:6px;border-bottom:3px solid var(--ink)}
+.wagons div{position:relative;display:flex;padding-bottom:5px}.wagons i{width:calc(var(--n)*var(--w)/10);height:clamp(18px,4.4cqw,34px);background:var(--blue)}
+.wagons div::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 100%,var(--ink) clamp(3px,.8cqw,6px),transparent clamp(3.6px,.9cqw,6.6px)) 0 100%/calc(var(--w)/2) 9px repeat-x,repeating-linear-gradient(90deg,transparent 0 calc(var(--w) - 3px),#fff 0 var(--w))}
+.wagons svg{flex:none;width:11cqw;margin-left:2px}
+.bricks{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:11px 4px;padding-top:7px}.bricks i{position:relative;height:20px;border-radius:2px;background:var(--blue)}.bricks i::before{content:'';position:absolute;left:14%;right:14%;top:-5px;height:5px;background:linear-gradient(90deg,currentColor 38%,transparent 0 62%,currentColor 0);color:var(--blue)}.bricks .new::before{color:var(--orange)}.bricks .red::before{color:var(--red)}
 article figure{margin:22px 0 26px}figure>img{width:100%;border-radius:12px}figcaption{color:var(--soft);font-size:15px;line-height:1.5;margin-top:8px}
 .scroll,pre{overflow-x:auto}
 table{border-collapse:collapse;width:100%;margin:6px 0 20px;font-size:16px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}

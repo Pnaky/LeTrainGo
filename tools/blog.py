@@ -30,6 +30,7 @@ WORDS = {
 MONTHS = 'ledna února března dubna května června července srpna září října listopadu prosince'.split()
 BRICKS = '#e3000f', '#ffd400', '#006cb7', '#ff7a00', '#4caf50'
 COVERS = {
+    'counting': '<svg viewBox="0 0 400 225"><path d="M-20 88H420M-20 137H420" stroke="#14100e" stroke-width="8"/><g stroke="#fff" stroke-width="8" stroke-linecap="round"><path d="M45 62V163"/><path d="M62 62V163"/><path d="M79 62V163"/><path d="M96 62V163"/><path d="M32 148L109 77" stroke="#ffd400"/><path d="M145 62V163"/><path d="M162 62V163"/><path d="M179 62V163"/><path d="M196 62V163"/><path d="M132 148L209 77" stroke="#ffd400"/><path d="M245 62V163"/><path d="M262 62V163"/><path d="M279 62V163"/><path d="M296 62V163"/><path d="M232 148L309 77" stroke="#ffd400"/><path d="M345 62V163M362 62V163"/></g></svg>',
     'growth': '<svg viewBox="0 0 400 225">' + ''.join(f'<g fill="{BRICKS[n % 5]}" stroke="#14100e" stroke-width="2">' + ''.join(f'<rect x="{21 + 33 * n}" y="{195 - 15 * row}" width="29" height="15"/>' for row in range(n + 1))
               + f'<path d="M{25 + 33 * n} {195 - 15 * n}v-5h8v5M{38 + 33 * n} {195 - 15 * n}v-5h8v5"/></g>' for n in range(11)) + '<path d="M0 211H400" stroke="#14100e" stroke-width="3"/><text x="18" y="174">1.0</text><text x="304" y="34">1.10</text></svg>',
     'phones': '<div><img src="/img/together-main-{l}.webp" width="560" height="1138" alt=""><img src="/img/together-child-{l}.webp" width="560" height="1138" alt=""><img src="/img/together-adult-{l}.webp" width="900" height="1295" alt=""></div>',

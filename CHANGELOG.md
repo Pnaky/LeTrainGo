@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2026-12-31, what the app counts
+
+- New article in English and Czech: why the app asks to send a summary, what is in it, three days of numbers in two charts and what they cannot show
+
 ## 1.10.2 – 2026-12-31
 
 - Connecting: a hub that does not answer is asked once more, and the app waits for it 6 seconds instead of 4
