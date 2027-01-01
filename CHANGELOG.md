@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.8 – 2027-01-02
+
+- **The installed app takes the whole screen on Android.** The status bar and the phone's buttons, which were right under *Stop all*, are hidden, a swipe from the edge shows them. Chrome changes an app that is already installed by itself, when the app is closed and the phone is charging on Wi-Fi. To have it at once, remove the app and install it again. In the browser, on an iPhone and on a computer nothing changes
+- **The icon of the app is in the header instead of its name**, so there is more room for how many trains move and how long the play lasts
+- **Two fingers no longer zoom the app**, for example when two children drive at once. Whoever needs larger text can turn on *Force enable zoom* in the accessibility settings of Chrome
+- The full screen has not been tried on a real phone yet
+
 ## 1.12.7 – 2027-01-01
 
 - **Sent logs show the time**, not only the day, so that several logs from one day can be told apart

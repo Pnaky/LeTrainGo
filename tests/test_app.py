@@ -790,6 +790,46 @@ def test_animation_is_off_for_those_who_do_not_want_motion(start):
     assert page.evaluate('prefs.motion') is False
 
 
+@pytest.mark.parametrize('size,side', [((320, 568), 40), ((360, 756), 40), ((412, 756), 40), ((832, 384), 40), ((1280, 800), 52)])
+def test_icon_in_the_header_leaves_room_for_the_whole_sentence(start, size, side):
+    page = start(size=size, trains=2)
+    icon = page.locator('h1 img')
+    assert icon.get_attribute('alt') == 'Le Train Go' and icon.evaluate('(i) => i.complete && i.naturalWidth > 0')
+    box, gear = icon.bounding_box(), page.locator('#gear').bounding_box()
+    assert box['width'] == box['height'] == side == gear['height'] and box['y'] == gear['y']
+    assert page.inner_text('#summary') == 'V pohybu 0 z 2'
+
+
+@pytest.mark.parametrize('mode,installed', [('fullscreen', True), ('standalone', True), ('browser', False)])
+def test_installed_app_takes_the_whole_screen(start, mode, installed):
+    page = start()
+    assert page.evaluate("fetch('manifest.json').then(r => r.json())")['display'] == 'fullscreen'
+    page.add_init_script("""const real = matchMedia.bind(window);
+        window.matchMedia = (q) => q.includes('display-mode') ? { matches: q.includes('display-mode: %s') } : real(q);""" % mode)
+    page.reload()
+    assert page.evaluate('[installed, opensAsApp()]') == [installed, installed]
+
+
+def test_two_fingers_do_not_zoom(browser, site):
+    def scale():
+        context = browser.new_context(viewport={'width': 384, 'height': 756}, is_mobile=True, has_touch=True, service_workers='block')
+        context.add_init_script("localStorage.setItem('vlaky-guide', '1')")
+        page = context.new_page()
+        page.goto(site.url)
+        touch = context.new_cdp_session(page)
+        for kind, apart in [('touchStart', 30), *(('touchMove', d) for d in range(35, 150, 5)), ('touchEnd', None)]:
+            touch.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': 190 + side * apart, 'y': 500, 'id': side + 1} for side in (-1, 1)] if apart else []})
+        page.wait_for_timeout(200)
+        zoom = page.evaluate('visualViewport.scale')
+        context.close()
+        return zoom
+
+    assert scale() == 1
+    file = site.folder / 'index.html'
+    file.write_text(file.read_text(encoding='utf-8').replace(', maximum-scale=1, user-scalable=no', ''), encoding='utf-8')
+    assert scale() > 1.5  # the gesture itself works
+
+
 def test_nothing_can_be_selected_by_a_child(start):
     page = start(trains=1)
     selected = 'getSelection().toString().trim()'

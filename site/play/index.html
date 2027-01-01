@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0f141d">
 <meta name="description" content="Drive up to six Powered Up brick trains from a phone, tablet or computer with Chrome. No install, no account.">
 <title>Le Train Go</title>
@@ -28,11 +28,13 @@ html{overscroll-behavior:none} /* pulling down would reload the page and disconn
 body{margin:0;background:var(--page);color:var(--text2);font-family:system-ui,sans-serif}
 /* Children hold and drag everything: no selecting of texts, no menu or highlight under a finger. The inputs and the addresses to copy stay as usual. */
 html{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@supports (-webkit-touch-callout:none){html{touch-action:pan-x pan-y}} /* two fingers on two sliders must not zoom the page: an iPhone does not follow the viewport above */
 input,.copy code{user-select:text;-webkit-user-select:text}
 img,a{-webkit-user-drag:none}
 main{max-width:480px;margin:0 auto;padding:10px 12px calc(88px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px}
 h1{flex:none;margin:0;font-size:22px;white-space:nowrap}
+h1 img{display:block;width:40px;height:40px;border-radius:12px;pointer-events:none}
 header .row{min-width:0}
 header button{flex:none}
 #auto{margin:14px 0;font-size:13px;line-height:1.4;color:var(--soft);overflow-wrap:anywhere}
@@ -393,6 +395,7 @@ header .row{gap:7px}
 @media (min-width:600px) and (min-height:1100px),(min-width:900px) and (min-height:680px){
 main{max-width:1400px;height:100dvh;padding:14px 24px calc(112px + env(safe-area-inset-bottom));gap:12px}
 h1{font-size:30px}
+h1 img{width:52px;height:52px;border-radius:16px}
 #far{top:14px;bottom:auto;left:24px;right:auto;width:calc(100% - 360px);max-width:620px;min-height:52px;margin:0;display:flex;align-items:center;justify-content:center;font-size:15px} /* over the title, the cards reach down to the button */
 #app.far{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 #summary{font-size:17px;padding:12px 20px;border-radius:26px}
@@ -912,7 +915,7 @@ try { showTheme(JSON.parse(localStorage.getItem('vlaky-settings')).theme); } cat
 </head>
 <body>
 <main id="app">
-<header><h1>Le Train Go</h1><div class="row"><div id="summary"></div><button type="button" class="hold" id="lock" data-l="unlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 14.500v2"/></svg><span data-t="locked"></span></button><button type="button" class="padbtn" data-l="pad" hidden></button><button type="button" id="mine" data-t="myTrains" hidden></button><button type="button" id="play" data-l="play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z"/></svg></button><button type="button" id="gear" data-l="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
+<header><h1><img src="icon.png" width="40" height="40" alt="Le Train Go"></h1><div class="row"><div id="summary"></div><button type="button" class="hold" id="lock" data-l="unlock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5zM12 14.500v2"/></svg><span data-t="locked"></span></button><button type="button" class="padbtn" data-l="pad" hidden></button><button type="button" id="mine" data-t="myTrains" hidden></button><button type="button" id="play" data-l="play" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500l5.500 3.500-5.500 3.500z"/></svg></button><button type="button" id="gear" data-l="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></div></header>
 <div id="update" hidden><span id="newversion"></span><button type="button" id="updatenow" data-t="update"></button></div>
 <div id="helpask" hidden><span data-t="helpAsk"></span><div><button type="button" id="helpno" data-t="helpNo"></button><button type="button" id="helpyes" data-t="helpYes"></button><button type="button" id="helpmore" data-t="helpMore"></button></div></div>
 <div id="list"></div>
@@ -1097,7 +1100,7 @@ try { showTheme(JSON.parse(localStorage.getItem('vlaky-settings')).theme); } cat
 <footer><button type="button" id="stop" data-t="stopAll"></button></footer>
 <script>
 'use strict';
-const VERSION = '1.12.7'; // bump on every release: running apps compare it with the server and offer an update
+const VERSION = '1.12.8'; // bump on every release: running apps compare it with the server and offer an update
 const APP = 'Le Train Go';
 
 /* ---------- Constants ---------- */
@@ -4583,7 +4586,8 @@ $('check').addEventListener('click', async () => {
 let installEvent = null;
 addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if ($('guide').open) drawGuide(); });
 addEventListener('appinstalled', () => { count('install'); installEvent = null; installed = true; if ($('guide').open) drawGuide(); });
-let installed = matchMedia('(display-mode: standalone)').matches;
+const opensAsApp = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches; // the manifest asks for the full screen, which computers do not offer
+let installed = opensAsApp();
 let bluetoothOn = true;
 let page = 0;
 let guideMode = ''; // 'first' = after the first start, it has to be read to the end, 'only' = a single page opened from the settings
@@ -4756,7 +4760,7 @@ function endPlay(closing = false) {
   if (!play || !Object.keys(play.counts).length) return;
   const used = [...play.used];
   const summary = JSON.stringify({
-    version: VERSION, lang, icon: matchMedia('(display-mode: standalone)').matches, minutes: Math.round(play.time / 60000),
+    version: VERSION, lang, icon: opensAsApp(), minutes: Math.round(play.time / 60000),
     trains: play.trains, moving: play.moving, top: play.top, kid: play.kid, guests: play.guests, points: play.points, counts: play.counts, motors: used.map((t) => t.motor).filter(Boolean),
     pictures: used.map((t) => SETS.some((x) => x.id === t.set) ? t.set : t.set === 'foto' && t.photo ? 'photo' : 'icon')
   });

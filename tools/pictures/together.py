@@ -15,7 +15,7 @@ with sync_playwright() as p:
         relay=Relay()
         def device(w,h):
             c=b.new_context(viewport={'width':w,'height':h},device_scale_factor=2,locale=loc); c.add_init_script(HUBS); g=c.new_page(); g.route(lambda u:'127.0.0.1' not in u,lambda x:x.abort()); return relay.join(g)
-        host=device(384,780); host.goto(URL)
+        host=device(384,780); host.goto(URL); host.evaluate('newsSeen=true;drawNews()')
         for i,kind in enumerate(KINDS):
             host.evaluate('connectTrain(null)'); host.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length==={i+1}"); host.locator('#sets .setrow',has_text=kind).click(); host.click('#done')
         host.evaluate('openFamily()'); host.wait_for_function("document.getElementById('fcode').textContent.length===7"); code=host.inner_text('#fcode').replace(' ','')

@@ -5,7 +5,7 @@
   "description": "Drive Powered Up brick trains from a phone or tablet",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#006cb7",
   "theme_color": "#006cb7",

@@ -12,7 +12,7 @@ with sync_playwright() as p:
     b=p.chromium.launch()
     for loc,tag in (('cs-CZ','cs'),('en-US','en')):
         c=b.new_context(viewport={'width':384,'height':704},device_scale_factor=2,locale=loc); c.add_init_script(HUBS); g=c.new_page(); g.route(lambda u:'127.0.0.1' not in u,lambda x:x.abort()); g.goto(f'http://127.0.0.1:{srv.server_port}/index.html')
-        g.evaluate('fake.duplo={1:0,3:0}')
+        g.evaluate('fake.duplo={1:0,3:0};newsSeen=true;drawNews()')
         for i,(kind,*_) in enumerate(TRAINS):
             g.evaluate('connectTrain(null)'); g.wait_for_function(f"document.querySelectorAll('.card:not(.offline)').length==={i+1}"); g.locator('#sets .setrow',has_text=kind).click(); g.click('#done')
         g.evaluate('fake.pick=9;connectTrain(null)'); g.wait_for_function('pad&&pad.connected&&pad.led!==null')
