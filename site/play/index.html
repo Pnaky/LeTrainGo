@@ -1144,6 +1144,7 @@ const PATIENCE = 60000; // ms, for how long the app itself connects a train that
 const HUNG = 2500; // ms, a hub answers a command in tens of them. Android itself gives up only after 30 seconds.
 const RETURN = 2500; // ms, an attempt to connect a lost train again. One that works takes about a second.
 const LET_GO = 6000; // ms. An attempt that got stuck holds the old connection. In the logs from real trains the phone let it go and heard the hub 4.1 seconds after the last one.
+const PACE = 250; // ms between the steps of a gradual change of speed. Real hubs went silent only during such changes when there were ten steps a second, never with a single command.
 const SLOW = 700; // ms, an answer that late goes to the diary
 const DIARY_ROWS = 400;
 const ALERTS = { 1: 'low voltage', 2: 'high current', 4: 'too much power' }; // what a hub warns of when asked to, see Hub Alerts in the protocol of LEGO
@@ -1602,7 +1603,7 @@ async function askMore(train) {
 function hang(train, bytes, words) {
   const all = train.first || train;
   count('hung ' + devices().filter((t) => t.connected).length);
-  note('NO ANSWER', train, 'command ' + hex(bytes) + ', speed ' + (all.sent ?? 0) + ', wanted ' + all.speed + around(train, words) + looking());
+  note('NO ANSWER', train, 'command ' + hex(bytes) + ', speed ' + (all.sent ?? 0) + ', wanted ' + all.speed + ', start and braking ' + (prefs.ramp || 'at once') + around(train, words) + looking());
   note('before it', train, train.talk.recent.map((x) => x.what + ' ' + ago(x.at) + ' in ' + x.ms + ' ms').join(', '));
   if (bytes[0] === 0x03 || (bytes[0] === 0x01 && bytes[1] === 0x03)) train.curious = false;
   train.hung = true;
@@ -1685,12 +1686,12 @@ async function drive(train) {
   if (train.busy || train.remote || train.track) return;
   train.busy = true;
   let errors = 0;
-  let last = performance.now() - 50;
+  let last = performance.now() - (prefs.ramp ? PACE : 50);
   while (units(train).some(able) && train.sent !== train.speed) {
     const now = performance.now();
     const rest = train.play === null || (train.hard && !train.speed) ? 0 : train.told + YOUNG_REST - now;
     if (rest > 0) { await pause(train, rest); continue; }
-    const step = prefs.ramp ? Math.max(1, Math.round(prefs.ramp * Math.min(now - last, 200) / 1000)) : 200;
+    const step = prefs.ramp ? Math.max(1, Math.round(prefs.ramp * Math.min(now - last, 2 * PACE) / 1000)) : 200;
     const from = train.sent ?? 0;
     const power = train.hard ? train.speed : from + Math.max(-step, Math.min(step, train.speed - from));
     const brake = prefs.brake && !train.duplo && train.hard && power === 0;
@@ -1706,7 +1707,7 @@ async function drive(train) {
       if (brake) letGo(train);
       errors = 0;
       if (train.sent === train.speed) { train.steady = performance.now(); train.repeat = train.play !== null && train.speed ? 0 : 2; } // repeating a speed makes the trains from 2025 set off again
-      else await pause(train, 50);
+      else await pause(train, prefs.ramp ? Math.max(50, PACE - (performance.now() - now)) : 50);
     } catch (e) {
       if (++errors >= 5) { count('send failed ' + e.name); note('command not sent', train, e.name); say(T('sendFailed', { name: train.name })); break; }
       await pause(train, 150);

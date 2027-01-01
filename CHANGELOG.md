@@ -2,8 +2,9 @@
 
 ## 1.12.6 – not released
 
+- **Trains start and brake with fewer commands**, about four a second instead of ten. On real trains 60337 the hub went silent only during gradual changes of speed, and never when the speed changed at once. The steps are a little bigger, the time from 0 to full speed is the same
 - **A train that stopped answering returns in about seven seconds instead of half a minute** when the phone keeps its old connection. Logs from real trains showed that every further attempt held that connection, so the app now gives up the first one sooner and then only listens until the phone lets go
-- The connection log also says how trains start and brake, and when you change it
+- The connection log also says how trains start and brake, also at every silent hub, and when you change it
 
 ## 1.12.5 – 2027-01-01
 

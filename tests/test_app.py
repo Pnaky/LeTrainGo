@@ -66,7 +66,7 @@ def test_speed_changes_smoothly_and_stop_is_immediate(start):
     page.locator('input[type=range]').fill('60')
     page.wait_for_function("fake.log.some(x => x.power === 60)")
     ramp = powers(page, 1)
-    assert max(b - a for a, b in zip([0] + ramp, ramp)) <= 13
+    assert max(b - a for a, b in zip([0] + ramp, ramp)) <= 18 and 4 <= len(ramp) <= 6  # real hubs went silent when there were ten steps a second
     page.click('.halt')
     page.wait_for_timeout(1300)
     assert powers(page, 1)[-2:] == [60, 0]  # no braking with the motor unless switched on

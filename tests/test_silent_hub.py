@@ -323,7 +323,7 @@ def test_diary_says_what_happened_without_names(start):
     whats = [x.split(';')[2] for x in text.split('time;train;what;detail\n')[1].splitlines()]
     order = ['opened', 'connected', 'NO ANSWER', 'disconnected', 'connected', 'back', 'hidden', 'opened']
     assert [x for x in whats if x in order][:8] == order  # it may connect again meanwhile
-    assert re.search(r'NO ANSWER;command 81 00, speed 40, wanted 0, messages from the hub 0 since then and \d+ before, last \d+\.\d s ago$', text, re.M)
+    assert re.search(r'NO ANSWER;command 81 00, speed 40, wanted 0, start and braking 60, messages from the hub 0 since then and \d+ before, last \d+\.\d s ago$', text, re.M)
     assert text.count('firmware;1.7.37.1510') == 1 or 'firmware 1.7.37.1510' in text
     assert re.search(r'disconnected;MOVING, connected \d+ s, commands \d+, answer \d+ ms, longest \d+ ms, signal -55 dBm, battery 77 %$', text, re.M)
     assert 'Tajn' not in text and '01:02:03' not in text and 'device-' not in text
