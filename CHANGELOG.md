@@ -1,5 +1,9 @@
 # Changelog
 
+## Website – 2027-01-01, switches
+
+- New article in English and Czech: how to throw LEGO switches from a phone with the box by Trixbrix, and how the idea from a forum got into the app in 18 hours
+
 ## 1.12.3 – 2027-01-01
 
 - When a train that stopped answering does not connect again, the app says what to do: turn its hub off and on, then open the app again

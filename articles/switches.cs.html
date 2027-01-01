@@ -1,0 +1,54 @@
+<p><strong>Krabička Trixbrix přehodí LEGO výhybku sama a v Le Train Go na to stačí klepnout na její obrázek. Nápad přišel na Silvestra večer z fóra a druhý den odpoledne byla funkce venku. Tady je návod, jak výhybky připojit, a proč se neovládají posuvníkem jako vlak.</strong></p>
+<h2>Co k tomu potřebujete</h2>
+<p>Motorovou krabičku <a href="https://trixbrix.eu/en/p/automation/parts/switch-controller-for-original-lego-switches/11215-switch-controller-for-original-lego-switches">Switch Controller od Trixbrix</a>, na každou výhybku jednu. Podle výrobce pasuje na běžné výhybky LEGO® R40, má vlastní baterii na nabíjení a funguje i s oficiálním ovladačem a aplikací. Na začátku ledna 2027 stála 34&nbsp;€. S výrobcem nemáme nic společného, o krabičce víme od člověka, který ji používá.</p>
+<h2>Jak výhybku připojit</h2>
+<ol>
+<li>Nasaďte krabičku na výhybku místo žluté páčky a zapněte ji.</li>
+<li>Otevřete <a href="/play/">letraingo.app/play</a> v Chromu na telefonu s Androidem nebo na počítači, klepněte na <b>Připojit vlak</b> a vyberte krabičku ze seznamu. Hlásí se stejně jako hub ve vlaku.</li>
+<li>Aplikace se zeptá, co je to za vlak. Skoro na konci seznamu je <b>Výhybka Trixbrix</b>.</li>
+<li>Vyberte ze čtyř obrázků ten, který odpovídá kolejím: levá, nebo pravá, a jak leží. Přidejte jméno a barvu.</li>
+<li>Klepněte na obrázek výhybky. Poprvé ji to má nastavit <b>rovně</b>. Když místo toho přehodí do odbočky, zapněte v úpravách <b>Prohodit strany</b>.</li>
+</ol>
+<figure><img alt="Tři telefony: karta se třemi výhybkami pod vlaky, úprava výhybky a depo s vlaky a výhybkami ve dvou oddílech" src="/story/switches-cs.webp" width="1600" height="954" loading="lazy"><figcaption>Výhybky pod vlaky, úprava jedné z nich a depo. Vlaky i výhybky jsou simulované.</figcaption></figure>
+<h2>Jak se ovládají</h2>
+<ul>
+<li>Všechny výhybky jsou na jedné kartě pod vlaky. Klepnutí na obrázek výhybku přehodí a barevná čára ukáže, kudy vlak pojede.</li>
+<li><b>Zastavit vše</b> zastaví vlaky, výhybky zůstanou, jak jsou. Nechá je být i dětský režim a konec hraní.</li>
+<li>Krabička neumí říct, jak výhybka právě leží. Po připojení proto aplikace polohu neukazuje, dokud poprvé neklepnete.</li>
+<li>Když přehodíte výhybku rukou, aplikace se to nedozví.</li>
+</ul>
+<h2>Proč nestačil posuvník</h2>
+<p>Krabička se k telefonu hlásí jako hub s motorem, takže ji aplikace nejdřív brala jako další vlak. Šlo to i tak: posuvníkem na jednu stranu se výhybka přehodila tam, na druhou zpátky. Jenže až po sekundě nebo dvou.</p>
+<p>Zdržovala to naše vlastní aplikace. Vlak rozjíždí plynule, aby sebou necukl, a výhybka čekala, až výkon dost naroste. S okamžitým rozjezdem v nastavení zpoždění zmizelo. Výhybka proto teď dostane plný výkon hned na první klepnutí, ať máte rozjezd nastavený jakkoli.</p>
+<h2>Od příspěvku na fóru k aplikaci za 18 hodin</h2>
+<div class="scroll"><table>
+<thead><tr><th>Kdy</th><th>Co se stalo</th></tr></thead>
+<tbody>
+<tr><td>31.&nbsp;12. 19:55</td><td>Uživatel fóra Kostky.org píše, že si aplikací rozhýbal i dvě výhybky. Vůbec mě to nenapadlo.</td></tr>
+<tr><td>1.&nbsp;1. 1:42</td><td>Posílám na fórum maketu, na které se dá klepat. Má dvě varianty: každá výhybka na své kartě, nebo všechny na jedné.</td></tr>
+<tr><td>10:57</td><td>Vyhrává jedna společná karta.</td></tr>
+<tr><td>13:36</td><td>Vychází verze 1.12.0.</td></tr>
+<tr><td>14:22</td><td>Výhybky v aplikaci fungují i na skutečné krabičce. A šly by uklidit do depa?</td></tr>
+<tr><td>15:49</td><td>Vychází verze 1.12.1 s depem.</td></tr>
+</tbody></table></div>
+<p>Celé to vzniklo se simulovanou krabičkou, se skutečnou to vyzkoušel až člověk z fóra. Bez něj by ta funkce nebyla, nebo bych nevěděl, jestli funguje.</p>
+<h2>Výhybky v depu</h2>
+<p>Když máte cestu postavenou a přehazovat nechcete, pošlete výhybky do <a href="/cs/blog/osm-vlaku/">depa</a>, jednu nebo všechny najednou. Karta z obrazovky zmizí, krabička se odpojí a koleje zůstanou ležet, jak byly. Vlaky a výhybky tam mají každé svůj oddíl, aby se nepletly.</p>
+<h2>Pro programátory: co se do krabičky posílá</h2>
+<p>Stejná zpráva jako pro motor vlaku, podrobně je v článku <a href="/cs/blog/lego-vlak-bluetooth/">o řízení vlaku přes Bluetooth</a>. Hodnoty jsou šestnáctkově a bez úvodní délky a nuly.</p>
+<div class="scroll"><table>
+<thead><tr><th>Zpráva</th><th>Význam</th></tr></thead>
+<tbody>
+<tr><td><code>81 00 11 51 00 64</code></td><td>výkon 100: na jednu stranu</td></tr>
+<tr><td><code>81 00 11 51 00 9c</code></td><td>výkon −100: na druhou stranu</td></tr>
+</tbody></table></div>
+<p>Povel k zastavení výhybku nepřehodí, takže ho aplikace neposílá.</p>
+<h2>Co je dobré vědět</h2>
+<ul>
+<li>Výhybek může být nejvýš šest, i s těmi v depu.</li>
+<li>Každá připojená krabička zabere jedno spojení Bluetooth, jako by to byl vlak. Kolik jich telefon zvládne, popisuje článek <a href="/cs/blog/osm-vlaku/">o osmi vlacích</a>.</li>
+<li>Ve <a href="/cs/blog/vlaky-z-vice-telefonu/">společné hře</a> přehazuje výhybky jen telefon, ke kterému jsou připojené.</li>
+<li>S iPhonem* jsme krabičku ještě nezkoušeli. <small>* S <a href="/cs/#ios">doplňkem beacio</a>.</small></li>
+<li>Na skutečných kolejích je zatím vyzkoušená jen tahle krabička od Trixbrix.</li>
+</ul>
+<p>Máte výhybky na motor? <a href="/play/">Vyzkoušejte je</a> a <a href="https://github.com/Pnaky/LeTrainGo/issues">napište mi</a>, jestli obrázek v aplikaci odpovídá vašim kolejím.</p>

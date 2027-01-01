@@ -1,0 +1,54 @@
+<p><strong>A box by Trixbrix throws a LEGO switch for you, and in Le Train Go a tap on its picture is enough. The idea came from a forum on New Year’s Eve and the feature was out the next afternoon. Here is how to connect your switches, and why a slider made for trains did not suit them.</strong></p>
+<h2>What you need</h2>
+<p>The motorized <a href="https://trixbrix.eu/en/p/automation/parts/switch-controller-for-original-lego-switches/11215-switch-controller-for-original-lego-switches">Switch Controller by Trixbrix</a>, one for each switch. According to the maker it fits standard LEGO® R40 switches, has its own rechargeable battery and also works with the official remote and app. At the start of January 2027 it cost €34. We have no ties to the maker, we know about the box from somebody who uses it.</p>
+<h2>How to connect a switch</h2>
+<ol>
+<li>Put the box on the switch in place of the yellow lever and turn it on.</li>
+<li>Open <a href="/play/">letraingo.app/play</a> in Chrome on an Android phone or a computer, tap <b>Connect a train</b> and choose the box in the list. It shows up just like the hub of a train.</li>
+<li>The app asks which train it is. Almost at the end of the list there is <b>Trixbrix switch</b>.</li>
+<li>Of the four pictures, choose the one that matches your track: left or right, and which way it lies. Add a name and a color.</li>
+<li>Tap the picture of the switch. The first tap should set it <b>straight</b>. If it goes to the branch instead, turn on <b>Swap sides</b> where you edit the switch.</li>
+</ol>
+<figure><img alt="Three phones: a card with three switches under the trains, editing a switch, and the depot with trains and switches in two sections" src="/story/switches-en.webp" width="1600" height="954" loading="lazy"><figcaption>Switches under the trains, editing one of them, and the depot. The trains and the switches are simulated.</figcaption></figure>
+<h2>How they work</h2>
+<ul>
+<li>All the switches are on one card under the trains. A tap on a picture throws the switch and the colored line shows where the train will go.</li>
+<li><b>Stop all</b> stops the trains and leaves the switches as they are. So do the child mode and the end of play.</li>
+<li>The box cannot tell how the switch lies. After connecting, the app shows no position until your first tap.</li>
+<li>When you throw a switch by hand, the app does not know about it.</li>
+</ul>
+<h2>Why a slider was not enough</h2>
+<p>To a phone the box looks like a hub with a motor, so at first the app took it for another train. Even that worked: the slider to one side threw the switch there, to the other side back. But it took a second or two.</p>
+<p>The delay came from our own app. It starts a train gently so that it does not jerk, and the switch had to wait for enough power. With an instant start in the settings, the delay was gone. So now a switch gets full power with the first tap, however you have set the start of your trains.</p>
+<h2>From a forum post to the app in 18 hours</h2>
+<div class="scroll"><table>
+<thead><tr><th>When</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>Dec&nbsp;31, 19:55</td><td>A user of the Czech forum Kostky.org writes that they got two switches moving with the app. It had never occurred to me.</td></tr>
+<tr><td>Jan&nbsp;1, 1:42</td><td>I post a mock-up you can tap. It has two versions: each switch on a card of its own, or all on one.</td></tr>
+<tr><td>10:57</td><td>The single card wins.</td></tr>
+<tr><td>13:36</td><td>Version 1.12.0 is out.</td></tr>
+<tr><td>14:22</td><td>The switches in the app work on a real box too. And could they be put away in the depot?</td></tr>
+<tr><td>15:49</td><td>Version 1.12.1 is out, with the depot.</td></tr>
+</tbody></table></div>
+<p>All of this was made with a simulated box, and the person from the forum was the first to try it with a real one. Without them the feature would not be here, or I would not know whether it works.</p>
+<h2>Switches in the depot</h2>
+<p>When your route is set and you do not want to throw anything, send the switches to the <a href="/blog/eight-trains/">depot</a>, one or all at once. The card leaves the screen, the box disconnects and the track stays as it lies. Trains and switches have a section each there, so they do not get mixed up.</p>
+<h2>For programmers: what the box gets</h2>
+<p>The same message as the motor of a train, explained in the article <a href="/blog/lego-train-bluetooth/">about driving a train over Bluetooth</a>. The values are hexadecimal, without the length and the zero at the start.</p>
+<div class="scroll"><table>
+<thead><tr><th>Message</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>81 00 11 51 00 64</code></td><td>power 100: to one side</td></tr>
+<tr><td><code>81 00 11 51 00 9c</code></td><td>power −100: to the other side</td></tr>
+</tbody></table></div>
+<p>A stop command does not throw the switch, so the app never sends one.</p>
+<h2>Good to know</h2>
+<ul>
+<li>There can be up to six switches, including those in the depot.</li>
+<li>Every connected box takes one Bluetooth connection, as if it were a train. How many a phone can manage is in the article <a href="/blog/eight-trains/">about eight trains</a>.</li>
+<li>In a <a href="/blog/trains-from-several-phones/">game on several phones</a>, only the phone connected to the boxes throws the switches.</li>
+<li>We have not tried the box with an iPhone* yet. <small>* With the <a href="/#ios">beacio add-on</a>.</small></li>
+<li>This box by Trixbrix is the only one tried on real tracks so far.</li>
+</ul>
+<p>Do you have motorized switches? <a href="/play/">Try them</a> and <a href="https://github.com/Pnaky/LeTrainGo/issues">tell me</a> if the picture in the app matches your track.</p>

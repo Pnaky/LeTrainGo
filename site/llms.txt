@@ -36,6 +36,7 @@ Key facts:
 - [Blog](https://letraingo.app/blog/): all the guides and articles, in Czech at https://letraingo.app/cs/blog/
 - [How it was made](https://letraingo.app/blog/story/): from a sketch to a moving train in a quarter of an hour, what passed in simulation but failed at home, the website, and what the AI did
 - [17 versions in three days](https://letraingo.app/blog/version-by-version/): how long each feature took from idea to release, whose idea it was and what was thrown away
+- [How to throw LEGO train switches from a phone](https://letraingo.app/blog/lego-train-switches/): connecting the Trixbrix Switch Controller, the card with switches, the depot, its two Bluetooth messages
 - [What the app counts](https://letraingo.app/blog/what-the-app-counts/): why it asks to send a summary after a play, what is in it, three days of numbers and how often connecting a train failed
 - [How to drive LEGO trains from several phones](https://letraingo.app/blog/trains-from-several-phones/): joining with a QR code from any phone including an iPhone, what a child, an adult and the main phone can do
 - [LEGO remote 88010](https://letraingo.app/blog/lego-remote-88010/): connecting it to the app, one remote for all trains, its Bluetooth messages

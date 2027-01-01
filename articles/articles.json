@@ -81,6 +81,23 @@
       "card": "Jak dlouho trvala každá funkce od nápadu po vydání, kdo s ní přišel a co jsem zase zahodil."
     }
   },
+  "switches": {
+    "file": "switches",
+    "group": "making",
+    "date": "2027-01-01",
+    "en": {
+      "path": "lego-train-switches/",
+      "title": "How to throw LEGO train switches from your phone",
+      "description": "Connect the Trixbrix Switch Controller to the free web app Le Train Go and throw LEGO® train switches with a tap. Step by step, with what it can't do.",
+      "card": "A tap on a picture and the track goes the other way. How to connect a Trixbrix box, and 18 hours from a forum post to the app."
+    },
+    "cs": {
+      "path": "lego-vyhybky/",
+      "title": "Jak přehazovat LEGO výhybky z mobilu",
+      "description": "Jak připojit krabičku Trixbrix k bezplatné aplikaci Le Train Go a přehazovat výhybky LEGO® klepnutím na obrázek. Návod krok za krokem a co zatím nejde.",
+      "card": "Klepnete na obrázek a vlak pojede jinudy. Jak připojit krabičku Trixbrix a jak to šlo za 18 hodin z fóra do aplikace."
+    }
+  },
   "counting": {
     "file": "counting",
     "group": "making",

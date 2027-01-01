@@ -51,6 +51,7 @@ nav{display:flex;gap:30px;margin-right:auto}nav a{color:#fff;font-weight:700;fon
 .story{background:#e6e8ee}.story img{inset:0;width:100%;height:100%;object-fit:contain}
 .bluetooth{background:var(--ink);color:#8d9aa8}.bluetooth div{inset:0;display:flex;flex-wrap:wrap;align-content:center;gap:0 1.7cqw;padding-inline:8%;font-size:6.7cqw;font-weight:800;font-variant-numeric:tabular-nums}.bluetooth i{font-style:normal;color:var(--yellow)}.bluetooth small{flex-basis:100%;margin-top:1cqw;font-size:max(15px,3.6cqw);color:#fff}
 .growth{background:#cfe6f7}.growth svg,.inside svg{inset:0;width:100%;height:100%}.growth text{font:900 italic 27px Figtree,sans-serif}
+.switches{background:#4caf50}.switches svg{inset:0;width:100%;height:100%}
 .phones{background:var(--blue)}.phones div{inset:0;display:flex;align-items:center;justify-content:center;gap:4%}.phones img{width:auto;height:86%;border:3px solid var(--ink);border-radius:2.4cqw}
 .handset{background:var(--yellow)}.handset img{width:76%;left:13%;top:50%;transform:translateY(-48%)}
 .inside{background:#5db5ec}.inside img{width:44%;right:4%;bottom:5%}
