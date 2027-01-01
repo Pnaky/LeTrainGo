@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.6 – not released
+
+- **A train that stopped answering returns in about seven seconds instead of half a minute** when the phone keeps its old connection. Logs from real trains showed that every further attempt held that connection, so the app now gives up the first one sooner and then only listens until the phone lets go
+- The connection log also says how trains start and brake, and when you change it
+
 ## 1.12.5 – 2027-01-01
 
 - **A train that stopped answering is back sooner** when the first attempt to connect it gets stuck. The app listens for its hub from the first moment, connects it as soon as the phone hears it, and gives up a stuck attempt after about three seconds instead of eight

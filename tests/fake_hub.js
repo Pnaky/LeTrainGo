@@ -14,10 +14,12 @@
 // delay = how long an answer takes, ms.
 // jam: { 1: 2 } = the next two connections to hub 1 get stuck while the phone looks for its service, and the hub still announces itself.
 // deaf: [1] = the phone does not hear hub 1.
+// cling: { 1: 4100 } = the phone lets the connection of hub 1 go only so many ms after it was last used. Until then it does not hear the hub and every
+// attempt to connect gets stuck on the old connection and prolongs it.
 (() => {
   const REMEMBER = __REMEMBER__;
   const store = (key, value) => value === undefined ? JSON.parse(localStorage.getItem('fake-' + key) || 'null') : localStorage.setItem('fake-' + key, JSON.stringify(value));
-  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, bare: [], young: [], unpaired: [], moves: '', mute: false, hush: [], jam: {}, deaf: [], delay: 4, volume: 50, engine: 0, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {}, start: {} };
+  const fake = window.fake = { on: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 7: true, 8: true, 9: true }, log: [], pick: null, stall: null, motor: 2, twin: [], duplo: {}, bare: [], young: [], unpaired: [], moves: '', mute: false, hush: [], jam: {}, deaf: [], cling: {}, delay: 4, volume: 50, engine: 0, silent: [], late: false, devices: {}, names: store('names') || {}, emit: {}, start: {} };
   fake.signal = (n, dBm) => fake.emit[n]([6, 0, 1, 5, 6, dBm & 255]);
   fake.button = (n) => { fake.emit[n]([4, 0, 2, 0x30]); fake.on[n] = false; setTimeout(() => fake.devices[n].gatt.disconnect(), 50); };
   fake.wheels = (n, speed) => fake.emit[n]([6, 0, 0x45, 0x13, speed & 255, speed >> 8 & 255]);
@@ -56,8 +58,9 @@
     const emit = (bytes) => channel.oncharacteristicvaluechanged && channel.oncharacteristicvaluechanged({ target: { value: new DataView(new Uint8Array(bytes).buffer) } });
     fake.emit[n] = emit;
     fake.start[n] = young;
-    let stuck = null;
-    const drop = () => { if (stuck) { stuck(); stuck = null; } if (!up) return; up = false; power = 0; clearInterval(timer); if (d.ongattserverdisconnected) d.ongattserverdisconnected(); d.dispatchEvent(new Event('gattserverdisconnected')); };
+    let stuck = null, free = 0;
+    const clings = () => performance.now() < free;
+    const drop = () => { if (stuck || up) free = performance.now() + (fake.cling[n] || 0); if (stuck) { stuck(); stuck = null; } if (!up) return; up = false; power = 0; clearInterval(timer); if (d.ongattserverdisconnected) d.ongattserverdisconnected(); d.dispatchEvent(new Event('gattserverdisconnected')); };
     channel.writeValueWithResponse = async (data) => {
       if (!up) throw new Error('disconnected');
       const m = [...data];
@@ -101,12 +104,12 @@
     d.id = 'device-' + n;
     d.gatt = {
       get connected() { return up; },
-      connect: async () => { await new Promise((r) => setTimeout(r, 10)); if (!fake.on[n]) throw new Error('out of range'); if (fake.jam[n] > 0) { fake.jam[n]--; return { getPrimaryService: () => new Promise((r, reject) => { stuck = () => reject(new DOMException('GATT Server is disconnected.', 'NetworkError')); }) }; } up = true; fake.hush = fake.hush.filter((x) => x !== n); return { getPrimaryService: async () => ({ getCharacteristic: async () => channel }) }; },
+      connect: async () => { await new Promise((r) => setTimeout(r, 10)); if (!fake.on[n]) throw new Error('out of range'); if (clings() || fake.jam[n] > 0) { fake.jam[n]--; free = Infinity; return { getPrimaryService: () => new Promise((r, reject) => { stuck = () => reject(new DOMException('GATT Server is disconnected.', 'NetworkError')); }) }; } up = true; fake.hush = fake.hush.filter((x) => x !== n); return { getPrimaryService: async () => ({ getCharacteristic: async () => channel }) }; },
       disconnect: drop
     };
     d.forget = async () => store('known', (store('known') || []).filter((x) => x !== n));
     if (REMEMBER) d.watchAdvertisements = async ({ signal }) => {
-      const t = setInterval(() => { if (fake.on[n] && !up && !fake.deaf.includes(n)) d.dispatchEvent(Object.assign(new Event('advertisementreceived'), { rssi: -61 })); }, 100);
+      const t = setInterval(() => { if (fake.on[n] && !up && !clings() && !fake.deaf.includes(n)) d.dispatchEvent(Object.assign(new Event('advertisementreceived'), { rssi: -61 })); }, 100);
       signal.addEventListener('abort', () => clearInterval(t));
     };
     return fake.devices[n] = d;

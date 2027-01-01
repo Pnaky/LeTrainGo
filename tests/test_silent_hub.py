@@ -429,6 +429,33 @@ def returned(page):
     return float(re.search(r'after (\d+\.\d) s', row).group(1))
 
 
+def test_phone_gets_time_to_let_the_old_connection_go(start):
+    """As in the logs from real trains: the hub was heard 4.1 seconds after the last attempt, so attempts in a row kept the train away for 18 to 53 seconds."""
+    page = start(trains=1, remember=True)
+    drive(page)
+    page.evaluate('fake.cling[1] = 4100')
+    silence(page)
+    page.locator('input[type=range]').fill('60')
+    assert 6.5 <= returned(page) < 8.5
+    assert re.search(r'tried 1x: NetworkError GATT Server is disconnected\., service, 25\d\d ms, heard 1x', diary(page, 'connected')[-1])
+
+
+def test_connecting_by_hand_waits_until_the_phone_lets_go(start):
+    page = start(trains=1, remember=True)
+    page.evaluate("trains[0].stale = performance.now(); fake.cling[1] = 1500; fake.devices[1].gatt.disconnect()")
+    page.wait_for_function('!trains[0].connected')
+    page.evaluate('void connectTrain(trains[0])')
+    page.wait_for_function('trains[0].live', timeout=6500)
+    assert page.evaluate('trains[0].used') and diary(page, 'connecting failed') == []
+
+
+def test_log_says_how_trains_start(start):
+    page = start(trains=1, remember=True)
+    assert '\nstart and braking: 60\n' in page.evaluate('diaryText()')
+    page.evaluate("() => { const s = document.querySelector('#settings select[data-pref=ramp]'); s.value = 2; s.dispatchEvent(new Event('change')); }")
+    assert diary(page, 'start and braking')[0].endswith(';;start and braking;at once') and '\nstart and braking: at once\n' in page.evaluate('diaryText()')
+
+
 def test_train_heard_again_does_not_wait_for_a_stuck_attempt(start):
     """The phone may take the old connection for a new one and then looks for the service until the attempt is cancelled."""
     page = start(trains=1, remember=True)
@@ -448,7 +475,7 @@ def test_stuck_attempt_is_cancelled_even_when_the_hub_is_not_heard(start, rememb
     page.evaluate('fake.jam[1] = 1; fake.deaf = [1]')
     silence(page)
     page.locator('input[type=range]').fill('60')
-    assert 4.9 <= returned(page) < 6.5
+    assert 8.7 <= returned(page) < 10.8
     assert page.evaluate('[trains[0].live, trains[0].watch, auto]') == [True, None, None]
 
 

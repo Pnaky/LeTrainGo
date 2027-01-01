@@ -1095,7 +1095,7 @@ try { showTheme(JSON.parse(localStorage.getItem('vlaky-settings')).theme); } cat
 <footer><button type="button" id="stop" data-t="stopAll"></button></footer>
 <script>
 'use strict';
-const VERSION = '1.12.5'; // bump on every release: running apps compare it with the server and offer an update
+const VERSION = '1.12.6'; // bump on every release: running apps compare it with the server and offer an update
 const APP = 'Le Train Go';
 
 /* ---------- Constants ---------- */
@@ -1142,8 +1142,8 @@ const HUB_NAME = 14; // the longest name a hub can hold
 const BRIEF = 5000; // ms, a connection that drops sooner has not really begun
 const PATIENCE = 60000; // ms, for how long the app itself connects a train that keeps dropping out or has just been lost
 const HUNG = 2500; // ms, a hub answers a command in tens of them. Android itself gives up only after 30 seconds.
-const STALE = 2500; // ms, a hub that is heard again this long after the app began to connect it is not connected, only the phone thinks so
-const RETURN = 4000; // ms, an attempt to connect a lost train again. One that works takes about a second.
+const RETURN = 2500; // ms, an attempt to connect a lost train again. One that works takes about a second.
+const LET_GO = 6000; // ms. An attempt that got stuck holds the old connection. In the logs from real trains the phone let it go and heard the hub 4.1 seconds after the last one.
 const SLOW = 700; // ms, an answer that late goes to the diary
 const DIARY_ROWS = 400;
 const ALERTS = { 1: 'low voltage', 2: 'high current', 4: 'too much power' }; // what a hub warns of when asked to, see Hub Alerts in the protocol of LEGO
@@ -1585,7 +1585,9 @@ function tally(t) {
     (calls ? ', heard ' + calls.n + 'x, last ' + (calls.power ?? '?') + ' dBm ' + ago(calls.at) : t.watch ? ', not heard' : '') +
     (t.watch && !['yes', 'unsupported'].includes(t.scan) ? ', listening failed: ' + String(t.scan).replace(/;/g, ' ') : '');
 }
+const clinging = (t) => !!t.stale && performance.now() - t.stale < LET_GO; // the phone may still hold its old connection
 function hear(train, power) {
+  train.stale = 0;
   train.calls = { n: (train.calls?.n || 0) + 1, at: performance.now(), power };
   if (train.calls.n === 1 && lately(train)) note('heard', train, (power ?? '?') + ' dBm, ' + ((Date.now() - train.missed) / 1000).toFixed(1) + ' s after it was lost');
 }
@@ -1607,7 +1609,7 @@ function hang(train, bytes, words) {
   train.device.gatt.disconnect();
 }
 // The train may still be running, so the app does not wait for the hub to be heard and other trains wait. It listens meanwhile, because Chrome
-// may refuse a hub until it hears it, and the announcement also tells that an attempt got stuck on the old connection.
+// may refuse a hub until it hears it. After an attempt that got stuck on the old connection it only listens, another one would hold it longer.
 async function comeBack(train, moved) {
   if (train.returning) return; // it dropped out again before it was ready, the loop below goes on
   const since = performance.now(), { hung } = train;
@@ -1617,7 +1619,7 @@ async function comeBack(train, moved) {
     if (auto && !auto.hung && (train.hung || !auto.returning)) auto.device.gatt.disconnect(); // a silent one goes first, it may be running
     waitFor(train);
     await new Promise((r) => setTimeout(r, i ? 700 : 300));
-    while (auto === train) await new Promise((r) => setTimeout(r, 50)); // it was heard, so it is already being connected
+    while (auto === train || (clinging(train) && performance.now() - since < 15000)) await new Promise((r) => setTimeout(r, 50)); // when it is heard, it is connected from there
     if (train.live) break;
     if (connecting || auto) attempted(train, 'waited for ' + (connecting ? 'connecting by hand' : who(auto)), 0);
     await autoConnect(train);
@@ -1947,7 +1949,7 @@ async function diaryText() {
   let phone = null; // Chrome says a made-up model of the phone in userAgent
   try { phone = await navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']); } catch (e) {}
   const now = devices().filter((t) => !t.pad).map((t) => who(t) + ': ' + (t.connected ? 'connected' : 'not connected') + ', ' + state(t) + (t.firmware ? ', firmware ' + t.firmware : '') + (t.connected ? '' : tally(t)));
-  return [APP + ' ' + VERSION + ', connection log', 'phone: ' + (phone ? [phone.model, phone.platform, phone.platformVersion].filter(Boolean).join(' ') + ', ' : '') + navigator.userAgent,
+  return [APP + ' ' + VERSION + ', connection log', 'phone: ' + (phone ? [phone.model, phone.platform, phone.platformVersion].filter(Boolean).join(' ') + ', ' : '') + navigator.userAgent, 'start and braking: ' + (prefs.ramp || 'at once'),
     ...now, '', 'time;train;what;detail', ...diary].join('\n');
 }
 const shareDiary = async () => sendText(await diaryText(), 'le-train-go-connection-log.txt', T('diaryTitle'));
@@ -2502,7 +2504,7 @@ async function waitFor(train) {
   Object.assign(train, { watch, heard: 0, tries: 0, since: Date.now(), lastTry: Date.now(), scan: 'yes', error: '' });
   render(train);
   if (!device.watchAdvertisements) { train.scan = 'unsupported'; return; }
-  device.addEventListener('advertisementreceived', (e) => { train.heard++; hear(train, e.rssi); if (auto === train && train.returning && !train.connected && performance.now() - train.began > STALE) device.gatt.disconnect(); else autoConnect(train); }, { signal: watch.signal });
+  device.addEventListener('advertisementreceived', (e) => { train.heard++; hear(train, e.rssi); autoConnect(train); }, { signal: watch.signal });
   try { await device.watchAdvertisements({ signal: watch.signal }); }
   catch (e) { if (train.watch === watch) train.scan = e.name + ' ' + e.message; }
 }
@@ -2516,7 +2518,7 @@ function retry() {
   if (quiet && auto && auto.blind && !auto.connected && !lately(auto)) { auto.blind = false; auto.device.gatt.disconnect(); return; }
   if (document.hidden || connecting || auto) return;
   const gap = (t) => Date.now() - t.since < 60000 ? 3000 : 15000;
-  const next = devices().filter((t) => !t.pad && t.watch && !t.connected && !t.returning && (!quiet || lately(t)) && Date.now() - t.lastTry > gap(t)).sort((x, y) => x.lastTry - y.lastTry)[0];
+  const next = devices().filter((t) => !t.pad && t.watch && !t.connected && !t.returning && !clinging(t) && (!quiet || lately(t)) && Date.now() - t.lastTry > gap(t)).sort((x, y) => x.lastTry - y.lastTry)[0];
   if (next) { next.blind = true; autoConnect(next).finally(() => { next.blind = false; }); }
 }
 
@@ -2525,12 +2527,12 @@ async function autoConnect(train) {
   if (connecting || auto || train.connected || !train.device || !devices().includes(train)) return;
   auto = train;
   train.tries++;
-  const since = train.began = performance.now(), cancel = () => train.device.gatt.disconnect(); // a hanging attempt
-  let timer = setTimeout(() => { if (train.returning && train.connected) timer = setTimeout(cancel, RETURN); else cancel(); }, train.returning ? RETURN : 8000);
+  const short = train.returning || train.stale, since = performance.now(), cancel = () => train.device.gatt.disconnect(); // a hanging attempt
+  let timer = setTimeout(() => { if (short && train.connected) timer = setTimeout(cancel, RETURN); else cancel(); }, short ? RETURN : 8000);
   try {
     await open(train);
     if (devices().includes(train)) await ready(train); else { train.connected = false; train.device.gatt.disconnect(); } // it left for the depot meanwhile
-  } catch (e) { train.connected = false; train.error = e.name + ' ' + e.message; attempted(train, reason(e), Math.round(performance.now() - since)); }
+  } catch (e) { train.connected = false; train.error = e.name + ' ' + e.message; attempted(train, reason(e), Math.round(performance.now() - since)); if (step === 'service') train.stale = performance.now(); }
   finally { clearTimeout(timer); train.lastTry = Date.now(); auto = null; render(train); }
 }
 
@@ -2551,8 +2553,9 @@ async function connectTrain(train) {
   const failed = (e) => { count('connect failed ' + e.name + ' ' + step + ' ' + others); note('connecting failed', train, reason(e) + ', trains ' + others + ', ' + Math.round(performance.now() - since) + ' ms' + (train ? tally(train) : '') + looking()); };
   say(T('connectingMsg'), true);
   try {
-    if (auto) auto.device.gatt.disconnect(); // connecting by hand has priority
+    if (auto) { if (step === 'service') auto.stale = performance.now(); auto.device.gatt.disconnect(); } // connecting by hand has priority
     if (train && train.device && train.used) { // it dropped out during play: try without the device list
+      while (clinging(train)) await new Promise((r) => setTimeout(r, 50));
       try { await open(train); await ready(train); say(''); if (train.fresh) setUp(train); }
       catch (e) { train.used = false; train.connected = false; train.device.gatt.disconnect(); failed(e); say(T('again')); }
     } else {
@@ -4430,6 +4433,7 @@ function drawSettings() {
 for (const select of document.querySelectorAll('#settings select')) {
   select.addEventListener('change', () => {
     prefs[select.dataset.pref] = PREF_OPTIONS[select.dataset.pref][select.value];
+    if (select.dataset.pref === 'ramp') note('start and braking', null, prefs.ramp || 'at once');
     applyPrefs();
   });
 }
