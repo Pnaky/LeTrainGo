@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.2 – not released
+## 1.12.2 – 2027-01-01
 
 - The summary for development, sent only with consent, also counts how many switches were connected and how many times they were thrown. The texts about data say so
 
