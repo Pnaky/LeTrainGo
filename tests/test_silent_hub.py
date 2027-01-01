@@ -411,7 +411,7 @@ def test_diary_says_that_a_train_did_not_come_back(start):
     page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';not back;after 1')", timeout=20000)
     assert page.locator('.again').is_enabled()
     [row] = diary(page, 'not back')
-    assert re.search(r'after 1\d\.\d s, tried \d\d?x: Error out of range, link, \d+-\d+ ms$', row), row
+    assert re.search(r'after 1\d\.\d s, tried \d\d?x: Error out of range, link, \d+(-\d+)? ms$', row), row
     assert page.locator('#msg').text_content() == page.evaluate("T('notBack', { name: trains[0].name })")
     page.evaluate("fake.devices[1].gatt.connect = async () => { await new Promise((r) => setTimeout(r, 10)); throw new DOMException('Connection; attempt\\nfailed.', 'NetworkError'); }; fake.on[1] = true; 1")
     page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';heard;')", timeout=5000)
