@@ -80,7 +80,7 @@ def test_summary_of_a_play(start, site):
     page.wait_for_timeout(300)
     page.click('.lamp >> nth=0')
     drive(page)
-    page.evaluate('trains[0].device.gatt.disconnect()')  # out of range while moving
+    page.evaluate('fake.gone(trains[0])')  # out of range while moving
     drive(page, '20', train=1)
     page.evaluate(HIDE)
     [sent] = received(page, site)

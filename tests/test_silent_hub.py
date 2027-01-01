@@ -152,6 +152,152 @@ def test_hub_that_is_turning_off_may_stay_silent(start):
     assert diary(page, 'NO ANSWER') == []
 
 
+# --- dropping out again and again ---
+
+def faint(page, times, n=1, after=300):
+    """The hub drops out soon after it connects, as a real one did after it had stopped answering."""
+    page.evaluate("""([n, times, after]) => { const { gatt } = fake.devices[n], connect = gatt.connect;
+        window.faints = 0;
+        gatt.connect = async () => { const server = await connect(); if (++faints <= times) setTimeout(() => gatt.disconnect(), after); return server; }; }""", [n, times, after])
+
+
+def test_hub_that_keeps_dropping_out_is_connected_without_a_tap(start):
+    for remember in (True, False):
+        page = start(trains=1, remember=remember)
+        drive(page)
+        faint(page, 4)
+        silence(page)
+        page.locator('input[type=range]').fill('60')
+        page.wait_for_function('trains[0].hung')
+        page.wait_for_function('faints === 5 && trains[0].live && trains[0].sent === 0', timeout=12000)
+        page.wait_for_timeout(600)
+        assert page.evaluate('trains[0].live && !trains[0].returning') and page.evaluate(POWER, 1) == 0
+        assert all(';automatic' in x for x in diary(page, 'connected;')[1:])
+        drive(page, '30')
+
+
+def test_warning_stays_until_the_stop_gets_through(start):
+    page = start(trains=1, remember=True)
+    page.evaluate('setHelp(true)')
+    drive(page)
+    page.evaluate("""() => { const { gatt } = fake.devices[1], connect = gatt.connect; let first = true;  // connects, but no command gets to the motor
+        gatt.connect = async () => { const server = await connect(); if (first) { first = false; fake.motor = 99; setTimeout(() => { fake.motor = 2; fake.on[1] = false; gatt.disconnect(); }, 400); } return server; }; }""")
+    silence(page)
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function('!fake.on[1]', timeout=6000)
+    page.wait_for_timeout(300)
+    assert 'ztratil spojení' in page.inner_text('#far')
+    assert counts(page)['lost'] == 1  # still the same loss
+    page.evaluate('fake.on[1] = true')
+    page.wait_for_function('trains[0].live && trains[0].sent === 0', timeout=6000)
+    page.wait_for_selector('#far', state='hidden')
+
+
+def test_hub_that_never_holds_gets_a_rest(start):
+    page = start(trains=1, remember=True)
+    page.evaluate('Object.assign(trains[0], { trouble: performance.now() - PATIENCE }), 1')  # it has gone on for a minute
+    page.evaluate("trains[0].talk.since = performance.now(); fake.devices[1].gatt.disconnect()")
+    page.wait_for_timeout(1500)
+    assert page.evaluate('!trains[0].connected && !trains[0].returning') and page.locator('.again').is_enabled()
+    page.wait_for_function('trains[0].live', timeout=6000)  # heard after three seconds
+
+
+def test_button_does_not_get_under_the_finger_while_the_app_connects(start):
+    page = start(trains=1, remember=True)
+    drive(page)
+    silence(page)
+    page.evaluate('fake.on[1] = false')
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function('trains[0].returning')
+    assert page.locator('.again').is_visible() and page.locator('.again').is_disabled()
+    assert page.locator('.state').text_content() == 'připojuji…'
+    page.evaluate('fake.on[1] = true')
+    page.wait_for_function('trains[0].live', timeout=6000)
+    assert page.locator('.again').is_hidden()
+
+
+# --- looking for trains that are off ---
+
+ASLEEP = """() => {  // hub 2 is off, connecting to it takes until somebody cancels it
+    const { gatt } = fake.devices[2], drop = gatt.disconnect, connect = gatt.connect;
+    let cancel = null;
+    window.tried = 0;
+    fake.on[2] = false;
+    gatt.connect = () => fake.on[2] ? connect() : new Promise((r, reject) => { tried++; cancel = () => reject(new Error('cancelled')); });
+    gatt.disconnect = () => { if (cancel) cancel(); cancel = null; drop(); };
+}"""
+
+
+def test_trains_that_are_off_are_not_looked_for_during_a_ride(start):
+    page = start(trains=2, remember=True)
+    page.evaluate(ASLEEP)
+    page.evaluate('fake.button(2)')
+    page.wait_for_function('auto === trains[1]', timeout=15000)  # nothing runs yet
+    page.locator('input[type=range]').nth(0).fill('40')
+    page.wait_for_function('!auto', timeout=1500)  # the attempt ends when the other train sets off
+    page.evaluate('tried = 0, trains[1].lastTry = 0, 1')
+    page.wait_for_timeout(1500)
+    assert page.evaluate('tried') == 0
+    page.evaluate('fake.on[2] = true')  # turned on, so it is heard
+    page.wait_for_function('trains[1].live', timeout=3000)
+    assert page.evaluate('trains[0].sent') == 40
+
+
+def test_looking_goes_on_when_the_trains_stand(start):
+    page = start(trains=2, remember=True)
+    page.evaluate(ASLEEP)
+    page.evaluate('fake.button(2)')
+    drive(page)
+    page.wait_for_function('trains[1].watch', timeout=6000)
+    page.click('#stop')
+    page.wait_for_function('trains[0].sent === 0')
+    page.evaluate('trains[1].lastTry = 0, 1')
+    page.wait_for_function('tried > 0', timeout=2000)
+
+
+def test_train_lost_during_a_ride_is_looked_for(start):
+    page = start(trains=2, remember=True)
+    drive(page)
+    page.evaluate(ASLEEP)
+    page.evaluate('fake.gone(trains[1])')  # no goodbye, it may be running somewhere
+    page.wait_for_function('tried > 0', timeout=9000)
+    assert page.evaluate('trains[0].sent') == 40
+
+
+def test_closed_warning_does_not_return(start):
+    page = start(trains=2, remember=True)
+    page.evaluate(ASLEEP)
+    page.evaluate('go(trains[1], 40)')
+    page.wait_for_function('trains[1].sent === 40')
+    page.evaluate("() => { const { gatt } = fake.devices[2], cancel = gatt.disconnect; gatt.disconnect = () => { cancel(); fake.devices[2].ongattserverdisconnected(); }; }")  # Chrome reports a cancelled attempt too
+    page.evaluate('fake.gone(trains[1])')
+    page.click('#far')
+    page.wait_for_function('auto === trains[1]', timeout=9000)
+    page.evaluate('trains[1].device.gatt.disconnect()')
+    page.wait_for_function('!auto')
+    page.wait_for_timeout(300)
+    assert page.locator('#far').is_hidden() and not page.evaluate('trains[1].lost')
+
+
+def test_lost_train_does_not_count_as_running(start):
+    page = start(trains=1, remember=True)
+    drive(page)
+    page.evaluate('fake.on[1] = false; fake.gone(trains[0])')
+    page.wait_for_function('!trains[0].connected')
+    assert page.evaluate('running()') is False
+
+
+def test_train_turned_on_again_soon_stays_connected(start):
+    page = start(trains=1, remember=True)
+    page.evaluate('void powerOff(trains[0])')
+    page.wait_for_function('!trains[0].connected')
+    page.evaluate('fake.on[1] = true')
+    page.evaluate('void connectTrain(trains[0])')
+    page.wait_for_function('trains[0].live')
+    page.wait_for_timeout(3300)
+    assert page.evaluate('trains[0].live') and len(diary(page, 'connected;')) == 2
+
+
 # --- diary ---
 
 def test_diary_says_what_happened_without_names(start):
@@ -178,6 +324,30 @@ def test_diary_says_what_happened_without_names(start):
     assert re.search(r'NO ANSWER;command 81 00, speed 40, wanted 0$', text, re.M)
     assert re.search(r'disconnected;MOVING, connected \d+ s, commands \d+, answer \d+ ms, longest \d+ ms, signal -55 dBm, battery 77 %$', text, re.M)
     assert 'Tajn' not in text and '01:02:03' not in text and 'device-' not in text
+
+
+def test_diary_says_who_was_turned_off_and_looked_for(start):
+    page = start(trains=3, remember=True)
+    page.evaluate('fake.button(2)')
+    page.evaluate('void powerOff(trains[2])')
+    page.wait_for_function('trains[1].watch && trains[2].watch', timeout=6000)
+    drive(page)
+    silence(page)
+    page.locator('input[type=range]').nth(0).fill('60')
+    page.wait_for_function('trains[0].hung')
+    assert [x.split(';')[1:] for x in diary(page, 'turned off')] == [['train 2', 'turned off', 'by its button'], ['train 3', 'turned off', 'by the app']]
+    assert re.search(r', looking for train 2 and train 3$', diary(page, 'NO ANSWER')[0])
+    assert not [x for x in diary(page, 'disconnected') if 'train 2' in x or 'train 3' in x]
+
+
+def test_diary_says_that_a_train_did_not_come_back(start):
+    page = start(trains=1, remember=True)
+    drive(page)
+    silence(page)
+    page.evaluate('fake.on[1] = false')
+    page.locator('input[type=range]').fill('60')
+    page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';not back;after 1')", timeout=20000)
+    assert page.locator('.again').is_enabled()
 
 
 def test_diary_does_not_grow_forever(start):

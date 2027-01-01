@@ -168,7 +168,7 @@ input:disabled{opacity:.35}
 .platform .roof,.platform .post{display:none}
 }
 .step{width:56px;height:48px;flex:none;border-radius:14px;background:var(--key);font-size:20px;touch-action:manipulation;user-select:none}
-.step:disabled{opacity:.35}
+.step:disabled,.again:disabled{opacity:.35}
 .controls{display:flex;align-items:center;gap:10px;margin-top:10px}
 .offline .controls>:not(.again,.shed){display:none}
 .all,.hole,#shade{display:none}
@@ -989,7 +989,7 @@ try { showTheme(JSON.parse(localStorage.getItem('vlaky-settings')).theme); } cat
 <footer><button type="button" id="stop" data-t="stopAll"></button></footer>
 <script>
 'use strict';
-const VERSION = '1.11.4'; // bump on every release: running apps compare it with the server and offer an update
+const VERSION = '1.11.5'; // bump on every release: running apps compare it with the server and offer an update
 const APP = 'Le Train Go';
 
 /* ---------- Constants ---------- */
@@ -1031,6 +1031,8 @@ const BRAKE = 127; // short-circuits the motor, power 0 only lets the train roll
 const TRY = { power: 35, time: 1100 }; // a short move that shows which way a motor runs
 const KID_SPEED = 60; // the most a child can set in the child mode
 const HUB_NAME = 14; // the longest name a hub can hold
+const BRIEF = 5000; // ms, a connection that drops sooner has not really begun
+const PATIENCE = 60000; // ms, for how long the app itself connects a train that keeps dropping out or has just been lost
 const HUNG = 2500; // ms, a hub answers a command in tens of them. Android itself gives up only after 30 seconds.
 const SLOW = 700; // ms, an answer that late goes to the diary
 const DIARY_ROWS = 400;
@@ -1304,7 +1306,7 @@ const kind = (t) => {
   return KIND[t.duplo ? 'duplo' : set && set.num.startsWith('60') ? 'city' : 'other'];
 };
 const freeColor = () => Math.max(0, COLORS.findIndex((c, i) => !group().some((t) => t.color === i)));
-const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, duplo: false, speaker: null, play: null, path: 0, sure: null, heard: null, doubt: null, told: 0, volume: null, loud: null, second: null, first: null, bare: false, ends: true, cross: false, way: 1, meter: null, wheels: null, rolled: 0, ran: false, repeat: 0, eye: null, brick: null, passed: null, passedAt: 0, turn: null, skip: null, battery: null, signal: null, weak: false, lost: false, release: null, hubName: false, inHub: null, connected: false, live: false, hung: false, talk: null, busy: false, queue: Promise.resolve(), ...data });
+const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, duplo: false, speaker: null, play: null, path: 0, sure: null, heard: null, doubt: null, told: 0, volume: null, loud: null, second: null, first: null, bare: false, ends: true, cross: false, way: 1, meter: null, wheels: null, rolled: 0, ran: false, repeat: 0, eye: null, brick: null, passed: null, passedAt: 0, turn: null, skip: null, battery: null, signal: null, weak: false, lost: false, release: null, hubName: false, inHub: null, connected: false, live: false, hung: false, returning: false, trouble: null, owes: false, talk: null, busy: false, queue: Promise.resolve(), ...data });
 
 /* ---------- Depot ---------- */
 // More trains are remembered than fit on the main screen. The others wait in the depot with their names, colors and pictures.
@@ -1410,24 +1412,35 @@ async function answer(train, bytes, write) {
   if (ms >= SLOW) note('slow answer', train, ms + ' ms, command ' + hex(bytes));
 }
 const hex = (bytes) => bytes.slice(0, 2).map((x) => x.toString(16).padStart(2, '0')).join(' '); // the rest may be the name of the train
+// The phone may be busy with trains that are off, so the diary says whether the app was looking for some
+function looking() {
+  const off = devices().filter((t) => t.watch && !t.connected);
+  return off.length ? ', looking for ' + off.map(who).join(' and ') + (auto && !auto.connected ? ', connecting ' + who(auto) : '') : '';
+}
 function hang(train, bytes) {
   const all = train.first || train;
   count('hung ' + devices().filter((t) => t.connected).length);
-  note('NO ANSWER', train, 'command ' + hex(bytes) + ', speed ' + (all.sent ?? 0) + ', wanted ' + all.speed);
+  note('NO ANSWER', train, 'command ' + hex(bytes) + ', speed ' + (all.sent ?? 0) + ', wanted ' + all.speed + looking());
   train.hung = true;
   train.device.gatt.disconnect();
 }
 // The train may still be running, so the app does not wait for the hub to be heard and other trains wait
 async function comeBack(train, moved) {
+  if (train.returning) return; // it dropped out again before it was ready, the loop below goes on
   const since = performance.now();
-  for (let i = 0; !train.connected && devices().includes(train) && performance.now() - since < 15000; i++) {
-    if (auto && !auto.hung) auto.device.gatt.disconnect();
+  train.returning = true;
+  render(train);
+  for (let i = 0; !train.live && devices().includes(train) && performance.now() - since < 15000; i++) {
+    if (auto && !auto.hung && (train.hung || !auto.returning)) auto.device.gatt.disconnect(); // a silent one goes first, it may be running
     await new Promise((r) => setTimeout(r, i ? 700 : 300));
     await autoConnect(train);
   }
-  train.hung = false;
-  if (!train.connected) { waitFor(train); return; }
-  note('back', train, 'after ' + ((performance.now() - since) / 1000).toFixed(1) + ' s');
+  train.returning = train.hung = false;
+  render(train);
+  if (!devices().includes(train)) return;
+  const time = ' ' + ((performance.now() - since) / 1000).toFixed(1) + ' s';
+  note(train.live ? 'back' : 'not back', train, 'after' + time);
+  if (!train.live) { waitFor(train); return; }
   if (moved) say(T('hungMsg', { name: (train.first || train).name }));
 }
 
@@ -1492,6 +1505,7 @@ async function drive(train) {
     try {
       await setPower(train, brake ? BRAKE : power);
       train.sent = power;
+      for (const u of units(train)) if (able(u)) u.owes = false;
       if (power && Math.sign(power) !== train.way) { // the lights change ends when it really sets off the other way
         train.way = Math.sign(power);
         if (train.second && train.light) setLight(train);
@@ -1955,7 +1969,8 @@ function onMessage(train, view) {
     train.inHub = new TextDecoder().decode(new Uint8Array(view.buffer, view.byteOffset + 5, view.byteLength - 5)).replace(/\0+$/, '');
     if (editing !== train || !document.querySelector('#edit[open],#picker[open]')) nameHub(train); // otherwise after the editing
   } else if (type === 0x02 && view.getUint8(3) === 0x30) { // turned off by its button, that is no lost connection
-    train.live = false; // it may not answer any more
+    if (train.live) note('turned off', train, 'by its button');
+    Object.assign(train, { live: false, owes: false }); // it may not answer any more
     if (!train.bare) halt(train, 'off');
   }
 }
@@ -2103,10 +2118,16 @@ async function ready(train) {
   if (!visiting) train.seen = Date.now();
   if (train.deviceId !== train.device.id || train.seen) { train.deviceId = train.device.id; save(); }
   train.device.ongattserverdisconnected = () => {
+    if (!train.connected) { setTimeout(() => waitFor(train), 3000); return; } // only an attempt to connect was cancelled
     const { live, talk } = train, all = train.first || train; // with two locomotives the other one stops too
     // A stop that has not reached the train yet does not make it a standing one
-    const moving = all.speed !== 0 || (!!all.sent && all.why !== 'off');
-    const search = () => { if (train.hung) comeBack(train, moving); else setTimeout(() => waitFor(train), 3000); }; // let a hub that is turning off go silent first
+    const moving = all.speed !== 0 || (!!all.sent && all.why !== 'off') || train.owes;
+    const now = performance.now(), brief = live && now - talk.since < BRIEF;
+    if (live && !brief) train.trouble = null;
+    if (brief || train.hung) train.trouble ??= now;
+    const again = train.hung || (brief && now - train.trouble < PATIENCE); // a hub that dropped out right after connecting needs more tries
+    const search = () => { if (again) comeBack(train, moving); else setTimeout(() => waitFor(train), 3000); }; // let a hub that is turning off go silent first
+    if (live) train.missed = Date.now();
     train.live = false;
     if (live) note('disconnected', train, (moving ? 'MOVING, ' : '') + 'connected ' + Math.round((performance.now() - talk.since) / 1000) + ' s, commands ' + talk.n + ', answer ' + Math.round(talk.ms / (talk.n || 1)) + ' ms, longest ' + talk.most + ' ms, ' + state(train));
     if (train.bare) { // only lights, the train goes on
@@ -2116,7 +2137,8 @@ async function ready(train) {
       search();
       return;
     }
-    if (moving) count('lost');
+    if (moving && !train.owes) count('lost');
+    train.owes = moving; // until a command gets through, it may still be running, even when it connects for a moment
     all.lost = moving;
     if (all.lost && visiting) say(T('lostMsg', { name: all.name }));
     train.weak = false;
@@ -2180,11 +2202,17 @@ async function waitFor(train) {
   catch (e) { if (train.watch === watch) train.scan = e.name + ' ' + e.message; }
 }
 
+// While a train runs, only one that has just been lost is looked for like this: the phone should have time for the running ones.
+// A hub that is heard connects at any time.
+const running = () => [...trains, ...held].some((t) => !t.remote && linked(t) && (t.speed !== 0 || !!t.sent || t.station));
+const lately = (t) => Date.now() - (t.missed || 0) < PATIENCE;
 function retry() {
+  const quiet = running();
+  if (quiet && auto && auto.blind && !auto.connected && !lately(auto)) { auto.blind = false; auto.device.gatt.disconnect(); return; }
   if (document.hidden || connecting || auto) return;
   const gap = (t) => Date.now() - t.since < 60000 ? 3000 : 15000;
-  const next = devices().filter((t) => !t.pad && t.watch && !t.connected && Date.now() - t.lastTry > gap(t)).sort((x, y) => x.lastTry - y.lastTry)[0];
-  if (next) autoConnect(next);
+  const next = devices().filter((t) => !t.pad && t.watch && !t.connected && (!quiet || lately(t)) && Date.now() - t.lastTry > gap(t)).sort((x, y) => x.lastTry - y.lastTry)[0];
+  if (next) { next.blind = true; autoConnect(next).finally(() => { next.blind = false; }); }
 }
 
 let auto = null; // the train being connected automatically right now
@@ -2309,7 +2337,7 @@ function render(t) {
   const off = units(t).find((u) => !u.connected);
   const state = off && off.bare && t.connected && rides(t) ? T('twoDark')
     : off && linked(t) ? T('twoWaits') // no names here, this is HTML
-    : off ? T(off.watch ? (off === auto ? 'connecting' : 'turnOn') : known !== null && !off.device && !t.remote ? 'connectOnce' : 'offline')
+    : off ? T(off.returning ? 'connecting' : off.watch ? (off === auto ? 'connecting' : 'turnOn') : known !== null && !off.device && !t.remote ? 'connectOnce' : 'offline')
     : !rides(t) ? T('noMotor')
     : t.stuck ? T('stuck')
     : waiting ? T(t.station.water ? 'refuel' : 'atStation')
@@ -2350,6 +2378,7 @@ function render(t) {
   q('.back').setAttribute('aria-label', T('back', { n: prefs.step }));
   q('.fwd').setAttribute('aria-label', T('forward', { n: prefs.step }));
   q('.again').hidden = complete(t) || t.remote;
+  q('.again').disabled = units(t).some((u) => u.returning && !u.connected); // the app is just connecting it, a tap would only hold that up
   // The stop button is red as long as the motor turns or the train is about to leave a station
   q('.halt').classList.toggle('go', t.connected && (t.speed !== 0 || !!t.sent || !!t.station));
   t.el.classList.toggle('offline', !complete(t));
@@ -2495,8 +2524,11 @@ async function powerOff(t) {
   await stopFully(t);
   for (const u of units(t)) {
     if (!u.connected) continue;
+    note('turned off', u, 'by the app');
+    Object.assign(u, { live: false, owes: false });
+    const { gatt } = u.device, timer = setTimeout(() => gatt.disconnect(), 3000);
+    u.device.addEventListener('gattserverdisconnected', () => clearTimeout(timer), { once: true }); // it may be turned on and connected again before that
     try { await send(u, [0x02, 0x01]); } catch (e) {}
-    setTimeout(() => { if (u.connected) u.device.gatt.disconnect(); }, 3000);
   }
 }
 

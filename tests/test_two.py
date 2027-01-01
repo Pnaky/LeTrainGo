@@ -50,7 +50,7 @@ def test_both_stop_when_one_is_lost(start):
         couple(page)
         page.evaluate("go(trains[0], 50)")
         page.wait_for_function("trains[0].sent === 50")
-        page.evaluate("(n) => { fake.on[n] = false; fake.devices[n].gatt.disconnect(); }", lost)
+        page.evaluate("(n) => { fake.on[n] = false; fake.gone(devices().find((t) => t.device === fake.devices[n])); }", lost)
         page.wait_for_function("(n) => fake.log.filter((x) => x.n === n && x.power !== null).at(-1).power === 0", arg=other)
         assert page.evaluate("trains[0].speed === 0 && trains[0].lost && !$('far').hidden")
         assert page.locator('.state').first.inner_text() == page.evaluate("T('twoWaits')")

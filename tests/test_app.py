@@ -185,16 +185,16 @@ def test_weak_signal_warns_and_never_stops_the_train(start):
 def test_lost_connection_tells_how_to_stop_the_train(start):
     page = start(trains=2)
     far = page.locator('#far')
-    page.evaluate('trains[1].device.gatt.disconnect()')
+    page.evaluate('fake.gone(trains[1])')
     assert far.is_hidden()  # it was standing
     page.locator('input[type=range]').nth(0).fill('40')
-    page.evaluate('trains[0].device.gatt.disconnect()')
+    page.evaluate('fake.gone(trains[0])')
     assert 'Vlak 1 ztratil spojení' in far.inner_text() and 'zeleným tlačítkem' in far.inner_text()
     page.locator('.again').nth(0).click()
     page.wait_for_function("trains[0].connected")
     page.wait_for_function("document.querySelector('#far').hidden")
     page.locator('input[type=range]').nth(0).fill('40')
-    page.evaluate('trains[0].device.gatt.disconnect()')
+    page.evaluate('fake.gone(trains[0])')
     far.click()
     assert far.is_hidden()
 
@@ -235,7 +235,7 @@ def test_name_is_saved_in_the_hub(start):
     page.click('.name')  # renamed without a connection, written when the train connects
     page.show('#hubname')
     page.locator('#hubname').set_checked(True, force=True)
-    page.evaluate('trains[0].device.gatt.disconnect()')
+    page.evaluate('fake.gone(trains[0])')
     page.fill('#ename', 'Expres')
     page.click('#done')
     page.wait_for_timeout(200)

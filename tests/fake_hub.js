@@ -21,6 +21,7 @@
   fake.wheels = (n, speed) => fake.emit[n]([6, 0, 0x45, 0x13, speed & 255, speed >> 8 & 255]);
   fake.tile = (n, power) => { fake.engine = power; fake.emit[n]([7, 0, 0x45, 0x34, 1, 0xa0, 100 + power]); fake.emit[n]([5, 0, 0x45, 0x36, power]); };
   fake.pair = (n) => { fake.unpaired = fake.unpaired.filter((x) => x !== n); fake.start[n](); };
+  fake.gone = (t) => { t.talk.since -= 60000; t.device.gatt.disconnect(); }; // out of range after a while, the app connects one that drops out at once by itself
   fake.press = (port, value) => { for (const x of [value & 255, 0]) fake.emit[9]([5, 0, 0x45, port, x]); };
   fake.brick = (n, color) => { for (const x of [color, 255]) fake.emit[n]([5, 0, 0x45, 0x12, x]); };
   const signed = (x) => x > 127 ? x - 256 : x;

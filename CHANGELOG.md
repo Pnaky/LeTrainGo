@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.11.5 – 2027-01-01
+
+- **A train that drops out again right after connecting is connected without your help.** The app keeps trying for about a minute. Until a stop reaches the train, the warning that it may be running stays
+- While a train runs, the app no longer tries to reach trains that are turned off, so that the phone has time for the running one. A train you turn on still connects when the phone hears it, otherwise tap *Connect*. A train lost during the ride is looked for as before
+- *Connect* cannot be tapped while the app itself is connecting the train
+- The warning about a lost train does not return after you close it
+- A train turned off in the app and on again within three seconds stays connected
+- The connection log says which trains were turned off and which ones the app was looking for
+
 ## 1.11.4 – 2027-01-01
 
 - **Set 60536**, the High Speed Electric Passenger Train from 2027, has its picture and name

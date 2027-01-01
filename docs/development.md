@@ -148,7 +148,7 @@ Failures of the automatic connection are not counted, the app keeps trying to re
 
 `lost` also counts a train that was told to stop, but the stop did not reach it before the connection was lost. Up to 1.11.1 such a train was left out.
 
-**Connection log.** *Settings → Help and version → Send connection log* shares a text file with what happened on that phone: opening and hiding the app, connecting, disconnecting, slow answers (over 0.7 s) and hubs that did not answer, with the signal, the battery and the type of the phone. No names or addresses of trains. When a train stopped listening, look at the rows before `NO ANSWER`: a weak signal and slow answers point to the range or interference, a good signal and quick answers to the hub, and only one of more trains to that hub or its batteries.
+**Connection log.** *Settings → Help and version → Send connection log* shares a text file with what happened on that phone: opening and hiding the app, connecting, disconnecting, slow answers (over 0.7 s) and hubs that did not answer, with the signal, the battery and the type of the phone. No names or addresses of trains. When a train stopped listening, look at the rows before `NO ANSWER`: a weak signal and slow answers point to the range or interference, a good signal and quick answers to the hub, and only one of more trains to that hub or its batteries. Since 1.11.5 `NO ANSWER` also says which trains the app was looking for, `turned off` is a hub turned off by its button or by the app, and `not back` a train that did not connect in 15 seconds.
 
 ## Playing together
 
