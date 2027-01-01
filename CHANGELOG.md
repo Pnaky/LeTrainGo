@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.6 – 2027-01-01
+
+- **The tram from set 10308**, Holiday Main Street, has its picture and name. It needs the hub 88009 and the motor 88011
+- On Android the phone sometimes hands the app its own question about the battery instead of the answer. The app skips it now, before it ended with an error
+
 ## 1.11.5 – 2027-01-01
 
 - **A train that drops out again right after connecting is connected without your help.** The app keeps trying for about a minute. Until a stop reaches the train, the warning that it may be running stays

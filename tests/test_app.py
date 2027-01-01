@@ -875,7 +875,7 @@ def test_every_train_has_a_name_and_a_drawing(start):
         assert page.evaluate("(l) => SETS.every((x) => (TEXT[l]['set_' + x.id] ?? TEXT.en['set_' + x.id]) && x.art.includes('{c}'))", lang)
     long = page.evaluate("Object.values(TEXT).flatMap((t) => SETS.map((x) => t['set_' + x.id] ?? '')).filter((name) => name.length > 10)")
     assert long == []  # it is also the name on the card, longer ones do not fit there
-    assert {'60470', '60508', '60536', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '60511', '10874', '10875', '10427', '10428'} == set(page.evaluate('SETS.map((x) => x.num)'))
+    assert {'60470', '60508', '60536', '60337', '60336', '60197', '60198', '60509', '71044', '10277', '10308', '60511', '10874', '10875', '10427', '10428'} == set(page.evaluate('SETS.map((x) => x.num)'))
 
 
 # --- finding a train, two motors, the end of the play and the child mode ---

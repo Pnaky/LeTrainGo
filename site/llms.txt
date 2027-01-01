@@ -13,7 +13,7 @@ Key facts:
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared) and 9 V trains are not supported. For hubs of other brands, such as Mould King or BuWizz, there is the separate Android app [NoppenExpress](https://github.com/graefemeister/NoppenExpress).
 - Sets with the hub and motor in the box: 60337, 60536, 60336, 60470, 60508, 60198, 60197, 71044.
 - DUPLO trains (from version 1.9.0): 10874 and 10875, the hub and motor are built in. The app plays their four sounds (horn, steam, departure, water), switches the light and reacts to all five colored action bricks. From version 1.11.0 also the trains from 2025, 10427 and 10428: the app drives them, plays the horn, switches the light and sets the volume, and they read the tiles on the track by themselves.
-- Sets that need parts added: 60509 and 60511 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
+- Sets that need parts added: 60509, 60511 and the tram from 10308 (88009 + 88011), 10277 (88009 + 88013). Your own models work too.
 - Other motors: 45303, 45602, 45603, 45607, 88008, 88013, 88014, 88017, 88018.
 - Tested on a real train: set 60337 with motor 88011 and the DUPLO set 10874. The remote control 88010 was tested too. The other sets and motors are supported according to the protocol, and six or more trains at once have run only in a simulator.
 - Depot (from version 1.10.0): the app remembers up to 40 more trains with their names, colors and pictures, and swaps them with those on the main screen. The limit of six or eight applies to trains that run at once.

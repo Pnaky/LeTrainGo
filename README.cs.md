@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.11.5-FF7A00" alt="Verze 1.11.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.11.6-FF7A00" alt="Verze 1.11.6"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -77,6 +77,7 @@ Ovládání si vyzkoušíte i bez vlaku přímo na webu [letraingo.app](https://
 | [**60509**](https://www.lego.com/service/building-instructions/60509) | Přístavní nákladní vlak | doplnit 88009 + 88011 |
 | [**60511**](https://www.lego.com/service/building-instructions/60511) | Historický parní vlak | doplnit 88009 + 88011 |
 | [**10277**](https://www.lego.com/service/building-instructions/10277) | Lokomotiva Krokodýl | doplnit 88009 + 88013 |
+| [**10308**](https://www.lego.com/service/building-instructions/10308) | Tramvaj z vánoční ulice | doplnit 88009 + 88011 |
 | [**10874**](https://www.lego.com/service/building-instructions/10874) | DUPLO Parní vlak | uvnitř vlaku |
 | [**10875**](https://www.lego.com/service/building-instructions/10875) | DUPLO Nákladní vlak | uvnitř vlaku |
 | [**10427**](https://www.lego.com/service/building-instructions/10427) | DUPLO Interaktivní dobrodružný vlak | uvnitř vlaku |

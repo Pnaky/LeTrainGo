@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.11.5-FF7A00" alt="Version 1.11.5"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.11.6-FF7A00" alt="Version 1.11.6"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -77,6 +77,7 @@ You can try the control without a train right on [letraingo.app](https://letrain
 | [**60509**](https://www.lego.com/service/building-instructions/60509) | Harbor Freight Train with Crane & Truck | add 88009 + 88011 |
 | [**60511**](https://www.lego.com/service/building-instructions/60511) | Vintage Steam Train | add 88009 + 88011 |
 | [**10277**](https://www.lego.com/service/building-instructions/10277) | Crocodile Locomotive | add 88009 + 88013 |
+| [**10308**](https://www.lego.com/service/building-instructions/10308) | Tram from Holiday Main Street | add 88009 + 88011 |
 | [**10874**](https://www.lego.com/service/building-instructions/10874) | DUPLO Steam Train | built in |
 | [**10875**](https://www.lego.com/service/building-instructions/10875) | DUPLO Cargo Train | built in |
 | [**10427**](https://www.lego.com/service/building-instructions/10427) | DUPLO Interactive Adventure Train | built in |

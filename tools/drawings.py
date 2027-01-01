@@ -115,6 +115,15 @@ def fast(c): # 81 cm: 30 + 21 + 28, a rounded white nose at both ends and the co
     return tail+link(104)+middle+link(192),pantograph(203)+head(True)
 
 
+def tram(c): # 17 cm, one car: a closed half with windows and an open one with a bench, wreaths at both ends
+    d=shade(c,.72); B='#e3cb98'; N='#35a35c'
+    wreath=lambda x: f'<ellipse cx="{x}" cy="40" rx="3" ry="6" fill="{N}"></ellipse><ellipse cx="{x}" cy="40" rx="1.3" ry="2.4" fill="{Y}"></ellipse>'
+    top=P('M258 14 q1 -4 5 -4 H291 q4 0 5 4 Z',L)+R(261,14,32,4,c)+''.join(R(x,14.5,6,3,W,.5) for x in (264,274,284))+R(248,15,6,2.5,G,1)+R(300,15,6,2.5,G,1)+P('M241 22 q1 -5 7 -5 H306 q6 0 7 5 Z',L)+R(245,22,64,2,d)
+    body=R(245,24,64,11,B)+R(281,26,24,18,W)+''.join(R(x,26,5.5,8,W,1) for x in (254.5,261.3,268.1,274.9))+R(247,26,5,8,W,1)+R(245,35,36,1.5,N)+R(305,35,4,1.5,N)+R(245,36.5,36,8,c)+R(305,36.5,4,8,c)+R(257,37.5,17,5,W,1)+S('M260 40 H271',Y,1.4)
+    bench=R(287,31,13,5.5,'#a8683f',1.5)+R(286,38,15,3,'#a8683f',1)+R(288,41,11,3,G)
+    return '',wheel(259)+wheel(295)+R(244,44,66,4.5,K,1.5)+R(281,44,24,2,B)+top+body+bench+S('M254 36 V43 M279 36 V43 M303 36 V43',L,1.8)+wreath(245.5)+wreath(309.5)
+
+
 VIEW = '-54 -9 372 66'  # the same for every train, so that lengths can be compared
 # id (saved in browsers, never rename), set number, drawing, middle of the locomotive, middle of the whole train
 SETS = [
@@ -129,6 +138,7 @@ SETS = [
     ('policejni', '60508', police, 255, 144),
     ('rychlovlak', '60536', fast, 252, 148),
     ('krokodyl', '10277', crocodile, 212, 212),
+    ('tramvaj', '10308', tram, 277, 277),
     ('duploparni', '10874', duplo.steam, 258, 206),
     ('duplonakladni', '10875', duplo.cargo, 261, 156),
     ('duplozeleny', '10427', duplo.adventure, 259, 202),
@@ -140,7 +150,7 @@ DUPLO = {'10874', '10875', '10427', '10428'}  # offered only for DUPLO trains
 # the cable leaves the motor towards the wagons, and the remote drives this train forward with the minus button.
 REVERSED = {'60509'}
 
-COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '60536': '#ff9446', '10277': '#b98556', '10874': '#ff6b6b', '10875': '#ff9446', '10427': '#97d163', '10428': '#f5c542'}
+COLORS = {'60337': '#97d163', '60197': '#f5c542', '60336': '#6ea8ff', '60198': '#4f9f63', '60509': '#45c4d6', '71044': '#ff6b6b', '60511': '#4f9f63', '60470': '#ff9446', '60508': '#6ea8ff', '60536': '#ff9446', '10277': '#b98556', '10308': '#ff6b6b', '10874': '#ff6b6b', '10875': '#ff9446', '10427': '#97d163', '10428': '#f5c542'}
 
 
 def loco_view(name, x):

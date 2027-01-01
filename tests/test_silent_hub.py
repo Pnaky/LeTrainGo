@@ -366,6 +366,21 @@ def test_diary_has_the_warnings_of_the_hub(start):
     assert page.evaluate('Object.keys(trains[0].alerts).length') == 0
 
 
+def test_own_commands_heard_back_change_nothing(start):
+    """Android sometimes hands over what the app has just written instead of what the hub says."""
+    page = start(trains=1, remember=True)
+    page.evaluate('fake.emit[1]([6, 0, 1, 6, 6, 77])')
+    drive(page)
+    state = "(({ connected, port, battery, signal, speed, inHub, firmware }) => [connected, port, battery, signal, speed, inHub, firmware])(trains[0])"
+    before = page.evaluate(state)
+    assert before[2] == 77
+    heard = page.evaluate("() => { const own = fake.log.filter((x) => x.n === 1).map((x) => [x.m.length + 2, 0, ...x.m]); own.forEach((m) => fake.emit[1](m)); return own.map((m) => m.slice(2, 5).join()); }")
+    assert '1,6,2' in heard and '1,5,2' in heard and '3,1,1' in heard, heard
+    assert page.evaluate(state) == before and diary(page, 'hub says') == []
+    page.evaluate('fake.emit[1]([6, 0, 1, 6, 6, 70])')
+    assert page.evaluate('trains[0].battery') == 70
+
+
 def test_hub_that_does_not_know_the_extra_questions_is_not_asked_again(start):
     page = start()
     page.evaluate("""() => { const pick = navigator.bluetooth.requestDevice; navigator.bluetooth.requestDevice = async () => { const d = await pick(), { connect } = d.gatt;
