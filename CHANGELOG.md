@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.7 – not released
+
+- **Sent logs show the time**, not only the day, so that several logs from one day can be told apart
+- **Sent logs can be deleted from the phone**, one by one or all at once. The author's copy stays until its 90 days are over, and the app says so before it deletes anything
+
 ## 1.12.6 – 2027-01-01
 
 - **Trains start and brake with fewer commands**, about four a second instead of ten. On real trains 60337 the hub went silent only during gradual changes of speed, and never when the speed changed at once. The steps are a little bigger, the time from 0 to full speed is the same

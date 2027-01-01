@@ -577,6 +577,31 @@ def test_diary_goes_to_the_author_after_a_question(start, site):
     assert page.locator('#sentlogs button').count() == 0 and page.locator('#senttitle').is_hidden()
 
 
+def test_sent_logs_show_the_time_and_can_be_deleted(start):
+    page = start()
+    page.evaluate("""() => { const at = new Date(2027, 0, 1, 18, 22).getTime(); Date.now = () => at + 36e5 * 3;
+        saveSent([{ code: 'N4RBV', at: at + 36e5, text: 'c' }, { code: 'NT4SG', at, text: 'b' }, { code: '37BGY', at: at - 36e5, text: 'a' }]); drawSent(); }""")
+    page.click('#gear')
+    page.show('#diary')
+    rows = page.locator('#sentlogs button')
+    assert [re.search(r'\d+:\d\d', x).group() for x in rows.all_inner_texts()] == ['19:22', '18:22', '17:22']
+    rows.nth(1).click()
+    assert '18:22' in page.inner_text('#lognote')
+    page.click('#logdrop')
+    assert 'NT4SG' in page.inner_text('#asktitle') and '1. 4. 2027' in page.inner_text('#asktext')
+    page.click('#askno')
+    page.wait_for_timeout(200)
+    assert page.locator('#logbox').is_visible() and rows.count() == 3
+    page.click('#logdrop')
+    page.click('#askyes')
+    page.wait_for_selector('#logbox', state='hidden')
+    assert [x[:5] for x in rows.all_inner_texts()] == ['N4RBV', '37BGY'] and page.evaluate('readSent().map((x) => x.text)') == ['c', 'a']
+    page.click('#logsdrop')
+    page.click('#askyes')
+    page.wait_for_selector('#senttitle', state='hidden')
+    assert page.evaluate('readSent()') == [] and page.locator('#logsdrop').is_hidden() and page.locator('#sentlogs button').count() == 0
+
+
 def test_sent_logs_make_room_for_the_new_one(start):
     page = start()
     kept = page.evaluate('''() => {

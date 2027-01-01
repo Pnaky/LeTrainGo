@@ -234,7 +234,7 @@ Everything is in `localStorage` of the page's origin:
 | `vlaky-help` | `yes` or `no` to helping with development, missing = not asked yet |
 | `vlaky-unsent` | Summaries waiting to be sent, at most 50 |
 | `vlaky-diary` | What happened to the connections, the last 400 rows. It leaves the phone only when somebody sends it |
-| `vlaky-sent` | The logs sent from this phone with their codes, at most 20 and for 90 days, to be read under *Sent logs* |
+| `vlaky-sent` | The logs sent from this phone with their codes, at most 20 and for 90 days, to be read or deleted under *Sent logs* |
 
 ## How stopping works
 
