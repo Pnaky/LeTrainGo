@@ -105,9 +105,11 @@ def test_stop_button_is_red_only_while_the_train_moves(start):
     assert color(0) != red
     page.locator('.fwd').nth(0).click()
     assert color(0) == red and color(1) != red
-    page.locator('.back').nth(0).click()  # slowing down, the motor still turns
-    assert color(0) == red
-    page.wait_for_timeout(600)
+    page.locator('input[type=range]').nth(0).fill('40')
+    page.wait_for_function('trains[0].sent === 40')
+    slowing = page.evaluate("() => { go(trains[0], 0); return [trains[0].speed, trains[0].sent, getComputedStyle(document.querySelector('.halt')).backgroundColor]; }")
+    assert slowing == [0, 40, red]  # the motor still turns
+    page.wait_for_function('trains[0].sent === 0 && !trains[0].busy')
     assert color(0) != red
 
 
