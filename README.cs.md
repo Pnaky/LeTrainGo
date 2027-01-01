@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.12.0-FF7A00" alt="Verze 1.12.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/verze-1.12.1-FF7A00" alt="Verze 1.12.1"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/jazyky-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Osm jazyků"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
   <a href="#jak-projekt-vzniká"><img src="https://img.shields.io/badge/vyvíjeno_s-Claude_Code-D97757?logo=claude&logoColor=white" alt="Vyvíjeno s Claude Code"></a>
@@ -36,7 +36,7 @@
 - 🎮 **Ovladač 88010** se připojí k aplikaci: levá tlačítka mění rychlost, pravá přepínají vlaky. Svítí barvou vlaku, který řídí. Každý telefon ve hře může mít svůj.
 - 🕹️ **Ovladač Xbox** přes Bluetooth nebo kabel: rychlost na spouštích, tlačítka pro výběr vlaku a zastavení. S více ovladači řídí víc lidí najednou.
 - 🚃 **Dva huby v jednom vlaku:** dvě lokomotivy táhnou společně a mají jedno ovládání, nebo má druhý hub jen světla a svítí vždy ta vpředu.
-- 🔀 **Výhybky Trixbrix:** až šest na jedné kartě pod vlaky, klepnutí na obrázek výhybku přehodí. Zvolíte levou nebo pravou, jak leží na kolejích a její barvu. Je potřeba motorová krabička Trixbrix. *Zastavit vše* nechává výhybky, jak jsou.
+- 🔀 **Výhybky Trixbrix:** až šest na jedné kartě pod vlaky, klepnutí na obrázek výhybku přehodí. Zvolíte levou nebo pravou, jak leží na kolejích a její barvu. Je potřeba motorová krabička Trixbrix. *Zastavit vše* nechává výhybky, jak jsou. Ty, které teď nepotřebujete, počkají v depu ve vlastní části.
 - 🧱 **Vlaky DUPLO** se čtyřmi zvuky a světlem. Reagují na všech pět akčních kostek: houkačku, světlo, vodu, zastavení a otočení směru. Vlaky z roku 2025 (10427, 10428) čtou destičky na kolejích samy, aplikace je řídí, houká, zapíná světlo a nastavuje hlasitost.
 - 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
 - 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1 – 2027-01-01
+
+- **Switches can wait in the depot.** Tap the pencil of a switch and then *To the depot*, or send all of them there at once. The phone lets the box go and the track stays as it lies. In the depot the switches have a part of their own under the trains, and when none is left on the main screen, their card disappears
+- Switches by Trixbrix have been confirmed on a real box by a user, and so have two motors on one hub in the train 60198
+
 ## 1.12.0 – 2027-01-01
 
 - **Trixbrix switches.** Connect the motorized box like a train and tap *Trixbrix switch* in the list of trains. Up to six switches are on one card under the trains, a tap on the picture throws them. Choose left or right, how the switch lies on the track and its color. *Stop all*, the child mode and the end of play leave the switches as they are. With more phones, only the one connected to the box controls it. The switches have not been tried in the app with a real box yet, so please write how they work

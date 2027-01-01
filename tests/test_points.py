@@ -178,3 +178,129 @@ def test_switches_fit_next_to_the_trains(start, size):
             low = page.evaluate("[...document.querySelectorAll('.throw')].map((x) => [x.offsetHeight, x.scrollHeight - x.clientHeight, x.scrollWidth - x.clientWidth])")
             assert all(h >= 42 and over <= 0 and wide <= 0 for h, over, wide in low), (size, trains, count, kid, low)
         page.evaluate('setKid(false)')
+
+
+def two_points(page):
+    for hub in (1, 2):
+        make_point(page, hub)
+    page.evaluate("points[0].name = 'Nádraží'; points[1].name = 'Tunel'; save(); drawPoints()")
+
+
+def rest(page):
+    """Names on the card, a star = connected, and in the depot."""
+    return page.evaluate("[points.map((t) => t.name + (t.connected ? '*' : '')), rested.map((t) => t.name + (t.connected ? '*' : ''))]")
+
+
+def test_switch_waits_in_the_depot_and_returns(start):
+    page = start(remember=True)
+    two_points(page)
+    assert page.is_hidden('#opendepot')
+    page.locator('.throw').first.click()
+    page.wait_for_timeout(50)
+    page.evaluate('fake.log.length = 0')
+    page.locator('.tune').first.click()
+    page.click('#pshunt')
+    assert rest(page) == [['Tunel*'], ['Nádraží']] and 'depu' in page.inner_text('#msg') and page.locator('.tile').count() == 1
+    page.wait_for_timeout(4500)  # the box is on, but nobody looks for it
+    assert rest(page) == [['Tunel*'], ['Nádraží']] and page.evaluate(THROWN, 1) == []
+    page.reload()
+    page.wait_for_function('points.length === 1 && points[0].live', timeout=8000)
+    assert rest(page) == [['Tunel*'], ['Nádraží']]
+    assert page.inner_text('#opendepot small') == 'výhybky: 1'
+    page.click('#opendepot')
+    assert page.is_hidden('#stallshead') and page.is_hidden('#allback') and page.locator('.stall').count() == 0
+    page.locator('.rack .out').click()
+    assert page.locator('dialog[open]').count() == 0 and page.is_hidden('#opendepot')
+    page.wait_for_function('points.length === 2 && points[1].live', timeout=8000)
+    assert page.evaluate('points[1].side') == 0 and 'poloha?' in page.locator('.throw').nth(1).inner_text()
+
+
+def test_all_switches_go_to_the_depot_and_back(start):
+    page = start(remember=True)
+    two_points(page)
+    page.locator('.tune').first.click()
+    page.click('#allaway')
+    assert rest(page) == [[], ['Nádraží', 'Tunel']] and page.is_hidden('#points')
+    assert not page.evaluate('fake.devices[1].gatt.connected || fake.devices[2].gatt.connected')
+    page.click('#opendepot')
+    page.click('#allback')
+    page.wait_for_function('points.length === 2 && points.every((t) => t.live)', timeout=12000)
+    assert page.is_visible('#points') and not page.evaluate('rested.length')
+
+
+def test_depot_keeps_trains_and_switches_apart(start):
+    page = start(trains=1)
+    page.evaluate("""() => { depot.push(newTrain({ mac: 'd1', name: 'Parní', color: 1, icon: 0, set: 'parni' }));
+        rested.push(newTrain({ mac: 'v1', name: '<img src=x>', color: 2, track: trackOf({ hand: 'R', from: 'left' }) })); summary(); trains.forEach(render); }""")
+    assert page.inner_text('#opendepot small') == 'vlaky: 1 · výhybky: 1'
+    page.click('#opendepot')
+    assert page.locator('#stalls .stall').count() == 1 and page.locator('#racks .rack').count() == 1
+    assert page.is_visible('#stallshead') and 'Výhybky' in page.inner_text('#resthead')
+    assert page.inner_text('.rack small') == 'Pravá' and page.locator('.rack img').count() == 0
+    page.locator('.rack .lie').click()  # edited right there
+    assert page.is_hidden('#allaway') and page.is_hidden('#pstate') and page.inner_text('#pshunt') == 'Vrátit z depa'
+    page.fill('#pname', 'Sklad')
+    page.click('#pointbox .closer')
+    page.wait_for_function("document.querySelector('.rack b').textContent === 'Sklad'")
+    page.locator('.rack .lie').click()
+    page.click('#premove')
+    page.click('#askyes')
+    page.wait_for_function('!rested.length')
+    page.wait_for_timeout(50)
+    assert page.is_visible('#depot') and page.is_hidden('#rest') and page.is_hidden('#stallshead')
+    page.click('#depot .closer')
+    page.evaluate("rested.push(newTrain({ mac: 'v1', name: 'Sklad', color: 2, track: trackOf(null) })); openDepot(Object.assign(trains[0], { connected: false }))")
+    assert page.is_hidden('#rest') and page.locator('.stall').count() == 1  # only a train goes out instead of a train
+
+
+def test_box_chosen_in_the_list_leaves_the_depot(start):
+    page = start()
+    two_points(page)
+    page.evaluate('toRest([points[1]]); fake.pick = 2')
+    page.evaluate('connectTrain(null)')
+    page.wait_for_function('points.length === 2 && points[1].live')
+    assert rest(page) == [['Nádraží*', 'Tunel*'], []] and page.evaluate('trains.length') == 0
+    assert page.locator('dialog[open]').count() == 0
+
+
+def test_resting_switch_counts_and_may_become_a_train(start):
+    page = start(trains=1)
+    page.evaluate("for (let i = 0; i < 6; i++) (i < 2 ? points : rested).push(newTrain({ mac: 'v' + i, name: 'V' + i, color: i, track: trackOf(null) })); drawPoints(); summary()")
+    assert not page.evaluate('canBePoint(trains[0])')
+    page.click('#opendepot')
+    page.locator('.rack .lie').first.click()
+    page.click('#ptrain')
+    page.wait_for_function('trains.length === 2')
+    assert page.evaluate('[points.length, rested.length, canBePoint(trains[0])]') == [2, 3, True]
+    assert page.locator('dialog[open]').count() == 0
+
+
+def test_backup_remembers_who_was_in_the_depot(start):
+    page = start()
+    two_points(page)
+    page.evaluate('toRest([points[0]]); navigator.canShare = undefined')
+    with page.expect_download() as saved:
+        page.evaluate('exportBackup()')
+    data = open(saved.value.path(), encoding='utf-8').read()
+    other = start()
+    other.evaluate("(text) => importBackup(new File([text], 'x.txt'))", data)
+    other.wait_for_function('points.length === 1 && rested.length === 1')
+    assert rest(other) == [['Tunel'], ['Nádraží']]
+    other.click('#askyes')
+
+
+@pytest.mark.parametrize('size', [(320, 568), (384, 692), (740, 360), (1280, 800)])
+@pytest.mark.parametrize('lang', ['cs', 'de', 'fr', 'hu', 'pl'])
+def test_depot_with_switches_fits(start, size, lang):
+    page = start(size=size)
+    page.evaluate("""(lang) => { prefs.lang = lang; applyPrefs();
+        for (let i = 0; i < 2; i++) depot.push(newTrain({ mac: 'd' + i, name: 'Vlak ' + i, color: i, icon: 0, set: 'expres' }));
+        for (let i = 0; i < 6; i++) (i < 3 ? points : rested).push(newTrain({ mac: 'v' + i, name: 'Před nádražím u tunelu', color: i, track: trackOf(null) }));
+        drawPoints(); summary(); }""", lang)
+    over = "(id) => [...document.querySelectorAll(id + ', ' + id + ' button')].filter((x) => x.offsetWidth && x.textContent && x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent)"
+    assert page.evaluate(over, '.under') == []
+    page.evaluate('openDepot(null)')
+    assert page.evaluate(over, '#depot') == []
+    assert page.evaluate("Math.min(...[...document.querySelectorAll('.rack b')].map((x) => x.clientWidth))") >= 50
+    page.evaluate('$("depot").close(); openPoint(points[0])')
+    assert page.evaluate(over, '#pointbox') == []

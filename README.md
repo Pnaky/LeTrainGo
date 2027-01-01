@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.12.0-FF7A00" alt="Version 1.12.0"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.12.1-FF7A00" alt="Version 1.12.1"></a>
   <a href="docs/translating.md"><img src="https://img.shields.io/badge/languages-EN_·_CS_·_DE_·_ES_·_FR_·_HU_·_PL_·_PT-2c3e50" alt="Eight languages"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License MIT"></a>
   <a href="#how-the-project-is-made"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?logo=claude&logoColor=white" alt="Built with Claude Code"></a>
@@ -36,7 +36,7 @@
 - 🎮 **Remote control 88010** connects to the app: left buttons for speed, right ones for another train. Its light has the color of the train. Every phone in the game can have its own.
 - 🕹️ **Xbox controller** over Bluetooth or a cable: triggers for the speed, buttons to choose a train and to stop. With more controllers, more people drive at once.
 - 🚃 **Two hubs in one train:** two locomotives pull together with one control, or the second hub has only lights and just the front end shines.
-- 🔀 **Trixbrix switches:** up to six on one card under the trains, a tap on the picture throws the switch. You choose left or right, how it lies on the track and its color. It needs the motorized box by Trixbrix. *Stop all* leaves the switches as they are.
+- 🔀 **Trixbrix switches:** up to six on one card under the trains, a tap on the picture throws the switch. You choose left or right, how it lies on the track and its color. It needs the motorized box by Trixbrix. *Stop all* leaves the switches as they are. Those you do not need now wait in the depot, in a part of their own.
 - 🧱 **DUPLO trains** with their four sounds and the light. They react to all five action bricks: horn, light, water, stop and turning back. The trains from 2025 (10427, 10428) read their tiles by themselves, the app drives them, honks, switches the light and sets the volume.
 - 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
 - 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.

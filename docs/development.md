@@ -163,6 +163,8 @@ A box by Trixbrix that throws a switch connects like a LEGO hub with a motor on 
 
 A tap sends the power 100 or -100 at once, one is straight and the other the branch. On a real box a stop does not move the switch, so the app never sends it. The box does not say how the switch lies: after connecting the app shows no position until the first tap, which sets it straight.
 
+Switches in the depot are in `rested`. They have no tile and are not in `devices()`, so the app does not look for their boxes. On the way to the depot the box is disconnected and nothing is sent to it, so the track stays as it lies. Choosing the box in the list of Chrome brings the switch back.
+
 ## Playing together
 
 A hub accepts one connection, so one phone keeps all the trains and the others tell it what they want. They run the same page as `/play/#<number>`. Their trains have `remote: true` and the usual cards, only `go`, `halt`, `station` and `setLight` send a wish instead of a command. The phone with the trains checks every wish (`fromGuest`): only an owner drives a train, only a free one can be taken, and only it decides who is an adult.
@@ -211,6 +213,7 @@ Everything is in `localStorage` of the page's origin:
 |---|---|
 | `vlaky` | Trains in their order. A train is identified by the MAC address of its hub |
 | `vlaky-depo` | Trains in the depot, the same format. They are remembered, but have no card and do not connect by themselves |
+| `vlaky-vyhybky` | Switches, the same format with `track`. Those with `away` are in the depot |
 | `vlaky-foto-<mac>` | Photo of a train |
 | `vlaky-settings` | Settings |
 | `vlaky-guide`, `vlaky-version` | Guide already seen, last version that ran |
