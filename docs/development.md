@@ -157,6 +157,14 @@ Failures of the automatic connection are not counted, the app keeps trying to re
 
 In other rows `turned off` is a hub turned off by its button or by the app, and `not back` a train that did not connect in 15 seconds.
 
+Since the version after 1.12.2 the log also says how connecting went, because a hub that blinks and does not connect is a matter of the phone:
+
+- *tried 21x: NetworkError Connection attempt failed., link, 12-40 ms*: how many attempts ended the same way, the error, the step and how long they took. Many in tens of ms = the phone refuses at once. About 8000 ms = the app gave up waiting. *waited for train 3* = the app was just connecting another train
+- `heard`: the phone hears the hub again, with the signal. *not heard* at a hub that blinks = the phone does not listen. `still lost` has the same numbers when the app is hidden
+- `before it`: the last 8 commands before `NO ANSWER`, when they were sent and how long the answers took
+- `chosen in the list`: another hub than the wanted one was tapped, perhaps one that was already connected
+- `joined` and `split`: two locomotives in one train
+
 ## Switches on the track
 
 A box by Trixbrix that throws a switch connects like a LEGO hub with a motor on port A. A person says that it is a switch in the list of trains (*Trixbrix switch*), then it moves from `trains` to `points`. What drives or stops trains works only with `trains`, so it never reaches a switch.

@@ -410,6 +410,51 @@ def test_diary_says_that_a_train_did_not_come_back(start):
     page.locator('input[type=range]').fill('60')
     page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';not back;after 1')", timeout=20000)
     assert page.locator('.again').is_enabled()
+    [row] = diary(page, 'not back')
+    assert re.search(r'after 1\d\.\d s, tried \d\d?x: Error out of range, link, \d+-\d+ ms$', row), row
+    assert page.locator('#msg').text_content() == page.evaluate("T('notBack', { name: trains[0].name })")
+    page.evaluate("fake.devices[1].gatt.connect = async () => { await new Promise((r) => setTimeout(r, 10)); throw new DOMException('Connection; attempt\\nfailed.', 'NetworkError'); }; fake.on[1] = true; 1")
+    page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';heard;')", timeout=5000)
+    assert re.search(r'heard;-61 dBm, \d+\.\d s after it was lost$', diary(page, 'heard')[0])
+    page.wait_for_function("Object.keys(trains[0].attempts).some((x) => x.startsWith('NetworkError'))")
+    text = page.evaluate('diaryText()')
+    assert re.search(r'^train 1: not connected, .*tried \d+x: NetworkError Connection attempt failed\., link, \d+(-\d+)? ms, heard \d+x, last -61 dBm \d\.\d s ago$', text, re.M), text
+
+
+def test_diary_has_the_last_commands_before_the_silence(start):
+    page = start(trains=1, remember=True)
+    for speed in ('40', '50', '60'):
+        drive(page, speed)
+    silence(page)
+    page.click('#stop')
+    back(page)
+    [row] = diary(page, 'before it')
+    commands = row.split(';')[3].split(', ')
+    assert len(commands) == 8 and all(re.match(r'([0-9a-f]{2} )+\d+\.\d s ago in \d+ ms$', x) for x in commands), row
+    assert any(x.startswith('81 00 11 51 00 3c ') for x in commands), row
+
+
+def test_connected_hub_chosen_instead_of_the_lost_one(start):
+    page = start(trains=2, remember=True)
+    page.evaluate("trains[0].name = 'Modrý'; render(trains[0])")
+    page.evaluate('fake.button(2)')
+    page.wait_for_function('!trains[1].connected')
+    page.evaluate('trains[1].used = false; fake.pick = 1')
+    page.evaluate('connectTrain(trains[1])')
+    assert page.evaluate('trains.map((t) => t.connected)') == [True, False]
+    assert 'Modrý' in page.locator('#msg').text_content() and page.locator('#msg').text_content() == page.evaluate("T('taken', { name: 'Modrý' })")
+    assert re.search(r'train 1;chosen in the list;already connected, wanted train 2', diary(page, 'chosen')[0])
+    page.evaluate('fake.on[2] = true; fake.pick = 2')
+    page.wait_for_function('trains[1].live', timeout=6000)
+    assert len(diary(page, 'chosen')) == 1
+
+
+def test_diary_says_when_trains_are_joined_and_split(start):
+    page = start(trains=2, remember=True)
+    couple(page)
+    page.evaluate('split(trains[0])')
+    page.wait_for_function('trains.length === 2')
+    assert [x.split(';')[2] for x in diary(page) if ';joined' in x or ';split' in x] == ['joined', 'split']
 
 
 def test_diary_does_not_grow_forever(start):

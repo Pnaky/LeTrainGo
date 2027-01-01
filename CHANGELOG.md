@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- When a train that stopped answering does not connect again, the app says what to do: turn its hub off and on, then open the app again
+- When you tap a hub in the list that is already connected, the app says so
+- The connection log also has why connecting failed and how many times, whether the phone hears the lost hub, and the last commands before the hub went silent. The texts about data say so
+
 ## 1.12.2 – 2027-01-01
 
 - The summary for development, sent only with consent, also counts how many switches were connected and how many times they were thrown. The texts about data say so

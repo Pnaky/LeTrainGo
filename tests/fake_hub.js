@@ -103,7 +103,7 @@
     };
     d.forget = async () => store('known', (store('known') || []).filter((x) => x !== n));
     if (REMEMBER) d.watchAdvertisements = async ({ signal }) => {
-      const t = setInterval(() => { if (fake.on[n] && !up) d.dispatchEvent(new Event('advertisementreceived')); }, 100);
+      const t = setInterval(() => { if (fake.on[n] && !up) d.dispatchEvent(Object.assign(new Event('advertisementreceived'), { rssi: -61 })); }, 100);
       signal.addEventListener('abort', () => clearInterval(t));
     };
     return fake.devices[n] = d;
