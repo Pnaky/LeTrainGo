@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.12.3 – 2027-01-01
 
 - When a train that stopped answering does not connect again, the app says what to do: turn its hub off and on, then open the app again
 - When you tap a hub in the list that is already connected, the app says so
