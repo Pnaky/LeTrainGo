@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.7 – not released
+## 1.12.7 – 2027-01-01
 
 - **Sent logs show the time**, not only the day, so that several logs from one day can be told apart
 - **Sent logs can be deleted from the phone**, one by one or all at once. The author's copy stays until its 90 days are over, and the app says so before it deletes anything
