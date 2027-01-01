@@ -150,7 +150,7 @@ Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za d
 
 Při hře na více telefonech jdou přes tento server jména, kresby, rychlosti a baterie vlaků a vybrané postavičky. Server je jen předává. Do konce hry si nechává náhodný klíč hry a anonymní značky telefonů, které jste z ní odebrali. Fotky se neposílají.
 
-Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se použil dětský režim a konec hraní, herní ovladač nebo dvě lokomotivy, jestli se hrálo na více telefonech a na kolika, jestli se aplikace nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
+Po první delší jízdě se aplikace zeptá, jestli smí pomoct s vývojem. Jen když souhlasíte, pošle po každém hraní souhrn: délku, počet vlaků, jejich obrázky a motory, kolikrát se rozjely a zastavily, nejvyšší rychlost, světla, ztracená spojení a potíže s připojením, jestli se použil dětský režim a konec hraní, herní ovladač nebo dvě lokomotivy, kolik výhybek bylo připojených a kolikrát se přehodily, jestli se hrálo na více telefonech a na kolika, jestli se aplikace nainstalovala nebo spustila z ikony, jazyk a verzi. Žádná jména, fotky, adresy vlaků ani identifikátory. Vypnout to jde kdykoli v nastavení.
 
 Web letraingo.app počítá návštěvy pomocí Google Analytics, ale jen když to návštěvník povolí. Bez souhlasu se od Googlu nic nenačte, kromě videa z YouTube na úvodní stránce, když ho návštěvník spustí.
 

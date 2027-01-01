@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import usage  # noqa: E402
 
 PHONE = 'Mozilla/5.0 (Linux; Android 15) Chrome/140 Mobile'
-PLAY = {'version': '1.3.0', 'lang': 'cs', 'icon': True, 'minutes': 22, 'trains': 2, 'moving': 1, 'top': 60, 'kid': True, 'guests': 3, 'counts': {'go': 14, 'end 20': 1, 'guest joined': 4, 'lost': 1, 'connect failed NetworkError': 2},
+PLAY = {'version': '1.3.0', 'lang': 'cs', 'icon': True, 'minutes': 22, 'trains': 2, 'moving': 1, 'top': 60, 'kid': True, 'guests': 3, 'points': 2, 'counts': {'go': 14, 'switch thrown': 9, 'end 20': 1, 'guest joined': 4, 'lost': 1, 'connect failed NetworkError': 2},
         'motors': [2, 2], 'pictures': ['expres', 'photo']}
 RUN = """
 import worker from './counter/worker.mjs';
@@ -67,7 +67,9 @@ def test_summaries_are_added_up_and_shown():
     assert got[('connect failed', 'NetworkError')] == 4 and got[('play with lost', '')] == 2
     assert got[('play in child mode', '')] == 2 and got[('end 20', '')] == 2
     assert got[('play guests', '3')] == 2 and got[('guest joined', '')] == 8
+    assert got[('play switches', '2')] == 2 and got[('switch thrown', '')] == 18
     text = usage.report(rows)
+    assert re.search(r'switches thrown +18\n', text)
     assert re.search(r'departures +28\n', text) and re.search(r'expres +2\n', text) and re.search(r'set to 20 minutes +2\n', text) and usage.report([]) == 'Nothing counted yet'
 
 
@@ -86,13 +88,13 @@ def test_problems():
 
 
 def test_foreign_and_wrong_summaries():
-    bad = {**PLAY, 'minutes': 1e9, 'kid': 'yes', 'guests': '2', 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
+    bad = {**PLAY, 'minutes': 1e9, 'kid': 'yes', 'guests': '2', 'points': '3', 'pictures': ['<b>', 'x' * 99], 'motors': ['a'], 'counts': {'go': 10**9, 'unknown': 5, 'back': -1, 'connect failed <x>': 1, 'light': 'a'}}
     _, out = run(send(bad), send('nonsense'), send('null'), send({**PLAY, 'version': 'x'}), send('x' * 5000), send(PLAY, headers={'origin': 'https://example.com'}),
                  {'method': 'GET'}, send(PLAY, broken=True), send(PLAY, tired=True))
     assert [x['status'] for x in out] == [204, 400, 400, 400, 413, 403, 405, 503, 429]
     rows = whats(out[0])
     assert ['go', '', 1000] in rows and ['minutes', '', 600] in rows
-    assert not [r for r in rows if r[0] in ('picture', 'motor', 'unknown', 'back', 'connect failed', 'light', 'play in child mode', 'play guests')]
+    assert not [r for r in rows if r[0] in ('picture', 'motor', 'unknown', 'back', 'connect failed', 'light', 'play in child mode', 'play guests', 'play switches')]
     assert all(x['rows'] == [] for x in out[1:])
     assert {x['readable'] for x in out} == {'https://letraingo.app'}  # the app needs to see whether to send again
 

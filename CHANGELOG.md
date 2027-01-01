@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.2 – not released
+
+- The summary for development, sent only with consent, also counts how many switches were connected and how many times they were thrown. The texts about data say so
+
 ## 1.12.1 – 2027-01-01
 
 - **Switches can wait in the depot.** Tap the pencil of a switch and then *To the depot*, or send all of them there at once. The phone lets the box go and the track stays as it lies. In the depot the switches have a part of their own under the trains, and when none is left on the main screen, their card disappears

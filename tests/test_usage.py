@@ -85,7 +85,7 @@ def test_summary_of_a_play(start, site):
     page.evaluate(HIDE)
     [sent] = received(page, site)
     assert sent.pop('counts') == {'go': 5, 'stop station': 1, 'stop button': 1, 'back': 1, 'stop all': 2, 'light': 1, 'lost': 1, 'stop hidden': 1}
-    assert sent == {'version': page.evaluate('VERSION'), 'lang': 'cs', 'icon': False, 'minutes': 22, 'trains': 2, 'moving': 2, 'top': 60, 'kid': False, 'guests': 0,
+    assert sent == {'version': page.evaluate('VERSION'), 'lang': 'cs', 'icon': False, 'minutes': 22, 'trains': 2, 'moving': 2, 'top': 60, 'kid': False, 'guests': 0, 'points': 0,
                     'motors': [2, 2], 'pictures': ['expres', 'icon']}
     assert 'Tajn' not in site.server.received[0] and page.evaluate('trains[0].mac') not in site.server.received[0]
     page.evaluate(HIDE)  # nothing happened since

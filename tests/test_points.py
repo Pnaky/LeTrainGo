@@ -304,3 +304,25 @@ def test_depot_with_switches_fits(start, size, lang):
     assert page.evaluate("Math.min(...[...document.querySelectorAll('.rack b')].map((x) => x.clientWidth))") >= 50
     page.evaluate('$("depot").close(); openPoint(points[0])')
     assert page.evaluate(over, '#pointbox') == []
+
+
+def test_switches_are_counted_only_with_consent(start, site):
+    page = start()
+    make_point(page)
+    page.click('.throw')
+    page.wait_for_timeout(50)
+    assert page.evaluate('play') is None
+    page.evaluate('setHelp(true)')
+    make_point(page, 2)
+    for n in (0, 1, 1):
+        page.locator('.throw').nth(n).click()
+        page.wait_for_timeout(50)
+    page.wait_for_function('play.points === 2')
+    assert page.evaluate("play.counts['switch thrown']") == 3
+    page.evaluate('fake.hush = [1]')
+    page.locator('.throw').first.click()  # the box does not answer, so nothing was thrown
+    page.wait_for_function("play.counts['send failed HubSilent'] || Object.keys(play.counts).some((x) => x.startsWith('send failed'))", timeout=6000)
+    assert page.evaluate("play.counts['switch thrown']") == 3
+    page.evaluate('toRest([...points])')  # the most of them at once counts
+    page.wait_for_timeout(300)
+    assert page.evaluate('play.points') == 2

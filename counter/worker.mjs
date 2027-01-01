@@ -7,8 +7,8 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternal
 // Everything the app may count, see count() in site/play/index.html
 const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled', 'save failed',
   'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off', 'stop tile',
-  'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined', 'two locomotives', 'game controller']);
-const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, counts: 60, size: 4000, log: 300000, logs: 300, days: 90 };
+  'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined', 'two locomotives', 'game controller', 'switch thrown']);
+const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, points: 6, counts: 60, size: 4000, log: 300000, logs: 300, days: 90 };
 
 export default {
   async fetch(request, env) {
@@ -80,6 +80,8 @@ function summary(data) {
   if (data.kid === true) rows.push(['play in child mode', '', 1]);
   const guests = whole(data.guests, MOST.guests);
   if (guests) rows.push(['play guests', String(guests), 1]);
+  const points = whole(data.points, MOST.points); // switches connected at once, since 1.12.2
+  if (points) rows.push(['play switches', String(points), 1]);
   const top = whole(data.top, 100);
   if (top) rows.push(['play top speed', top <= 40 ? '1-40' : top <= 60 ? '41-60' : top <= 80 ? '61-80' : '81-100', 1]);
   const seen = new Set();
