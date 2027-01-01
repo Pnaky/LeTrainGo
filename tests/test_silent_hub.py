@@ -1,6 +1,8 @@
 """A hub that stops answering commands while the connection looks fine, and the diary of connections people can send."""
 import re
 
+import pytest
+
 from test_two import couple
 
 POWER = 'n => fake.log.filter(x => x.n === n && x.power !== null).at(-1).power'
@@ -411,7 +413,7 @@ def test_diary_says_that_a_train_did_not_come_back(start):
     page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';not back;after 1')", timeout=20000)
     assert page.locator('.again').is_enabled()
     [row] = diary(page, 'not back')
-    assert re.search(r'after 1\d\.\d s, tried \d\d?x: Error out of range, link, \d+(-\d+)? ms$', row), row
+    assert re.search(r'after 1\d\.\d s, tried \d\d?x: Error out of range, link, \d+(-\d+)? ms, not heard$', row), row
     assert page.locator('#msg').text_content() == page.evaluate("T('notBack', { name: trains[0].name })")
     page.evaluate("fake.devices[1].gatt.connect = async () => { await new Promise((r) => setTimeout(r, 10)); throw new DOMException('Connection; attempt\\nfailed.', 'NetworkError'); }; fake.on[1] = true; 1")
     page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';heard;')", timeout=5000)
@@ -419,6 +421,49 @@ def test_diary_says_that_a_train_did_not_come_back(start):
     page.wait_for_function("Object.keys(trains[0].attempts).some((x) => x.startsWith('NetworkError'))")
     text = page.evaluate('diaryText()')
     assert re.search(r'^train 1: not connected, .*tried \d+x: NetworkError Connection attempt failed\., link, \d+(-\d+)? ms, heard \d+x, last -61 dBm \d\.\d s ago$', text, re.M), text
+
+
+def returned(page):
+    page.wait_for_function("localStorage.getItem('vlaky-diary').includes(';back;')", timeout=14000)
+    [row] = diary(page, 'back')
+    return float(re.search(r'after (\d+\.\d) s', row).group(1))
+
+
+def test_train_heard_again_does_not_wait_for_a_stuck_attempt(start):
+    """The phone may take the old connection for a new one and then looks for the service until the attempt is cancelled."""
+    page = start(trains=1, remember=True)
+    drive(page)
+    page.evaluate('fake.jam[1] = 1')
+    silence(page)
+    page.locator('input[type=range]').fill('60')
+    assert 2.5 <= returned(page) < 3.9
+    assert diary(page, 'heard') and 'tried 1x: NetworkError GATT Server is disconnected., service, 2' in diary(page, 'connected')[-1]
+    assert page.evaluate('[trains[0].live, trains[0].speed, trains[0].watch, auto]') == [True, 0, None, None]
+
+
+@pytest.mark.parametrize('remember', [True, False])
+def test_stuck_attempt_is_cancelled_even_when_the_hub_is_not_heard(start, remember):
+    page = start(trains=1, remember=remember)
+    drive(page)
+    page.evaluate('fake.jam[1] = 1; fake.deaf = [1]')
+    silence(page)
+    page.locator('input[type=range]').fill('60')
+    assert 4.9 <= returned(page) < 6.5
+    assert page.evaluate('[trains[0].live, trains[0].watch, auto]') == [True, None, None]
+
+
+def test_returning_train_is_connected_as_soon_as_it_is_heard(start):
+    """Chrome may refuse a hub at once until the phone hears it."""
+    page = start(trains=1, remember=True)
+    drive(page)
+    page.evaluate("""() => { fake.deaf = [1]; const { gatt } = trains[0].device, { connect } = gatt;
+        gatt.connect = async () => { if (fake.deaf.length) throw new DOMException('Bluetooth Device is no longer in range.', 'NetworkError'); return connect(); };
+        setTimeout(() => { fake.deaf = []; }, 5000); }""")
+    silence(page)
+    page.locator('input[type=range]').fill('60')
+    returned(page)
+    lost, heard, live = [float(re.search(r':(\d\d\.\d{3});', diary(page, x)[-1]).group(1)) for x in ('disconnected', 'heard', 'connected')]
+    assert 1 < (heard - lost) % 60 < 4 and (live - heard) % 60 < 1
 
 
 def test_diary_has_the_last_commands_before_the_silence(start):

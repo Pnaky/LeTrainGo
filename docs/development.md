@@ -161,6 +161,7 @@ Since 1.12.3 the log also says how connecting went, because a hub that blinks an
 
 - *tried 21x: NetworkError Connection attempt failed., link, 12-40 ms*: how many attempts ended the same way, the error, the step and how long they took. Many in tens of ms = the phone refuses at once. About 8000 ms = the app gave up waiting. *waited for train 3* = the app was just connecting another train
 - `heard`: the phone hears the hub again, with the signal. *not heard* at a hub that blinks = the phone does not listen. `still lost` has the same numbers when the app is hidden
+- since 1.12.5 the app listens for the hub during the return too, so `heard` comes before `back`. An attempt that ends at the step `service` was stuck on the old connection: it is cancelled after 2.5 seconds when the hub is heard, otherwise after 4
 - `before it`: the last 8 commands before `NO ANSWER`, when they were sent and how long the answers took
 - `chosen in the list`: another hub than the wanted one was tapped, perhaps one that was already connected
 - `joined` and `split`: two locomotives in one train

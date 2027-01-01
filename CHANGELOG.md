@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.5 – not released
+
+- **A train that stopped answering is back sooner** when the first attempt to connect it gets stuck. The app listens for its hub from the first moment, connects it as soon as the phone hears it, and gives up a stuck attempt after about three seconds instead of eight
+
 ## 1.12.4 – 2027-01-01
 
 - **The lights of a train come on and go off smoothly.** When a train changes its speed or direction they still switch at once, and so does the light of a DUPLO train
