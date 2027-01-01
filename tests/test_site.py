@@ -506,3 +506,15 @@ def test_nothing_is_measured_without_consent(browser, url):
     page.wait_for_load_state('networkidle')
     assert len(asked) == 2  # never in the app
     context.close()
+
+
+@pytest.mark.parametrize('path, code', [('', 'en'), ('cs/', 'cs')])
+def test_the_app_leads_to_what_data_we_collect(browser, url, path, code):
+    page = browser.new_page()
+    page.goto(url + path + '#privacy')
+    page.wait_for_load_state('networkidle')
+    words = tool.load()[code]['website']
+    assert page.evaluate("document.getElementById('privacy').open")
+    points = [x.replace('\u00a0', ' ') for x in page.locator('#privacy li').all_text_contents()]
+    assert points == [words[k].replace('<b>', '').replace('</b>', '') for k in ('prA', 'prB1', 'prC', 'prD', 'prE')]
+    page.close()

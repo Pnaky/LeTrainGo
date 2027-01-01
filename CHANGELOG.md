@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0 – 2027-01-01
+
+- **The connection log goes straight to the author.** When a train stops listening, tap *Settings → Help and version → Send connection log*. The app asks first and then shows a short number, which is all you need to mention. The log is deleted within 90 days. It can still be saved as a file
+- **Sent logs** stay in the settings under their numbers for the same 90 days, so you can read exactly what was sent
+- **Two coupled trains are drawn as one long train** with a locomotive at each end
+- **What data the app sends** is described in one place on the website, and the settings lead there
+
 ## 1.11.6 – 2027-01-01
 
 - **The tram from set 10308**, Holiday Main Street, has its picture and name. It needs the hub 88009 and the motor 88011

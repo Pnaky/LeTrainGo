@@ -445,6 +445,28 @@ def test_diary_goes_to_the_author_after_a_question(start, site):
     [text] = site.server.logs
     assert text.startswith('Le Train Go ') and text.startswith(page.evaluate("APP + ' ' + VERSION + ', connection log\\n'")) and ';connected;' in text
     page.click('#askyes')
+    # It stays in the app under its code, word for word, also the next time
+    page.reload()
+    page.click('#gear')
+    page.show('#diary')
+    assert page.locator('#senttitle').is_visible()
+    [row] = page.locator('#sentlogs button').all()
+    assert row.inner_text().startswith('K7F3A') and 'smaže se' in row.inner_text()
+    row.click()
+    assert 'K7F3A' in page.inner_text('#logtitle') and page.evaluate("$('logtext').textContent") == text
+    page.click('#logbox .closer')
+    # After 90 days it is gone from the counter, so also from here
+    page.evaluate("localStorage.setItem(SENT, JSON.stringify(readSent().map((x) => ({ ...x, at: x.at - 91 * 864e5 })))); drawSent()")
+    assert page.locator('#sentlogs button').count() == 0 and page.locator('#senttitle').is_hidden()
+
+
+def test_sent_logs_make_room_for_the_new_one(start):
+    page = start()
+    kept = page.evaluate('''() => {
+      saveSent(Array.from({ length: 30 }, (_, i) => ({ code: 'AAAA' + 'ABCDEFGHJKLMNPQRSTUVWXYZ234567'[i], at: Date.now() - i, text: 'x'.repeat(400000) })));
+      return readSent().map((x) => x.code);
+    }''')
+    assert kept[0] == 'AAAAA' and 1 <= len(kept) < 20
 
 
 def test_diary_that_was_not_sent_says_so(start, site):
@@ -456,3 +478,4 @@ def test_diary_that_was_not_sent_says_so(start, site):
     page.click('#askyes')
     page.wait_for_function("document.querySelector('#asktext').textContent.includes('soubor')")
     page.click('#askyes')
+    assert page.locator('#sentlogs button').count() == 0

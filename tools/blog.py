@@ -135,7 +135,7 @@ def page(code, paths, title, description, data, inside, languages, kind='article
 {inside}
 <footer><div class="in"><div class="end"><img src="/img/logo.svg" width="330" height="238" alt="" loading="lazy"><a class="go" href="/play/">{text['open']}</a></div>
 <p class="legal">{text['z1']} {text['z2']}</p>
-<details class="priv" id="privacy"><summary>{text['prH']}</summary><p>{text['pr1']}</p><p>{text['pr2']}</p><button type="button" id="cookies">{text['prB']}</button></details>
+<details class="priv" id="privacy"><summary>{text['prH']}</summary><p>{text['pr1']}</p><ul>{''.join('<li>' + text[k] + '</li>' for k in ('prA', 'prB1', 'prC', 'prD', 'prE'))}</ul><p>{text['pr2']}</p><button type="button" id="cookies">{text['prB']}</button></details>
 <p class="by"><span>© 2026 <a href="{words['author']}">Jan Pňakovič</a></span><a href="/{PATHS[code]}">Blog</a><a href="{GITHUB}">GitHub</a></p></div></footer>
 <section class="ask" id="ask" aria-labelledby="askt" hidden><p id="askt">{text['ck']}</p><div><button type="button" value="denied">{text['ckN']}</button><button type="button" value="granted">{text['ckY']}</button></div></section>
 <script src="/measure.js"></script>

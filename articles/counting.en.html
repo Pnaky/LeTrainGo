@@ -13,6 +13,7 @@
 <p>So this game lasted 22 minutes, with two trains and fourteen departures. One hub didn't answer the first time.</p>
 <p>The summary is never stored as a whole. The counter takes it apart and adds each number to the total for that day. What remains is something like “December 30: 465 departures”, and there is no way to tell how many of them were yours.</p>
 <p>Names of trains, photos and hub addresses are not sent. If the app itself breaks, only the kind of error and a line number in the code go out, not its text. Cloudflare sees your IP address, as any server does. It uses it to allow at most 20 messages a minute, and it never reaches the numbers.</p>
+<p><strong>The connection log, only when you send it yourself.</strong> Since version 1.12.0 you can send it with a tap in the settings when a train stops listening. It holds the times when trains connected and disconnected, the type of the phone, set numbers and the state of the hubs. It is the only thing kept whole, under a number the app shows you, and it is deleted within 90 days. You can read in the app what was sent. All the data is described in one place, in <a href="/#privacy">Privacy and cookies</a>.</p>
 <h2>Three days on the rails</h2>
 <figure><div class="yard">
 <div class="run"><p><em>December 28</em><strong>60</strong><span><b>36</b> first, <b>24</b> later</span></p><img src="/story/count-28.webp" width="1600" height="192" alt="A train with containers: 60 openings, 36 of them the first on a device and 24 later ones" loading="lazy"></div>
@@ -37,4 +38,4 @@
 <p>So what helps me most is still a note on <a href="https://github.com/Pnaky/LeTrainGo/issues">GitHub</a> saying what happened and with which set.</p>
 <h2>Turn it on, turn it off, check it</h2>
 <p>The switch <b>Help with development</b> is in the settings of the app. Everything works the same without it. Turning it off also deletes any summaries still waiting on your phone to be sent.</p>
-<p>You don't have to take my word for it. <a href="https://github.com/Pnaky/LeTrainGo/blob/main/counter/worker.mjs">All the code of the counter</a> is public and under a hundred lines long. And if it's your train that won't connect, go through <a href="/blog/train-not-connecting/">the eight things to check</a>.</p>
+<p>You don't have to take my word for it. <a href="https://github.com/Pnaky/LeTrainGo/blob/main/counter/worker.mjs">All the code of the counter</a> is public and a little over a hundred lines long. And if it's your train that won't connect, go through <a href="/blog/train-not-connecting/">the eight things to check</a>.</p>
