@@ -311,7 +311,7 @@ def test_diary_says_what_happened_without_names(start):
     page.evaluate("navigator.canShare = () => true, navigator.share = async (x) => { window.shared = { title: x.title, name: x.files[0].name, text: await x.files[0].text() }; }, 1")
     page.click('#gear')
     page.show('#diary')
-    page.click('#diary')
+    page.click('#diaryfile')
     page.wait_for_function('window.shared')
     shared = page.evaluate('shared')
     text = shared['text']
@@ -424,7 +424,35 @@ def test_diary_without_sharing_is_copied(start):
     page.click('#gear')
     page.show('#diary')
     page.evaluate('navigator.canShare = undefined, 1')
-    page.click('#diary')
+    page.click('#diaryfile')
     page.wait_for_function("document.querySelector('#ask[open]')")
     assert 'connection log' in page.evaluate('navigator.clipboard.readText()')
+    page.click('#askyes')
+
+
+def test_diary_goes_to_the_author_after_a_question(start, site):
+    page = start(trains=1, remember=True)
+    page.click('#gear')
+    page.show('#diary')
+    page.click('#diary')
+    assert '90 dnů' in page.inner_text('#asktext')
+    page.click('#askno')
+    page.wait_for_timeout(200)
+    assert site.server.logs == []
+    page.click('#diary')
+    page.click('#askyes')
+    page.wait_for_function("document.querySelector('#asktext').textContent.includes('K7F3A')")
+    [text] = site.server.logs
+    assert text.startswith('Le Train Go ') and text.startswith(page.evaluate("APP + ' ' + VERSION + ', connection log\\n'")) and ';connected;' in text
+    page.click('#askyes')
+
+
+def test_diary_that_was_not_sent_says_so(start, site):
+    page = start()
+    site.server.answer = 503
+    page.click('#gear')
+    page.show('#diary')
+    page.click('#diary')
+    page.click('#askyes')
+    page.wait_for_function("document.querySelector('#asktext').textContent.includes('soubor')")
     page.click('#askyes')

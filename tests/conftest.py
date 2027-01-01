@@ -22,6 +22,14 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
     def do_POST(self):  # stands in for counter/worker.mjs
         text = self.rfile.read(int(self.headers['Content-Length'])).decode()
+        if self.path == '/usagelog':
+            self.server.logs.append(text)
+            code = b'K7F3A' if self.server.answer == 204 else b''
+            self.send_response(200 if code else self.server.answer)
+            self.send_header('Content-Length', str(len(code)))
+            self.end_headers()
+            self.wfile.write(code)
+            return
         (self.server.opened if 'opened' in json.loads(text) else self.server.received).append(text)
         self.send_response(self.server.answer)
         self.send_header('Content-Length', '0')
@@ -34,7 +42,7 @@ def site(tmp_path):
     folder = tmp_path / 'app'
     shutil.copytree(ROOT.parent / 'site' / 'play', folder)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(folder)))
-    server.received, server.opened, server.answer = [], [], 204
+    server.received, server.opened, server.logs, server.answer = [], [], [], 204
     address = f'http://127.0.0.1:{server.server_port}/'
     page = folder / 'index.html'
     text = re.sub(r"const HOME = '[^']+'", f"const HOME = '{address[:-1]}'", page.read_text(encoding='utf-8'))

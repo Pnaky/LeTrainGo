@@ -1,5 +1,6 @@
 // Counts how the app is used. Runs on Cloudflare at its own address, the app sends it short messages.
 // Only sums per day are stored: no addresses, no identifiers and no separate records of a visit or a play.
+// The one exception is the connection log, which a person sends by a tap in the settings. It has a code and is deleted after 90 days.
 
 const APP = 'https://letraingo.app';
 const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|curl|wget|python/i;
@@ -7,17 +8,19 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternal
 const COUNTS = new Set(['go', 'back', 'light', 'lost', 'install', 'connect', 'connect auto', 'connect cancelled', 'save failed',
   'stop button', 'stop all', 'stop slider', 'stop station', 'stop stuck', 'stop hidden', 'stop off', 'stop tile',
   'end 10', 'end 20', 'end 30', 'end reached', 'end more', 'together started', 'guest joined', 'two locomotives', 'game controller']);
-const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, counts: 60, size: 4000 };
+const MOST = { count: 1000, minutes: 600, trains: 8, guests: 8, counts: 60, size: 4000, log: 300000, logs: 300, days: 90 };
 
 export default {
   async fetch(request, env) {
     const answer = (status) => new Response(null, { status, headers: { 'access-control-allow-origin': APP, 'cache-control': 'no-store' } });
     if (request.method !== 'POST') return answer(405);
     if (request.headers.get('origin') !== APP) return answer(403);
-    if (Number(request.headers.get('content-length')) > MOST.size) return answer(413);
+    const log = new URL(request.url).pathname === '/log', size = log ? MOST.log : MOST.size;
+    if (Number(request.headers.get('content-length')) > size) return answer(413);
     if (env.LIMIT && !(await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || '' })).success) return answer(429);
     const text = await request.text();
-    if (text.length > MOST.size) return answer(413);
+    if (text.length > size) return answer(413);
+    if (log) return keep(env, text, answer);
     let rows = null;
     try {
       const data = JSON.parse(text);
@@ -26,8 +29,25 @@ export default {
     if (!rows) return answer(400);
     try { if (rows.length) await add(env, rows); } catch (e) { console.error(e.message); return answer(503); } // the app sends a summary again later
     return answer(204);
-  }
+  },
+  // Every night, so that the logs disappear even when nobody sends another one
+  async scheduled(event, env) { await env.DB.prepare(OLD).run(); }
 };
+
+// The connection log of one phone. It is only kept for the author to read, and only when it looks like one from the app.
+const LOG = /^Le Train Go (\d{1,3}\.\d{1,3}\.\d{1,3}), connection log\n/;
+const OLD = `DELETE FROM logs WHERE day <= date('now', '-${MOST.days} days')`;
+const MANY = `DELETE FROM logs WHERE code NOT IN (SELECT code FROM logs ORDER BY day DESC, rowid DESC LIMIT ${MOST.logs})`; // somebody could fill the database
+async function keep(env, text, answer) {
+  const version = LOG.exec(text);
+  if (!version) return answer(400);
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32, without those that look alike
+  const code = [...crypto.getRandomValues(new Uint8Array(5))].map((x) => letters[x % 32]).join('');
+  try {
+    await env.DB.batch([env.DB.prepare('INSERT INTO logs (code, day, version, text) VALUES (?1, ?2, ?3, ?4)').bind(code, new Date().toISOString().slice(0, 10), version[1], text), env.DB.prepare(OLD), env.DB.prepare(MANY)]);
+  } catch (e) { console.error(e.message); return answer(503); }
+  return new Response(code, { headers: answer(200).headers });
+}
 
 // The app was opened: "first" on this device, or "start" when it was there before
 function opened(request, what) {

@@ -17,15 +17,15 @@ RUN = """
 import worker from './counter/worker.mjs';
 const out = [];
 let SQL = null;
-for (const { method = 'POST', headers = {}, body, broken, tired } of JSON.parse(process.argv[1])) {
+for (const { method = 'POST', headers = {}, body, broken, tired, path = '', rows: long = 0 } of JSON.parse(process.argv[1])) {
   const rows = [];
-  const env = { DB: { prepare: (sql) => { SQL = sql; return { bind: (...row) => row }; }, batch: async (list) => { if (broken) throw new Error('database is off'); rows.push(...list); } } };
+  const env = { DB: { prepare: (sql) => { SQL = sql; return { sql, bind: (...row) => path ? { sql, row } : row }; }, batch: async (list) => { if (broken) throw new Error('database is off'); rows.push(...list); } } };
   if (tired) env.LIMIT = { limit: async () => ({ success: false }) };
-  const request = new Request('https://counter.example/', { method, body });
+  const request = new Request('https://counter.example/' + path, { method, body: long ? body + 'x;y\\n'.repeat(long) : body });
   Object.defineProperty(request, 'headers', { value: new Headers(headers) }); // Node.js does not allow setting some of them
   Object.defineProperty(request, 'cf', { value: { country: 'CZ' } });
   const answer = await worker.fetch(request, env);
-  out.push({ status: answer.status, readable: answer.headers.get('access-control-allow-origin'), rows });
+  out.push({ status: answer.status, text: await answer.text(), readable: answer.headers.get('access-control-allow-origin'), rows });
 }
 console.log(JSON.stringify({ SQL, out }));
 """
@@ -106,3 +106,24 @@ def test_app_counter_and_report_know_the_same_things():
     reasons = {'stop ' + x for x in re.findall(r"(?:halt\(\w+, |stopAll\(|why = )'(\w+)'", app)}
     assert counted | reasons | ends == known
     assert known <= {x for _, group in usage.PARTS for x in group}
+
+
+def test_connection_log_is_kept_under_a_code_and_deleted_after_90_days():
+    text = 'Le Train Go 1.11.7, connection log\nphone: Pixel\n'
+    _, out = run(send(text, path='log', rows=30000), send('hello', path='log'), send(text, path='log', rows=80000), send(text, path='log', broken=True), send(text, path='log', tired=True), send(text, rows=30000))
+    assert [x['status'] for x in out] == [200, 400, 413, 503, 429, 413]
+    assert re.fullmatch('[A-Z2-9]{5}', out[0]['text']) and out[0]['readable'] == 'https://letraingo.app'
+    db = sqlite3.connect(':memory:')
+    db.row_factory = sqlite3.Row
+    db.executescript((ROOT / 'counter' / 'schema.sql').read_text(encoding='utf-8'))
+    for age in (0, 89, 91):
+        db.execute("INSERT INTO logs VALUES (?, date('now', ?), '1.11.7', 'old')", (f'OLD{age:02}', f'-{age} days'))
+    for step in out[0]['rows']:
+        db.execute(step['sql'], step.get('row', []))
+    left = [dict(r) for r in db.execute(usage.LOGS)]
+    assert {r['code'] for r in left} == {out[0]['text'], 'OLD00', 'OLD89'}
+    assert db.execute(usage.log(out[0]['text'])).fetchone()['text'] == text + 'x;y\n' * 30000
+    db.executemany("INSERT INTO logs VALUES (?, date('now'), '1', 'x')", [(f'N{i}',) for i in range(400)])
+    for step in out[0]['rows'][1:]:
+        db.execute(step['sql'])
+    assert db.execute('SELECT count(*) FROM logs').fetchone()[0] == 300

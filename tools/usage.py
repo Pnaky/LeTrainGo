@@ -2,9 +2,12 @@
 
 python tools/usage.py          the last 30 days
 python tools/usage.py 7        the last 7 days
+python tools/usage.py logs     the connection logs people sent
+python tools/usage.py K7F3A    one of them
 """
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -51,14 +54,31 @@ def report(rows):
     return '\n'.join(lines).strip() or 'Nothing counted yet'
 
 
-def main(args):
-    days = int(args[0]) if args else 30
+def ask(sql):
     npx = shutil.which('npx') or sys.exit('Install Node.js first')
-    done = subprocess.run([npx, 'wrangler', 'd1', 'execute', 'letraingo', '--remote', '--json', '--command', query(days)],
+    done = subprocess.run([npx, 'wrangler', 'd1', 'execute', 'letraingo', '--remote', '--json', '--command', sql],
                           cwd=COUNTER, capture_output=True, text=True, encoding='utf-8')
     if done.returncode:
         sys.exit(done.stderr or done.stdout)
-    print(f'Last {days} days\n\n' + report(json.loads(done.stdout)[0]['results']))
+    return json.loads(done.stdout)[0]['results']
+
+
+LOGS = 'SELECT code, day, version, length(text) AS size FROM logs ORDER BY day DESC, rowid DESC'
+
+
+def log(code):
+    return f"SELECT text FROM logs WHERE code = '{code}'"
+
+
+def main(args):
+    what = args[0] if args else '30'
+    if what == 'logs':
+        print('\n'.join(f"{r['code']}  {r['day']}  {r['version']}  {r['size']} characters" for r in ask(LOGS)) or 'No logs')
+    elif re.fullmatch('[A-Z2-9]{5}', what):
+        found = ask(log(what))
+        print(re.sub(r'[^\n\x20-\x7e\xa0-\uffff]', '', found[0]['text']) if found else 'There is no such log, they are deleted after 90 days')
+    else:
+        print(f'Last {int(what)} days\n\n' + report(ask(query(int(what)))))
 
 
 if __name__ == '__main__':

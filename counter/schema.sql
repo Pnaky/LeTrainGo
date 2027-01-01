@@ -6,3 +6,11 @@ CREATE TABLE IF NOT EXISTS counts (
   n INTEGER NOT NULL,
   PRIMARY KEY (day, what, detail)
 ) WITHOUT ROWID;
+
+-- Connection logs people sent from the settings, deleted after 90 days
+CREATE TABLE IF NOT EXISTS logs (
+  code TEXT PRIMARY KEY,
+  day TEXT NOT NULL,
+  version TEXT NOT NULL,
+  text TEXT NOT NULL
+);
