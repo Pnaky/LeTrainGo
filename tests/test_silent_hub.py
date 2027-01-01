@@ -321,7 +321,8 @@ def test_diary_says_what_happened_without_names(start):
     whats = [x.split(';')[2] for x in text.split('time;train;what;detail\n')[1].splitlines()]
     order = ['opened', 'connected', 'NO ANSWER', 'disconnected', 'connected', 'back', 'hidden', 'opened']
     assert [x for x in whats if x in order][:8] == order  # it may connect again meanwhile
-    assert re.search(r'NO ANSWER;command 81 00, speed 40, wanted 0$', text, re.M)
+    assert re.search(r'NO ANSWER;command 81 00, speed 40, wanted 0, messages from the hub 0 since then and \d+ before, last \d+\.\d s ago$', text, re.M)
+    assert text.count('firmware;1.7.37.1510') == 1 or 'firmware 1.7.37.1510' in text
     assert re.search(r'disconnected;MOVING, connected \d+ s, commands \d+, answer \d+ ms, longest \d+ ms, signal -55 dBm, battery 77 %$', text, re.M)
     assert 'Tajn' not in text and '01:02:03' not in text and 'device-' not in text
 
@@ -338,6 +339,52 @@ def test_diary_says_who_was_turned_off_and_looked_for(start):
     assert [x.split(';')[1:] for x in diary(page, 'turned off')] == [['train 2', 'turned off', 'by its button'], ['train 3', 'turned off', 'by the app']]
     assert re.search(r', looking for train 2 and train 3$', diary(page, 'NO ANSWER')[0])
     assert not [x for x in diary(page, 'disconnected') if 'train 2' in x or 'train 3' in x]
+
+
+def test_diary_tells_a_stuck_command_from_a_lost_connection(start):
+    page = start(trains=2, remember=True)
+    drive(page)
+    silence(page)
+    page.locator('input[type=range]').nth(0).fill('60')
+    page.wait_for_timeout(800)
+    page.evaluate('fake.signal(1, -60); fake.signal(1, -61)')  # the hub still talks
+    drive(page, '30', train=1)  # and the other one answers
+    page.wait_for_function('trains[0].hung')
+    [row] = diary(page, 'NO ANSWER')
+    assert re.search(r', messages from the hub 2 since then and \d+ before, last 1\.\d s ago, train 2 spoke \d+\.\d s ago and answered [01]\.\d s ago$', row), row
+
+
+def test_diary_has_the_warnings_of_the_hub(start):
+    page = start(trains=1, remember=True)
+    page.wait_for_function("fake.log.filter((x) => x.m[0] === 3).map((x) => x.m.join()).join(' ') === '3,1,1 3,2,1 3,4,1'")
+    assert diary(page, 'hub says') == []  # it says that it is all right
+    page.evaluate("for (let i = 0; i < 5; i++) fake.alert(1, 1); fake.alert(1, 2, 0); fake.emit[1]([5, 0, 5, 0x81, 7]); fake.emit[1]([4, 0, 2, 0x31])")
+    assert [x.split(';')[3] for x in diary(page, 'hub says')] == ['low voltage', 'error 7 of command 81', 'will disconnect']
+    page.evaluate('fake.gone(trains[0])')
+    assert re.search(r'low voltage 0\.\d s ago', diary(page, 'disconnected')[0])
+    page.wait_for_function('trains[0].live', timeout=6000)
+    assert page.evaluate('Object.keys(trains[0].alerts).length') == 0
+
+
+def test_hub_that_does_not_know_the_extra_questions_is_not_asked_again(start):
+    page = start()
+    page.evaluate("""() => { const pick = navigator.bluetooth.requestDevice; navigator.bluetooth.requestDevice = async () => { const d = await pick(), { connect } = d.gatt;
+        d.gatt.connect = async () => { const s = await connect(), c = await (await s.getPrimaryService()).getCharacteristic(); if (!c.odd) { c.odd = true; const write = c.writeValueWithResponse;
+            c.writeValueWithResponse = (d) => { if (d[2] !== 3) return write(d); window.asked = (window.asked || 0) + 1; return new Promise(() => {}); }; } return s; }; return d; }; }""")
+    page.evaluate('void connectTrain(null)')
+    page.wait_for_function('window.asked === 1')
+    page.wait_for_function('trains[0].hung', timeout=5000)
+    page.wait_for_function('trains[0].live && !trains[0].hung', timeout=6000)
+    page.wait_for_timeout(500)
+    assert page.evaluate('asked') == 1 and page.evaluate('trains[0].connected')
+    page.evaluate("document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
+
+
+def test_diary_says_which_hubs_are_one_train(start):
+    page = start(trains=3, remember=True)
+    page.evaluate("setPicture(trains[0], 'expres')")
+    couple(page)
+    assert page.evaluate('devices().map(who)') == ['train 1 (60337, one train with train 2)', 'train 2 (one train with train 1)', 'train 3']
 
 
 def test_diary_says_that_a_train_did_not_come_back(start):

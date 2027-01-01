@@ -7,7 +7,7 @@
 - *Connect* cannot be tapped while the app itself is connecting the train
 - The warning about a lost train does not return after you close it
 - A train turned off in the app and on again within three seconds stays connected
-- The connection log says which trains were turned off and which ones the app was looking for
+- The connection log says which trains were turned off and which ones the app was looking for. When a hub stops answering, also whether it still sends anything and how the other trains answer, and it has warnings from the hub itself (low voltage, high current), the version of its program and which two hubs are one train
 
 ## 1.11.4 – 2027-01-01
 

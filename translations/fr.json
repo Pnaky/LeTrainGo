@@ -220,7 +220,7 @@
     "logTitle": "Journal du train",
     "logCopied": "Le journal est copié, collez-le dans un message.",
     "diary": "Envoyer le journal de connexion",
-    "diaryNote": "quand un train n’obéit plus ou s’est déconnecté. Il contient les heures, le type de téléphone et les numéros des sets, aucun nom. Il ne va que là où vous l’envoyez",
+    "diaryNote": "quand un train n’obéit plus ou s’est déconnecté. Il contient les heures, le type de téléphone, les numéros des sets et l’état des hubs, aucun nom. Il ne va que là où vous l’envoyez",
     "diaryTitle": "Journal de connexion",
     "hungMsg": "{name} ne répondait plus, l’application s’est donc reconnectée et l’a arrêté.",
     "noBluetooth": "Ce navigateur ne gère pas le Bluetooth. Ouvrez la page dans Chrome en https.",

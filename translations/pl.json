@@ -220,7 +220,7 @@
     "logTitle": "Zapis jazdy",
     "logCopied": "Zapis skopiowany, wklej go do wiadomości.",
     "diary": "Wyślij zapis połączeń",
-    "diaryNote": "gdy pociąg przestał słuchać lub się rozłączył. Zawiera godziny, typ telefonu i numery zestawów, bez nazw. Trafi tylko tam, dokąd go wyślesz",
+    "diaryNote": "gdy pociąg przestał słuchać lub się rozłączył. Zawiera godziny, typ telefonu, numery zestawów i stan hubów, bez nazw. Trafi tylko tam, dokąd go wyślesz",
     "diaryTitle": "Zapis połączeń",
     "hungMsg": "{name} przestał odpowiadać, więc aplikacja połączyła się ponownie i go zatrzymała.",
     "noBluetooth": "Ta przeglądarka nie obsługuje Bluetooth. Otwórz stronę w Chrome przez https.",

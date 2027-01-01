@@ -220,7 +220,7 @@
     "logTitle": "Zugprotokoll",
     "logCopied": "Das Protokoll ist kopiert, füge es in eine Nachricht ein.",
     "diary": "Verbindungsprotokoll senden",
-    "diaryNote": "wenn ein Zug nicht mehr reagiert oder die Verbindung verloren hat. Es enthält Zeiten, Handytyp und Setnummern, keine Namen. Es geht nur dorthin, wohin du es schickst",
+    "diaryNote": "wenn ein Zug nicht mehr reagiert oder die Verbindung verloren hat. Es enthält Zeiten, Handytyp, Setnummern und Zustand der Hubs, keine Namen. Es geht nur dorthin, wohin du es schickst",
     "diaryTitle": "Verbindungsprotokoll",
     "hungMsg": "{name} hat nicht mehr geantwortet, darum hat die App ihn neu verbunden und angehalten.",
     "noBluetooth": "Dieser Browser kann kein Bluetooth. Öffne die Seite in Chrome über https.",

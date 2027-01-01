@@ -220,7 +220,7 @@
     "logTitle": "Registro do trem",
     "logCopied": "Registro copiado, cole em uma mensagem.",
     "diary": "Enviar registro de conexão",
-    "diaryNote": "para quando um trem parou de obedecer ou perdeu a conexão. Contém horários, o tipo de celular e números dos sets, sem nomes. Só vai para onde você enviar",
+    "diaryNote": "para quando um trem parou de obedecer ou perdeu a conexão. Contém horários, o tipo de celular, números dos sets e o estado dos hubs, sem nomes. Só vai para onde você enviar",
     "diaryTitle": "Registro de conexão",
     "hungMsg": "{name} parou de responder, por isso o app se conectou de novo e parou o trem.",
     "noBluetooth": "Este navegador não tem suporte a Bluetooth. Abra a página no Chrome com https.",

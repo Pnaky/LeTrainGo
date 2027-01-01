@@ -220,7 +220,7 @@
     "logTitle": "Vonatnapló",
     "logCopied": "A napló a vágólapon van, illeszd be egy üzenetbe.",
     "diary": "Kapcsolati napló küldése",
-    "diaryNote": "ha egy vonat nem engedelmeskedett vagy szétkapcsolódott. Időpontok, a telefon típusa és készletszámok vannak benne, nevek nincsenek. Csak oda jut el, ahová elküldöd",
+    "diaryNote": "ha egy vonat nem engedelmeskedett vagy szétkapcsolódott. Időpontok, a telefon típusa, készletszámok és a hubok állapota van benne, nevek nincsenek. Csak oda jut el, ahová elküldöd",
     "diaryTitle": "Kapcsolati napló",
     "hungMsg": "{name} nem válaszolt, ezért az alkalmazás újra csatlakozott és megállította.",
     "noBluetooth": "Ez a böngésző nem támogatja a Bluetootht. Nyisd meg az oldalt Chrome-ban, https címen.",

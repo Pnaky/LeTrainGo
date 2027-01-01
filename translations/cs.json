@@ -220,7 +220,7 @@
     "logTitle": "Záznam vláčku",
     "logCopied": "Záznam je zkopírovaný, stačí ho vložit do zprávy.",
     "diary": "Poslat záznam spojení",
-    "diaryNote": "když vlak přestal poslouchat nebo se odpojil. Jsou v něm časy, typ telefonu a čísla sad, žádná jména. Odejde jen tam, kam ho pošlete",
+    "diaryNote": "když vlak přestal poslouchat nebo se odpojil. Jsou v něm časy, typ telefonu, čísla sad a stav hubů, žádná jména. Odejde jen tam, kam ho pošlete",
     "diaryTitle": "Záznam spojení",
     "hungMsg": "{name} přestal odpovídat, proto jsem se znovu připojil a zastavil ho.",
     "noBluetooth": "Tento prohlížeč neumí Bluetooth. Otevřete stránku v Chromu přes https.",

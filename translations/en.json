@@ -220,7 +220,7 @@
     "logTitle": "Train log",
     "logCopied": "The log is copied, paste it into a message.",
     "diary": "Send connection log",
-    "diaryNote": "for when a train stopped listening or disconnected. It holds times, the type of the phone and set numbers, no names. It goes only where you send it",
+    "diaryNote": "for when a train stopped listening or disconnected. It holds times, the type of the phone, set numbers and the state of the hubs, no names. It goes only where you send it",
     "diaryTitle": "Connection log",
     "hungMsg": "{name} stopped answering, so the app connected again and stopped it.",
     "noBluetooth": "This browser has no Bluetooth support. Open the page in Chrome over https.",

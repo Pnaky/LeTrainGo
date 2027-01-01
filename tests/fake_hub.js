@@ -22,6 +22,7 @@
   fake.tile = (n, power) => { fake.engine = power; fake.emit[n]([7, 0, 0x45, 0x34, 1, 0xa0, 100 + power]); fake.emit[n]([5, 0, 0x45, 0x36, power]); };
   fake.pair = (n) => { fake.unpaired = fake.unpaired.filter((x) => x !== n); fake.start[n](); };
   fake.gone = (t) => { t.talk.since -= 60000; t.device.gatt.disconnect(); }; // out of range after a while, the app connects one that drops out at once by itself
+  fake.alert = (n, type, on = 255) => fake.emit[n]([6, 0, 3, type, 4, on]);
   fake.press = (port, value) => { for (const x of [value & 255, 0]) fake.emit[9]([5, 0, 0x45, port, x]); };
   fake.brick = (n, color) => { for (const x of [color, 255]) fake.emit[n]([5, 0, 0x45, 0x12, x]); };
   const signed = (x) => x > 127 ? x - 256 : x;
@@ -75,6 +76,8 @@
       if (m[2] === 1 && m[3] === 0x0d && !fake.silent.includes(n)) emit([11, 0, 1, 0x0d, 6, 1, 2, 3, 4, 5, n]);
       if (m[2] === 1 && m[3] === 0x0b) emit([6, 0, 1, 0x0b, 6, n === 9 ? 0x42 : 0x41]);
       if (m[2] === 1 && m[3] === 0x0d && late) { setTimeout(late, 30); late = null; }
+      if (m[2] === 1 && m[3] === 3) emit([9, 0, 1, 3, 6, 0x10, 0x15, 0x37, 0x17]); // 1.7.37.1510, the example from the documentation
+      if (m[2] === 3 && m[4] === 1) emit([6, 0, 3, m[3], 4, 0]);
       if (m[2] === 1 && m[3] === 6) emit([6, 0, 1, 6, 6, 77]);
       if (m[2] === 1 && m[3] === 5 && m[4] === 2) emit([6, 0, 1, 5, 6, -55 & 255]);
       if (m[2] === 1 && m[3] === 1 && m[4] === 1) { fake.names[n] = String.fromCharCode(...m.slice(5)); store('names', fake.names); }
