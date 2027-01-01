@@ -10,6 +10,7 @@ Key facts:
 - The LEGO remote control 88010 connects to the app (from version 1.9.0) and drives any of its trains: left buttons speed and stop, right buttons another train and stop all.
 - An Xbox controller drives the trains too (from version 1.11.0), over Bluetooth or a cable. More controllers can be used at once.
 - One train can have two hubs (from version 1.11.0): two locomotives that pull together, or lights at the other end that follow the direction.
+- Switches by Trixbrix with their motorized box (from version 1.12.0): up to six on one card, a tap throws the switch. Only the phone connected to the box controls it. Not yet tried in the app with a real box.
 - A train needs the Powered Up hub 88009 and a motor, usually 88011. Power Functions (infrared) and 9 V trains are not supported. For hubs of other brands, such as Mould King or BuWizz, there is the separate Android app [NoppenExpress](https://github.com/graefemeister/NoppenExpress).
 - Sets with the hub and motor in the box: 60337, 60536, 60336, 60470, 60508, 60198, 60197, 71044.
 - DUPLO trains (from version 1.9.0): 10874 and 10875, the hub and motor are built in. The app plays their four sounds (horn, steam, departure, water), switches the light and reacts to all five colored action bricks. From version 1.11.0 also the trains from 2025, 10427 and 10428: the app drives them, plays the horn, switches the light and sets the volume, and they read the tiles on the track by themselves.
@@ -21,7 +22,7 @@ Key facts:
 - Features: speed slider and step buttons, smooth starting and braking, immediate stop for one or all trains, station stop, lights, battery level, warning about a weak signal, top speed limit, child mode with big buttons and locked settings, end of play after 10, 20 or 30 minutes, light and dark mode, blinking of the hub light to find a train, two motors on one hub, playing on more phones, automatic stop when the screen turns off. Only DUPLO trains have sounds.
 - If Bluetooth disconnects during a ride, the app can no longer stop the train. Use the green button on the hub or lift the train off the track.
 - A hub accepts one connection at a time, so the official app has to be closed and the original remote stays off until the trains are connected.
-- The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees. The website uses Google Analytics only with consent and loads the YouTube player only after a click on the video.
+- The app tells a counter at Cloudflare that it was opened (stored only as daily sums by country, type of device and first or later opening; no cookies or identifiers). The app sends a summary after a play only if the user agrees, and a connection log only when the user sends it (kept under a number, deleted within 90 days). The website uses Google Analytics only with consent and loads the YouTube player only after a click on the video.
 - Languages: English, Czech, German, Spanish, French, Hungarian, Polish, Portuguese.
 - Author: Jan Pňakovič. The code was written with Claude Code.
 

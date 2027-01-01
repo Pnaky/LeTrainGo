@@ -157,6 +157,12 @@ Failures of the automatic connection are not counted, the app keeps trying to re
 
 In other rows `turned off` is a hub turned off by its button or by the app, and `not back` a train that did not connect in 15 seconds.
 
+## Switches on the track
+
+A box by Trixbrix that throws a switch connects like a LEGO hub with a motor on port A. A person says that it is a switch in the list of trains (*Trixbrix switch*), then it moves from `trains` to `points`. What drives or stops trains works only with `trains`, so it never reaches a switch.
+
+A tap sends the power 100 or -100 at once, one is straight and the other the branch. On a real box a stop does not move the switch, so the app never sends it. The box does not say how the switch lies: after connecting the app shows no position until the first tap, which sets it straight.
+
 ## Playing together
 
 A hub accepts one connection, so one phone keeps all the trains and the others tell it what they want. They run the same page as `/play/#<number>`. Their trains have `remote: true` and the usual cards, only `go`, `halt`, `station` and `setLight` send a wish instead of a command. The phone with the trains checks every wish (`fromGuest`): only an owner drives a train, only a free one can be taken, and only it decides who is an adult.

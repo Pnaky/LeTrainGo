@@ -36,6 +36,7 @@
 - 🎮 **Ovladač 88010** se připojí k aplikaci: levá tlačítka mění rychlost, pravá přepínají vlaky. Svítí barvou vlaku, který řídí. Každý telefon ve hře může mít svůj.
 - 🕹️ **Ovladač Xbox** přes Bluetooth nebo kabel: rychlost na spouštích, tlačítka pro výběr vlaku a zastavení. S více ovladači řídí víc lidí najednou.
 - 🚃 **Dva huby v jednom vlaku:** dvě lokomotivy táhnou společně a mají jedno ovládání, nebo má druhý hub jen světla a svítí vždy ta vpředu.
+- 🔀 **Výhybky Trixbrix:** až šest na jedné kartě pod vlaky, klepnutí na obrázek výhybku přehodí. Zvolíte levou nebo pravou, jak leží na kolejích a její barvu. Je potřeba motorová krabička Trixbrix. *Zastavit vše* nechává výhybky, jak jsou.
 - 🧱 **Vlaky DUPLO** se čtyřmi zvuky a světlem. Reagují na všech pět akčních kostek: houkačku, světlo, vodu, zastavení a otočení směru. Vlaky z roku 2025 (10427, 10428) čtou destičky na kolejích samy, aplikace je řídí, houká, zapíná světlo a nastavuje hlasitost.
 - 🧒 **Dětský režim:** velká tlačítka a tři rychlosti, úpravy a nastavení jsou zamčené. Nebo jen omezení nejvyšší rychlosti.
 - 🌙 **Konec hraní:** za 10, 20 nebo 30 minut vlaky plynule zastaví a jdou spát.
@@ -145,7 +146,7 @@ Vlaky s Power Functions (infračervené) a na 9 V ne. Z vlaků DUPLO fungují 10
 
 Aplikace komunikuje jen s vlaky, se serverem, ze kterého se načetla, a s naším počítadlem u Cloudflare. Při hře na více telefonech i s naším serverem tamtéž. Jména vlaků, fotky a nastavení zůstávají v prohlížeči. Jméno se na přání uloží i do hubu vlaku.
 
-Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Žádné cookies ani identifikátory.
+Když se aplikace otevře, dá počítadlu vědět. To ukládá jen součty za den: zemi, druh zařízení a jestli to na něm bylo poprvé. Žádné cookies ani identifikátory. Souhrn po hraní a záznam spojení odejdou jen s vaším souhlasem, [všechno na jednom místě](https://letraingo.app/cs/#privacy).
 
 Při hře na více telefonech jdou přes tento server jména, kresby, rychlosti a baterie vlaků a vybrané postavičky. Server je jen předává. Do konce hry si nechává náhodný klíč hry a anonymní značky telefonů, které jste z ní odebrali. Fotky se neposílají.
 

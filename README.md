@@ -36,6 +36,7 @@
 - 🎮 **Remote control 88010** connects to the app: left buttons for speed, right ones for another train. Its light has the color of the train. Every phone in the game can have its own.
 - 🕹️ **Xbox controller** over Bluetooth or a cable: triggers for the speed, buttons to choose a train and to stop. With more controllers, more people drive at once.
 - 🚃 **Two hubs in one train:** two locomotives pull together with one control, or the second hub has only lights and just the front end shines.
+- 🔀 **Trixbrix switches:** up to six on one card under the trains, a tap on the picture throws the switch. You choose left or right, how it lies on the track and its color. It needs the motorized box by Trixbrix. *Stop all* leaves the switches as they are.
 - 🧱 **DUPLO trains** with their four sounds and the light. They react to all five action bricks: horn, light, water, stop and turning back. The trains from 2025 (10427, 10428) read their tiles by themselves, the app drives them, honks, switches the light and sets the volume.
 - 🧒 **Child mode:** big buttons and three speeds, editing and settings are locked. Or only a top speed limit.
 - 🌙 **End of play:** after 10, 20 or 30 minutes the trains stop smoothly and go to sleep.
@@ -145,7 +146,7 @@ Not those with Power Functions (infrared) or 9 V. DUPLO trains 10874 and 10875 f
 
 The app talks only to the trains, to the server it was loaded from and to our counter at Cloudflare. When more phones play together, also to our server at Cloudflare. Names of trains, photos and settings stay in the browser. If you want, the name is also saved in the hub of the train.
 
-When the app opens, it lets the counter know. The counter stores only sums per day: country, type of device and whether it was the first time on that device. No cookies and no identifiers.
+When the app opens, it lets the counter know. The counter stores only sums per day: country, type of device and whether it was the first time on that device. No cookies and no identifiers. The summary after a play and the connection log leave the device only with your consent, [everything in one place](https://letraingo.app/#privacy).
 
 While more phones play together, the names, drawings, speeds and batteries of the trains and the chosen characters pass through that server. It only passes them on. Until the game ends it keeps a random key of the game and anonymous marks of the phones that were removed from it. Photos are not sent.
 

@@ -20,7 +20,7 @@ jobs:
           - part: trains
             files: test_duplo.py test_depot.py test_two.py test_silent_hub.py
           - part: together
-            files: test_together.py test_remote.py test_menus.py
+            files: test_together.py test_remote.py test_menus.py test_points.py
     name: test (${{ matrix.part }})
     runs-on: ubuntu-latest
     steps:

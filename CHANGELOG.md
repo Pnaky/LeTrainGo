@@ -2,6 +2,7 @@
 
 ## 1.12.0 – 2027-01-01
 
+- **Trixbrix switches.** Connect the motorized box like a train and tap *Trixbrix switch* in the list of trains. Up to six switches are on one card under the trains, a tap on the picture throws them. Choose left or right, how the switch lies on the track and its color. *Stop all*, the child mode and the end of play leave the switches as they are. With more phones, only the one connected to the box controls it. The switches have not been tried in the app with a real box yet, so please write how they work
 - **The connection log goes straight to the author.** When a train stops listening, tap *Settings → Help and version → Send connection log*. The app asks first and then shows a short number, which is all you need to mention. The log is deleted within 90 days. It can still be saved as a file
 - **Sent logs** stay in the settings under their numbers for the same 90 days, so you can read exactly what was sent
 - **Two coupled trains are drawn as one long train** with a locomotive at each end
