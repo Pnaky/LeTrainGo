@@ -162,7 +162,8 @@ def test_no_button_is_framed_when_a_dialog_opens(start):
         assert page.evaluate("getComputedStyle(document.activeElement).outlineStyle") == 'none', box
         page.keyboard.press('Tab')  # the keyboard still leads to the first button, and there the frame belongs
         assert page.evaluate("document.activeElement.matches('button,summary,a,select') && document.activeElement.matches(':focus-visible')"), box
-        page.evaluate(f"$('{box}').close()")
+        # The event comes later than the closing, and the one of the train card would close the depot, which is empty here
+        page.evaluate("(box) => new Promise((done) => { $(box).addEventListener('close', () => done(), { once: true }); $(box).close(); })", box)
 
 
 def test_iphone_is_led_to_the_steps(start):
