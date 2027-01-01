@@ -307,7 +307,7 @@
     "importBad": "Ce n’est pas une sauvegarde de Le Train Go.",
     "exportTitle": "Sauvegarde Le Train Go",
     "help": "Aider au développement",
-    "helpNote": "Après le jeu, l’application envoie un résumé : durée du jeu, images et moteurs des trains, nombre de départs et d’arrêts, aiguillages et leurs changements, problèmes de connexion et erreurs de l’application, mode enfant, manette de jeu, deux locomotives, jeu à plusieurs et fin du jeu, langue et version de l’application. Aucun nom, aucune photo ni adresse de train. Les ouvertures de l’application sont toujours comptées, sans noms.",
+    "helpNote": "Après le jeu, l’application envoie un résumé : durée du jeu, images et moteurs des trains, nombre de départs et d’arrêts, aiguillages, problèmes de connexion et erreurs de l’application, mode enfant, manette de jeu, deux locomotives, jeu à plusieurs et fin du jeu, langue et version de l’application. Aucun nom, aucune photo ni adresse de train. Les ouvertures de l’application sont toujours comptées, sans noms.",
     "helpWhy": "L’application est gratuite et sans publicité. Mais nous ne voyons pas où les trains posent problème. Chaque « Oui » nous aide à le découvrir plus tôt.",
     "helpAsk": "Pour les parents : l’application peut-elle envoyer un court résumé après le jeu ? Sans noms ni photos. Cela nous montre quoi améliorer.",
     "helpYes": "Oui",
