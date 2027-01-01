@@ -1173,6 +1173,14 @@ const ico = (d) => svg(d).replace('<svg ', '<svg class="ico" ');
 const shade = (hex, f) => '#' + [1, 3, 5].map((i) => Math.floor(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
 const draw = (set, hex, view) => '<svg viewBox="' + view + '" aria-hidden="true">' +
   ((view === set.loco ? '' : set.wagons) + set.art).replaceAll('{c}', hex).replaceAll('{d}', shade(hex, 0.72)).replaceAll('{e}', shade(hex, 0.75)) + '</svg>';
+// Two sets coupled by their wagons, with a locomotive at each end. The other one faces left. Every train ends around x = 312, its middle is in .card.
+const drawTwo = (set, other, hex) => {
+  const rear = (x) => 2 * (parseInt(x.card) + 186) - 312, [a, b] = [rear(set), rear(other)];
+  const left = a - 8 + b - 316, width = Math.max(372, 316 - left);
+  const inside = (x) => draw(x, hex, '').replace(/^<svg[^>]*>|<\/svg>$/g, '');
+  return '<svg viewBox="' + ((316 + left - width) / 2) + ' -9 ' + width + ' 66" aria-hidden="true">' + inside(set) + '<rect x="' + (a - 10) + '" y="42" width="12" height="3" fill="#46566f"/>' +
+    '<g transform="translate(' + (a - 8 + b) + ' 0) scale(-1 1)">' + inside(other) + '</g></svg>';
+};
 const battery = (level) => '<span class="bat' + (level <= 20 ? ' low' : '') + '" role="img" aria-label="' + T('battery', { n: level }) + '"><svg viewBox="0 0 22 12" aria-hidden="true">' +
   '<rect x=".75" y=".75" width="18" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.500"/><rect x="20" y="4" width="2" height="4" rx="1" fill="currentColor"/>' +
   '<rect x="2.750" y="2.750" width="' + (14 * Math.max(level, 6) / 100).toFixed(1) + '" height="6.500" rx="1" fill="currentColor"/></svg>' + T('percent', { n: level }) + '</span>';
@@ -1298,9 +1306,12 @@ function setPicture(t, set) {
   if (editing === t) drawPickers();
 }
 
+// The set at the other end of the train, when it has a locomotive of its own there
+const rearSet = (t) => SETS.find((x) => x.id === (t.second ? !t.second.bare && t.second.set : t.twin));
 // Picture of a train: the whole train, or only its locomotive (loco)
 function picture(t, loco) {
   const set = SETS.find((x) => x.id === t.set);
+  if (set && !loco && rearSet(t)) return drawTwo(set, rearSet(t), COLORS[t.color].hex);
   if (set) return draw(set, COLORS[t.color].hex, loco ? set.loco : set.card);
   if (t.set === 'foto' && t.photo) return '<img alt="" src="' + t.photo + '">';
   return ico(ICONS[t.icon]);
@@ -1310,7 +1321,7 @@ const kind = (t) => {
   return KIND[t.duplo ? 'duplo' : set && set.num.startsWith('60') ? 'city' : 'other'];
 };
 const freeColor = () => Math.max(0, COLORS.findIndex((c, i) => !group().some((t) => t.color === i)));
-const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, duplo: false, speaker: null, play: null, path: 0, sure: null, heard: null, doubt: null, told: 0, volume: null, loud: null, second: null, first: null, bare: false, ends: true, cross: false, way: 1, meter: null, wheels: null, rolled: 0, ran: false, repeat: 0, eye: null, brick: null, passed: null, passedAt: 0, turn: null, skip: null, battery: null, signal: null, weak: false, lost: false, release: null, hubName: false, inHub: null, connected: false, live: false, hung: false, returning: false, trouble: null, owes: false, shaky: false, curious: true, firmware: null, alerts: {}, talk: null, busy: false, queue: Promise.resolve(), ...data });
+const newTrain = (data) => ({ set: null, photo: null, device: null, speed: 0, sent: null, deviceId: null, watch: null, hard: false, wake: null, station: null, ride: null, why: '', motor: null, stuck: false, guard: false, loads: {}, amps: null, avg: null, limit: null, log: [], over: 0, steady: 0, port: null, port2: null, flips: null, light: 0, reversed: false, lightPort: null, duplo: false, speaker: null, play: null, path: 0, sure: null, heard: null, doubt: null, told: 0, volume: null, loud: null, second: null, first: null, bare: false, ends: true, cross: false, way: 1, meter: null, wheels: null, rolled: 0, ran: false, repeat: 0, eye: null, brick: null, passed: null, passedAt: 0, turn: null, skip: null, battery: null, signal: null, weak: false, lost: false, release: null, twin: null, hubName: false, inHub: null, connected: false, live: false, hung: false, returning: false, trouble: null, owes: false, shaky: false, curious: true, firmware: null, alerts: {}, talk: null, busy: false, queue: Promise.resolve(), ...data });
 
 /* ---------- Depot ---------- */
 // More trains are remembered than fit on the main screen. The others wait in the depot with their names, colors and pictures.
@@ -2370,7 +2381,7 @@ function render(t) {
   const color = COLORS[t.color].hex;
   t.el.style.setProperty('--c', color);
   const q = (s) => t.el.querySelector(s);
-  const look = [lang, t.set, t.color, t.icon, t.photo && t.photo.length, !!t.second, !!t.second && t.second.bare].join();
+  const look = [lang, t.set, t.color, t.icon, t.photo && t.photo.length, !!t.second, !!t.second && t.second.bare, (rearSet(t) || {}).id].join();
   if (t.look !== look) { // redrawn only when it changes, not on every slider move
     t.look = look;
     const set = SETS.find((x) => x.id === t.set);
@@ -2706,7 +2717,7 @@ function drawSets() {
     return b;
   }));
   const row = rows.find((x) => x.id === current);
-  $('choose').querySelector('.thumb').innerHTML = row.art;
+  $('choose').querySelector('.thumb').innerHTML = rearSet(t) && SETS.some((x) => x.id === current) ? picture(t, false) : row.art;
   $('chosen').innerHTML = row.name + '<small>' + T('tapToChange') + '</small>';
 }
 
@@ -3009,7 +3020,7 @@ function checkEnd() {
 function goToSleep() {
   for (const t of trains) if (t.speed !== 0 || t.station || t.turn) { t.station = null; t.why = 'off'; setSpeed(t, 0); }
   const train = trains.find((t) => SETS.some((x) => x.id === t.set));
-  $('nighttrain').innerHTML = draw(SETS.find((x) => x.id === (train ? train.set : 'expres')), COLORS[train ? train.color : 5].hex, train ? SETS.find((x) => x.id === train.set).card : SETS[0].card);
+  $('nighttrain').innerHTML = train ? picture(train, false) : draw(SETS[0], COLORS[5].hex, SETS[0].card);
   $('sleep').showModal();
   tellGuests();
 }
@@ -3276,7 +3287,7 @@ function dropTrain(t) {
 // A train as another phone describes it. What was tapped here counts until the answer comes.
 function mirror(t, x, answered) {
   const whole = (value, most) => Number.isInteger(value) && Math.abs(value) <= most ? value : 0, index = (value, list) => Number.isInteger(value) && value in list ? value : 0;
-  Object.assign(t, { duplo: x.duplo === true, name: String(x.name).slice(0, 20), set: SETS.some((s) => s.id === x.set) ? x.set : null, icon: index(x.icon, ICONS), color: index(x.color, COLORS),
+  Object.assign(t, { duplo: x.duplo === true, name: String(x.name).slice(0, 20), set: SETS.some((s) => s.id === x.set) ? x.set : null, twin: SETS.some((s) => s.id === x.twin) ? x.twin : null, icon: index(x.icon, ICONS), color: index(x.color, COLORS),
     connected: x.on === true, port: x.on === true ? 0 : null, battery: Number.isInteger(x.battery) ? whole(x.battery, 100) : null, weak: x.weak === true, stuck: x.stuck === true, lightPort: x.light === null ? null : 1 });
   if (answered || !(t.until > performance.now())) {
     t.speed = whole(x.speed, 100);
@@ -3302,7 +3313,7 @@ function tellGuests() {
   const who = (t) => game.people.has(t.by) ? game.people.get(t.by).avatar : isFree(t) ? null : -1; // -1 = this phone
   const { max, step, wait: stay } = prefs;
   const news = JSON.stringify({ all: {
-    trains: trains.map((t) => ({ no: t.no, duplo: t.duplo, from: t.from ? game.people.get(t.from).avatar : null, hub: t.hub, name: t.name, set: t.set, icon: t.icon, color: t.color, by: who(t), on: rides(t), speed: t.speed, station: t.station ? { speed: t.station.speed, arrived: t.station.arrived !== null, water: !!t.station.water } : null,
+    trains: trains.map((t) => ({ no: t.no, duplo: t.duplo, from: t.from ? game.people.get(t.from).avatar : null, hub: t.hub, name: t.name, set: t.set, twin: (rearSet(t) || {}).id, icon: t.icon, color: t.color, by: who(t), on: rides(t), speed: t.speed, station: t.station ? { speed: t.station.speed, arrived: t.station.arrived !== null, water: !!t.station.water } : null,
       light: lit(t) ? t.light : null, battery: charge(t), weak: units(t).some((u) => u.weak), stuck: t.stuck })),
     people: Object.fromEntries([...game.people.values()].map((p) => [p.avatar, { n: p.n, adult: p.adult }])),
     prefs: { max, step, wait: stay }, room: MAX_TRAINS.more - trains.flatMap(units).length,

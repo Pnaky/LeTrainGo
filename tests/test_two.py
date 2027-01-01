@@ -240,3 +240,29 @@ def test_hub_with_lights_only(start):
     page.wait_for_function("trains[0].second.connected && !connecting")
     page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")
     assert page.evaluate("trains.length") == 1
+
+
+def test_two_coupled_sets_are_drawn_as_one_long_train(start):
+    page = start(size=(1280, 800), trains=2)
+    page.evaluate("setPicture(trains[0], 'expres'); setPicture(trains[1], 'osobni')")
+    width = lambda: int(float(page.locator('.view svg').first.get_attribute('viewBox').split()[2]))
+    assert width() == 372
+    couple(page)
+    assert width() > 600 and page.locator('.view svg g[transform*="scale(-1 1)"]').count() == 1
+    box = page.evaluate("""() => { const s = document.querySelector('.view svg'), v = s.viewBox.baseVal, all = [...s.children].map((x) => x.getBBox()), g = s.querySelector(':scope > g').getCTM(), m = s.getCTM();
+        const left = Math.min(...[...s.querySelectorAll('*')].map((x) => x.getBoundingClientRect().left)), right = Math.max(...[...s.querySelectorAll('*')].map((x) => x.getBoundingClientRect().right)), r = s.getBoundingClientRect(); return [left - r.left, r.right - right, r.width]; }""")
+    assert all(0 <= x < box[2] * 0.06 for x in box[:2]), box  # both noses fit
+    page.locator('.pic').first.click()
+    assert page.locator('#choose .thumb g[transform*="scale(-1 1)"]').count() == 1
+    page.click('#foldtwo summary')
+    page.click('#splitrow')
+    page.click('#askyes')
+    page.wait_for_function('trains.length === 2')
+    assert width() == 372
+
+
+def test_lights_at_the_other_end_make_no_second_train(start):
+    page = start(trains=1)
+    page.evaluate("setPicture(trains[0], 'expres'); const u = newTrain({ mac: 'x', set: 'expres', bare: true }); trains[0].second = u; u.first = trains[0]; render(trains[0])")
+    assert page.evaluate("!rearSet(trains[0]) && !picture(trains[0], false).includes('scale(-1 1)')")
+    page.evaluate("trains[0].second = null")
