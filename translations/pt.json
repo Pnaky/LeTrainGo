@@ -452,6 +452,8 @@
     "motorNote": "direção, parar se travar",
     "motorSwapped": "frente e ré estão invertidas",
     "setHub": "Hub",
+    "setLight": "Luzes",
+    "setLightNote": "conforme a direção, trocar",
     "volume": "Volume do trem",
     "volumeNote": "a buzina e os sons dos blocos de ação",
     "gameNow": "desconectado, esperando um botão",

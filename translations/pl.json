@@ -452,6 +452,8 @@
     "motorNote": "kierunek jazdy, zatrzymanie przy zablokowaniu",
     "motorSwapped": "przód i tył są zamienione",
     "setHub": "Hub",
+    "setLight": "Światła",
+    "setLightNote": "według kierunku jazdy, zamiana",
     "volume": "Głośność pociągu",
     "volumeNote": "klakson i dźwięki klocków akcji",
     "gameNow": "niepołączony, czeka na naciśnięcie przycisku",

@@ -452,6 +452,8 @@
     "motorNote": "Fahrtrichtung, Anhalten beim Feststecken",
     "motorSwapped": "vorwärts und rückwärts sind vertauscht",
     "setHub": "Hub",
+    "setLight": "Licht",
+    "setLightNote": "nach Fahrtrichtung, tauschen",
     "volume": "Lautstärke des Zuges",
     "volumeNote": "Hupe und Töne der Funktionssteine",
     "gameNow": "nicht verbunden, wartet auf eine Taste",

@@ -452,6 +452,8 @@
     "motorNote": "direction, stop when stuck",
     "motorSwapped": "forward and back are swapped",
     "setHub": "Hub",
+    "setLight": "Lights",
+    "setLightNote": "by the direction, swapping ends",
     "volume": "Volume of the train",
     "volumeNote": "the horn and the sounds of the action bricks",
     "gameNow": "not connected, waits for a button",

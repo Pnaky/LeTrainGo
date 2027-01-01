@@ -452,6 +452,8 @@
     "motorNote": "dirección, parar si se atasca",
     "motorSwapped": "adelante y atrás están intercambiados",
     "setHub": "Hub",
+    "setLight": "Luces",
+    "setLightNote": "según la dirección, intercambiar",
     "volume": "Volumen del tren",
     "volumeNote": "la bocina y los sonidos de los ladrillos de acción",
     "gameNow": "sin conexión, esperando un botón",

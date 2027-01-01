@@ -208,13 +208,14 @@ def test_battery_of_a_running_duplo_is_not_shown(start):
     page.evaluate("prefs.ramp = 0")
     connect(page, duplo=[1])
     level = lambda n: page.evaluate("n => { fake.emit[1]([6, 0, 1, 6, 6, n]); return trains[0].battery; }", n)
-    assert level(99) == 99
+    assert page.evaluate('trains[0].battery') == 77  # the first level after connecting
     page.click('.fwd')
     page.wait_for_function("trains[0].sent === 10")
-    assert level(87) == 99
+    assert level(65) == 77
     page.click('.halt')
     page.wait_for_function("trains[0].sent === 0")
-    assert level(98) == 98
+    assert level(76) == 77  # it still recovers
+    page.wait_for_function('trains[0].battery === 76', timeout=8000)
 
 
 def test_speed_is_spread_over_the_power_that_moves_the_train(start):

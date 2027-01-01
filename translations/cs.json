@@ -452,6 +452,8 @@
     "motorNote": "směr jízdy, hlídání zaseknutí",
     "motorSwapped": "vpřed a vzad je prohozeno",
     "setHub": "Hub",
+    "setLight": "Světla",
+    "setLightNote": "podle směru jízdy, prohození",
     "volume": "Hlasitost vlaku",
     "volumeNote": "houkačka a zvuky barevných kostek",
     "gameNow": "nepřipojeno, čeká na stisk tlačítka",

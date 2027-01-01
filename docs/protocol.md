@@ -12,7 +12,7 @@ Every message starts with its length and a zero byte. Both are left out below.
 | Bytes | Meaning |
 |---|---|
 | `81 port 11 51 00 power` | Motor power, −100 to 100 as a signed byte, 0 = roll out, 127 = brake |
-| `81 port 11 51 00 level` | Lights, 0 to 100 |
+| `81 port 11 51 00 level` | Lights, 0 to 100. The app fades them itself, one message every 50 ms |
 | `81 32 11 51 00 color` | Hub light, color index 0 to 10, 0 = off |
 | `01 0d 05` | Ask for the MAC address |
 | `01 06 02` | Subscribe to the battery level |
@@ -30,7 +30,7 @@ Every message starts with its length and a zero byte. Both are left out below.
 | `04 port 01 type type …` | Something was plugged in. Types used: 8 lights; motors 1 (45303), 2 (88011), 38 (88008), 46 (88013), 47 (88014), 48 (45603), 49 (45602), 65 (45607), 75 (88018), 76 (88017) |
 | `04 port 00` | Something was unplugged |
 | `01 0d 06 …` | MAC address, 6 bytes |
-| `01 06 06 percent` | Battery level |
+| `01 06 06 percent` | Battery level. It falls under load, so the app shows only the level of a train that has been standing for 5 seconds |
 | `01 05 06 dBm` | Signal the hub hears, a signed byte, 0 = not known |
 | `01 01 06 …` | Name of the hub |
 | `01 0b 06 type` | Kind of device, `42` = remote control 88010 |

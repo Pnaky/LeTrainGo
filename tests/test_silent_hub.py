@@ -378,7 +378,7 @@ def test_own_commands_heard_back_change_nothing(start):
     assert '1,6,2' in heard and '1,5,2' in heard and '3,1,1' in heard, heard
     assert page.evaluate(state) == before and diary(page, 'hub says') == []
     page.evaluate('fake.emit[1]([6, 0, 1, 6, 6, 70])')
-    assert page.evaluate('trains[0].battery') == 70
+    assert page.evaluate('trains[0].measured') == 70
 
 
 def test_hub_that_does_not_know_the_extra_questions_is_not_asked_again(start):

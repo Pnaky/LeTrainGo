@@ -452,6 +452,8 @@
     "motorNote": "menetirány, megállás elakadáskor",
     "motorSwapped": "az előre és a hátra fel van cserélve",
     "setHub": "Hub",
+    "setLight": "Fények",
+    "setLightNote": "menetirány szerint, csere",
     "volume": "A vonat hangereje",
     "volumeNote": "a kürt és az akciókockák hangja",
     "gameNow": "nincs csatlakoztatva, gombnyomásra vár",

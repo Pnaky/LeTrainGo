@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.12.4 – 2027-01-01
+
+- **The lights of a train come on and go off smoothly.** When a train changes its speed or direction they still switch at once, and so does the light of a DUPLO train
+- The battery level does not jump while driving. Under load it falls for a while, so the app takes it only from a train that has been standing for five seconds
+- **A train made of two hubs has *Lights* in its menu**: lights by the direction of the ride and swapping the front and rear ones. Before, they were hidden under *Two hubs in one train*
+- A group of settings you open moves up, so that all its rows are seen
+- The new lights and battery reading have been tried only with simulated hubs
+
 ## Website – 2027-01-01, switches
 
 - New article in English and Czech: how to throw LEGO switches from a phone with the box by Trixbrix, and how the idea from a forum got into the app in 18 hours

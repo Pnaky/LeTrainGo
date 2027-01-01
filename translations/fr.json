@@ -452,6 +452,8 @@
     "motorNote": "sens de marche, arrêt en cas de blocage",
     "motorSwapped": "avant et arrière sont inversés",
     "setHub": "Hub",
+    "setLight": "Phares",
+    "setLightNote": "selon le sens, inverser",
     "volume": "Volume du train",
     "volumeNote": "le klaxon et les sons des briques d’action",
     "gameNow": "non connectée, attend un bouton",

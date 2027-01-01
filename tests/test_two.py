@@ -31,7 +31,7 @@ def test_two_locomotives_run_as_one(start):
     times = page.evaluate("fake.log.filter((x) => x.power).map((x) => x.time)")
     assert abs(times[0] - times[1]) < 20
     page.locator('.lamp').first.click()
-    page.wait_for_function("lamps(1) === 100 && lamps(2) === 0")  # the one in front
+    page.wait_for_function("lamps(1) === 100 && !lamps(2)")  # the one in front
     page.locator('.halt').first.click()
     page.wait_for_function("[1, 2].every((n) => fake.log.filter((x) => x.n === n && x.power !== null).at(-1).power === 0)")
     page.locator('.fwd').first.click()
@@ -168,6 +168,18 @@ def test_lights_change_ends_with_the_direction(start):
     page.wait_for_function("trains[0].sent === -20")
     page.wait_for_timeout(100)
     assert page.evaluate("[lamps(1), lamps(2)]") == [0, 0]
+
+
+def test_lights_have_their_own_menu_and_all_of_it_is_seen(start):
+    page = start(trains=2, size=(360, 640))
+    page.locator('.name').first.click()
+    assert page.locator('#foldlight').is_hidden()  # one hub, nothing to choose
+    page.click('#done')
+    couple(page)
+    page.locator('.name').first.click()
+    page.click('#foldlight summary')
+    page.wait_for_timeout(200)
+    assert page.evaluate("$('crossrow').getBoundingClientRect().bottom <= document.querySelector('#edit .bottom').getBoundingClientRect().top")
 
 
 def test_lights_can_be_swapped(start):
