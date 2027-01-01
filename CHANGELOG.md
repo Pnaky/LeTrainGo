@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.12.5 – not released
+## 1.12.5 – 2027-01-01
 
 - **A train that stopped answering is back sooner** when the first attempt to connect it gets stuck. The app listens for its hub from the first moment, connects it as soon as the phone hears it, and gives up a stuck attempt after about three seconds instead of eight
 
