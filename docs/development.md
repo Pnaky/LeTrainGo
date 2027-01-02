@@ -9,20 +9,23 @@
 | `site/play/manifest.json`, `site/play/icon.png`, `site/play/icon-round.png` | Home screen icon. The second one has a smaller logo that fits into the circle Android cuts out. Its blue is the same as `background_color`, so the opening screen is blue all over. The name under the icon is drawn by Android 11 and older, a page cannot switch it off |
 | `site/favicon.ico`, `site/img/icon.png` | Icon for browser tabs and search engines: the logo in a transparent square. Google Search takes neither SVG nor a picture that is not square |
 | `site/index.html`, `site/img`, `site/fonts` | The website, all languages in one page |
+| `site/look.css`, `site/header.js` | What the home page and the blog share: fonts, colors, the header with the menu and the languages, tiles, the footer |
+| `site/viaduct.js` | The scene with two trains at the top of the home page, see [The scene](#the-scene) |
+| `tools/demo.py`, `tools/demo/` | Makes `site/demo/` (the app with simulated hubs for the phone on the home page) and `site/trains.js` (drawings and faces taken from the app). `tools/languages.py` runs it, neither is in the repository |
 | `site/<language>/`, `site/sitemap.xml` | Made by `tools/languages.py`, not in the repository |
-| `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, its keys are the ids of the links in `site/index.html`. `moved` marks those that used to be outside `/blog/`, a page at the old address leads to the new one |
-| `tools/blog.py`, `site/blog/style.css` | Puts the header, the picture, the end and the links to other articles around the texts. `tools/languages.py` runs it, the finished pages are not in the repository |
+| `articles/` | Texts of the blog in English and Czech. Titles, dates and addresses are in `articles.json`, the keys are used by the tiles on the home page. `moved` marks those that used to be outside `/blog/`, a page at the old address leads to the new one |
+| `tools/blog.py`, `site/blog/style.css`, `site/blog/ride.js` | Puts the header, the picture, the end and the links to other articles around the texts. `tools/languages.py` runs it, the finished pages are not in the repository. A new article also needs a picture in `site/img/tiles` and a row in `TILES`. `ride.js` moves the trains above the list of articles |
 | `site/story` | Pictures for the blog |
 | `site/llms.txt` | Summary of the project for AI assistants. Update it with the list of sets and add every new English article with a short description, tests check both. The sitemap needs nothing, it is made from `articles.json` |
 | `site/robots.txt`, `site/google*.html` | For search engines. The second file proves the ownership in Google Search Console, keep it |
-| `tools/drawings.py` | Generates the train drawings inside `index.html` |
+| `tools/drawings.py` | Generates the train drawings inside the app and the pictures of the sets in `site/img/sets` |
 | `counter/` | Cloudflare Worker that counts how the app is used, see [Counting](#counting) |
 | `together/` | Cloudflare Worker that passes messages when more phones play together, see [Playing together](#playing-together) |
 | `site/join` | Leads to the app with the field for the number of a game |
 | `tools/usage.py` | Shows the counted numbers |
 | `translations/` | Texts of the app and the website, one file per language |
 | `tools/languages.py` | Checks the texts and puts them into both pages |
-| `tools/pictures/` | Scripts that build the 3D pictures and the logo |
+| `tools/pictures/` | Scripts that make the pictures and the logo |
 | `tests/` | Browser tests with simulated hubs |
 
 The app is one file on purpose. An update is then a single upload, and a phone can never run a mix of an old and a new version.
@@ -75,8 +78,6 @@ The workflow publishes the `site` folder with GitHub Pages: the website at `/`, 
 
 4. When the check passes, tick **Enforce HTTPS**. Bluetooth does not work without https.
 
-To show the link to the source code on the website, change `REPO` at the end of `site/index.html`.
-
 Changing the address later means that everyone has to connect their trains again: browsers keep saved trains and Bluetooth permission per address.
 
 ## Pictures
@@ -85,11 +86,19 @@ The pictures and the logo are made by the scripts in [`tools/pictures`](../tools
 
 The list of supported sets is in the section `sets` of `site/index.html`, one row per set, the names are in `translations/` as `set_<number>`. A test checks that every listed set has a drawing in the app.
 
+## The scene
+
+The phone at the top of the home page is the real app: `tools/demo.py` takes `site/play/index.html` and adds simulated hubs, so the phone always looks and works like the current version. It is a page of its own in a frame, it counts nothing, sends nothing and saves nothing for the real app. `site/viaduct.js` reads the speed, the direction and the lights from it and moves the drawn trains.
+
+The sun, the moon and the colors follow the clock of the visitor. `?h=17.5` in the address shows another hour, also in the blog. With reduced motion in the system the trains wait for a button.
+
+The pictures are drawings: `land-*.webp` and `pines.webp` in `site/img`, the trains are the drawings from the app.
+
 ## Languages
 
 The texts are in [`translations`](../translations), one file per language. `python tools/languages.py` checks them and puts them into `site/index.html` and `site/play/index.html`, so do not edit them there. See [Translating](translating.md).
 
-Social networks and most search engines read a page without running its script. The tool therefore also makes a page for every language, for example `/cs/`, with its own title, description and link preview. The preview picture is `site/img/share.jpg`, made by `tools/pictures/cards.py`.
+Social networks and most search engines read a page without running its script. The tool therefore also makes a page for every language, for example `/cs/`, with its own title, description and link preview. The preview picture is `site/img/share.jpg`, made by `tools/pictures/share.py` from the home page.
 
 ## Measuring visits
 

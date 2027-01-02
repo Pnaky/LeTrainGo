@@ -28,7 +28,7 @@ Key facts:
 
 ## Website
 
-- [Home page](https://letraingo.app/): features, supported sets and motors, first start, and a train to drive right on the page
+- [Home page](https://letraingo.app/): features, supported sets and motors, first start, and the app in a drawn phone that drives two trains right on the page
 - [App](https://letraingo.app/play/): the controller itself
 - [How to control multiple trains at once](https://letraingo.app/blog/multiple-trains/): the remote, the official app and Le Train Go compared, with steps
 - [How to control a LEGO DUPLO train from your phone](https://letraingo.app/blog/duplo-train/): the official app and Le Train Go compared, connecting the trains 10874, 10875, 10427 and 10428, action bricks

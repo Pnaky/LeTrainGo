@@ -1,4 +1,5 @@
 """The website around the app."""
+import datetime
 import functools
 import http.server
 import pathlib
@@ -11,6 +12,7 @@ import pytest
 SITE = pathlib.Path(__file__).parent.parent / 'site'
 sys.path.insert(0, str(SITE.parent / 'tools'))
 import blog  # noqa: E402
+import demo  # noqa: E402
 import languages as tool  # noqa: E402
 
 
@@ -32,6 +34,16 @@ def url():
     server.shutdown()
 
 
+def pick(page, code):
+    page.click('#lang')
+    page.click(f'#langs a[lang={code}]')
+
+
+def scene(page):
+    """Where the two trains of the first picture are."""
+    return page.evaluate("['exp', 'fre'].map((id) => parseFloat(document.getElementById(id).getAttribute('transform').slice(10)))")
+
+
 @pytest.mark.parametrize('lang,open_app', [('cs-CZ', 'Hrát'), ('en-US', 'Play')])
 @pytest.mark.parametrize('size', [(1366, 768), (390, 800), (340, 640)])
 def test_page(browser, url, lang, open_app, size):
@@ -47,7 +59,7 @@ def test_page(browser, url, lang, open_app, size):
     assert page.evaluate('document.documentElement.scrollWidth') <= size[0]
     assert page.evaluate("[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)") == []
     assert 'undefined' not in page.inner_text('body')
-    assert page.locator('#github').is_visible() == bool(re.search(r"const REPO = '.+'", (SITE / 'index.html').read_text(encoding='utf-8')))
+    assert page.locator('#github a').get_attribute('href') == blog.GITHUB
     assert page.inner_text('.corner .go') == open_app
     page.click('.corner .go')
     page.wait_for_url('**/play/')
@@ -58,12 +70,34 @@ def test_page(browser, url, lang, open_app, size):
 def test_language_switch(browser, url):
     page = browser.new_page(locale='en-US')
     page.goto(url)
-    page.select_option('#lang', 'cs')
-    assert page.inner_text('#features h2') == 'Funkce'
+    assert page.locator('select').count() == 0  # never the picker of the system
+    pick(page, 'cs')
+    assert page.inner_text('#features h2') == 'Co všechno umí' and page.inner_text('#code') == 'CS' and page.locator('#langs').is_hidden()
+    assert page.url == url + 'cs/' and page.get_attribute('#langs [aria-current]', 'lang') == 'cs'
     page.reload()
-    assert page.inner_text('#features h2') == 'Funkce' and page.inner_text('#sum') == 'V pohybu 0 z 1'
+    assert page.inner_text('#features h2') == 'Co všechno umí'
     page.goto(url + '?lang=de')
-    assert page.inner_text('#features h2') == 'Funktionen'
+    assert page.inner_text('#features h2') == 'Das kann die App' and page.url == url + 'de/'
+    page.close()
+
+
+@pytest.mark.parametrize('path', ['', 'blog/'])
+def test_menu_and_languages_in_the_header(browser, url, path):
+    page = browser.new_page(viewport={'width': 390, 'height': 800}, locale='en-US')
+    page.goto(url + path)
+    page.click('#more')
+    assert page.locator('#menu').is_visible() and page.get_attribute('#more', 'aria-expanded') == 'true'
+    page.click('#lang')  # only one of them is open
+    assert page.locator('#menu').is_hidden() and page.locator('#langs').is_visible()
+    page.keyboard.press('ArrowDown')
+    assert page.evaluate('document.activeElement.lang') == 'en'  # starts at the one in use
+    page.keyboard.press('ArrowDown')
+    assert page.evaluate('document.activeElement.lang') == 'cs'
+    page.keyboard.press('Escape')
+    assert page.locator('#langs').is_hidden() and page.evaluate('document.activeElement.id') == 'lang'
+    page.click('#more')
+    page.mouse.click(200, 700)
+    assert page.locator('#menu').is_hidden()
     page.close()
 
 
@@ -71,108 +105,113 @@ def test_language_switch(browser, url):
 def test_every_language_fits(browser, url, width):
     page = browser.new_page(viewport={'width': width, 'height': 800}, locale='en-US')
     page.goto(url)
-    for code in page.evaluate("[...document.querySelectorAll('#lang option')].map((o) => o.value)"):
-        page.select_option('#lang', code)
+    page.click('#ask [value=denied]')
+    for code in tool.load():
+        pick(page, code)
         assert page.evaluate('document.documentElement.scrollWidth') <= width, code
         assert 'undefined' not in page.inner_text('body')
-        clipped = page.evaluate("[...document.querySelectorAll('h1,h2,h3,.go,.app button,dt,select')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent)")
+        clipped = page.evaluate("[...document.querySelectorAll('h1,h2,h3,.go,.facts li>*,.tiles b,.sets small,dt,summary')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent)")
         assert clipped == [], (code, clipped)
     page.close()
 
 
-@pytest.mark.parametrize('width', [360, 821, 1000, 1240, 1241, 1366, 1920])
-def test_buttons_are_laid_out_the_same_in_every_language(browser, url, width):
-    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='en-US')
+@pytest.mark.parametrize('width,height', [(390, 800), (721, 900), (800, 1100), (900, 700), (1000, 760), (1366, 768), (1440, 900), (1920, 1080)])
+def test_title_and_phone_do_not_cover_each_other(browser, url, width, height):
+    page = browser.new_page(viewport={'width': width, 'height': height}, locale='en-US', reduced_motion='reduce')
     page.goto(url)
     page.evaluate('document.fonts.ready')
-    for code in page.evaluate("[...document.querySelectorAll('#lang option')].map((o) => o.value)"):
-        page.select_option('#lang', code)
-        found = page.evaluate("""() => {
-          const box = (q) => document.querySelector(q).getBoundingClientRect(), panel = box('.corner');
-          const play = box('.corner .go'), news = box('.corner .cta a:not(.go)'), own = box('.own .go'), note = box('.own .go + *');
-          return { news: news.top >= play.bottom ? 'below' : news.left >= play.right ? 'beside' : 'over', lines: news.height,
-            room: panel.right - news.right, note: note.top >= own.bottom ? 'below' : note.left >= own.right ? 'beside' : 'over' };
+    for code in tool.load():
+        pick(page, code)
+        title, play, phone, hint, hero = page.evaluate("""() => {
+          const words = document.createRange(); words.selectNodeContents(document.querySelector('h1'));
+          const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+          return [box(words), ...['.corner .go', '.phone', '.over p', '.hero'].map((q) => box(document.querySelector(q)))];
         }""")
-        assert found['news'] == ('beside' if width > 1240 else 'below'), (code, found)
-        assert found['note'] == ('beside' if width > 1000 else 'below'), (code, found)
-        assert found['lines'] < 50 and (width <= 820 or found['room'] >= 8), (code, found)
+        assert all(a[2] <= b[0] or a[3] <= b[1] for a in (title, play) for b in (phone, hint)), code
+        assert play[1] >= title[3] and phone[3] <= hero[3] and hint[3] <= phone[1], code
     page.close()
 
 
-@pytest.mark.parametrize('width', [390, 700, 1000, 1150, 1240, 1440, 1800, 2200])
-def test_pictures_are_aligned_and_the_train_passes_below_the_phones(browser, url, width):
-    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='cs-CZ')
+def test_phone_on_the_page_drives_the_trains(browser, url):
+    """The first picture: the real app in the phone drives both trains, and the visitor takes it over."""
+    page = browser.new_page(viewport={'width': 1440, 'height': 900}, locale='cs-CZ')
+    problems = []
+    page.on('pageerror', lambda e: problems.append(str(e)))
+    page.on('request', lambda r: problems.append(r.url) if not r.url.startswith((url, 'data:')) else None)
     page.goto(url)
-    found = page.evaluate("""() => {
-      const box = (q) => document.querySelector(q).getBoundingClientRect();
-      const train = Math.min(...[...document.querySelectorAll('.passing img')].map((e) => e.getBoundingClientRect().top));
-      return { c: [box('.c .fr').top, box('.c .fr').bottom], d: [box('.d .fr').top, box('.d .fr').bottom], train,
-        phones: Math.max(...[...document.querySelectorAll('.devices img')].map((e) => e.getBoundingClientRect().bottom)) };
-    }""")
-    if width > 620:
-        assert found['c'] == pytest.approx(found['d'], abs=1)
-    assert found['phones'] <= found['train'], found
+    page.click('#ask [value=denied]')
+    phone = page.frame_locator('#app iframe')
+    phone.locator('.card').nth(1).wait_for()
+    assert phone.locator('.name').all_inner_texts() == ['Expres', 'Autovlak']  # the app speaks the language of the page
+    page.wait_for_function("document.getElementById('exp').getAttribute('transform').slice(10).split(' ')[0] > -400", timeout=15000)  # it starts by itself
+    for stop in phone.locator('.halt').all():
+        stop.click()
+    page.wait_for_timeout(1500)
+    here = scene(page)
+    page.wait_for_timeout(500)
+    assert scene(page) == here  # from the first touch only the visitor drives
+    phone.locator('.fwd').first.click()
+    phone.locator('.fwd').first.click()
+    phone.locator('.fwd').nth(1).click()
+    page.wait_for_timeout(1200)
+    there = scene(page)
+    assert there[0] > here[0] and there[1] < here[1]  # the second one faces left
+    pick(page, 'de')
+    page.wait_for_function("document.querySelector('#app iframe').title === 'Die App mit zwei Zügen zum Ausprobieren'")
+    phone.locator('.name', has_text='Autozug').wait_for()
+    assert problems == []
     page.close()
 
 
-@pytest.mark.parametrize('width', [390, 1021, 1366, 1920])
-def test_trains_in_the_part_about_duplo_stay_below_the_text(browser, url, width):
-    page = browser.new_page(viewport={'width': width, 'height': 900}, locale='en-US', reduced_motion='reduce')
+def test_trains_wait_for_a_button_without_animations(browser, url):
+    page = browser.new_page(viewport={'width': 1366, 'height': 768}, locale='en-US', reduced_motion='reduce')
     page.goto(url)
-    for code in page.evaluate("[...document.querySelectorAll('#lang option')].map((o) => o.value)"):
-        page.select_option('#lang', code)
-        text, trains, menu = page.evaluate("""() => {
-          const box = (q) => document.querySelector(q).getBoundingClientRect();
-          return [Math.max(box('#duplo .say').bottom, box('#pad88 [value=previous]').bottom), Math.min(...[...document.querySelectorAll('#yard .chip')].map((e) => e.getBoundingClientRect().top)), box('header').height];
-        }""")
-        assert text <= trains and menu <= 62, code
+    page.click('#ask [value=denied]')
+    page.wait_for_selector('#ride:not([hidden])')
+    here = scene(page)
+    page.wait_for_timeout(400)
+    assert scene(page) == here
+    page.click('#ride')
+    page.wait_for_function('(x) => parseFloat(document.getElementById("exp").getAttribute("transform").slice(10)) > x + 20', arg=here[0])
+    assert page.locator('#ride').is_hidden()
     page.close()
 
 
-@pytest.mark.parametrize('width', [340, 390, 768, 1337, 1920])
-def test_both_trains_and_their_labels_are_in_view(browser, url, width):
-    look = """() => { const box = (e) => { const b = e.getBoundingClientRect(); return [b.left, b.right]; };
-      return ['big', 'small'].map((n) => { const t = document.querySelector('.ride.' + n); return { train: box(t), label: box(t.querySelector('.chip')) }; }); }"""
-    page = browser.new_page(viewport={'width': width, 'height': 860}, locale='en-US', reduced_motion='reduce')
+def test_phone_is_the_app_with_pretended_hubs():
+    page = demo.phone()
+    app = (SITE / 'play/index.html').read_text(encoding='utf-8')
+    assert 'noindex' in page and 'property="og:' not in page and 'rel="canonical"' not in page
+    assert app[app.index('<style>'):app.rindex('</script>')].replace('"icon.png"', '"/play/icon.png"') in page  # the app itself is not changed
+    assert tool.ADDRESS + 'demo' not in tool.sitemap(tool.load())
+    for part in ('__VERSION__', '__NEWS__', '__REMEMBER__'):
+        assert part not in page
+
+
+@pytest.mark.parametrize('width', [390, 1366])
+def test_tiles_lead_to_an_article_or_to_their_line(browser, url, width):
+    page = browser.new_page(viewport={'width': width, 'height': 800}, locale='cs-CZ', reduced_motion='reduce')
     page.goto(url)
-    page.locator('#yard').scroll_into_view_if_needed()
-    page.wait_for_timeout(200)
-    duplo, city = page.evaluate(look)
-    assert all(0 <= t['label'][0] and t['label'][1] <= width and width * .4 < t['train'][1] <= width for t in (duplo, city))
-    assert duplo['label'][1] < city['label'][0] and duplo['train'][1] < city['train'][1] - 150  # the locomotive of the other train is not hidden
-    for _ in range(5):
-        page.click('#pad88 [value="1"]')  # DUPLO alone, all the way out of the view
-    page.wait_for_function("""(width) => { const t = document.querySelector('.ride.big'), b = t.getBoundingClientRect(), c = t.querySelector('.chip').getBoundingClientRect();
-      if (b.right > width + 20 && b.left < width - 150) return (window.seen = c.left >= 0 && c.right <= width) || 'lost'; }""", arg=width, timeout=20000)
-    assert page.evaluate('window.seen')  # the label waits at the edge for the rest of the train
+    page.click('#ask [value=denied]')
+    links = page.evaluate("[...document.querySelectorAll('.tiles a')].map((a) => a.getAttribute('href'))")
+    assert len(links) == 12 and all(h[0] == '#' or (SITE / h.strip('/') / 'index.html').exists() for h in links)
+    for link in [h for h in links if h[0] == '#']:
+        page.click(f'.tiles a[href="{link}"]')
+        page.wait_for_timeout(100)
+        box = page.locator('.found').bounding_box()
+        assert page.get_attribute('.found', 'id') == link[1:] and 56 <= box['y'] and box['y'] + box['height'] <= 800
+    page.click('.facts a')  # the note about the iPhone
+    assert page.evaluate("document.getElementById('ios').open")
     page.close()
 
 
-def test_remote_control_on_the_page(browser, url):
-    page = browser.new_page(viewport={'width': 1366, 'height': 860}, locale='cs-CZ')
-    page.goto(url)
-    page.locator('#yard').scroll_into_view_if_needed()
-    page.wait_for_function("document.querySelector('.ride.big b').textContent === '▶40'")  # the trains start by themselves
-    speeds = lambda: [page.inner_text(f'.ride.{t} b') for t in ('big', 'small')]
-    press = lambda *names: [page.click(f'#pad88 [value="{n}"]') for n in names]
-    light = lambda: page.evaluate("getComputedStyle(document.getElementById('pad88')).getPropertyValue('--led')")
-    red = light()
-    press('1', '1', 'next', '-1')
-    assert speeds() == ['▶80', '▶40'] and light() != red and page.locator('.ride.small.on').count() == 1
-    press('-1', '-1')
-    assert speeds() == ['▶80', '■']  # never from one direction straight into the other
-    press('-1', 'previous', '0')
-    assert speeds() == ['■', '◀20'] and light() == red
-    press('all')
-    assert speeds() == ['■', '■']
-    where = lambda: page.evaluate("[...document.querySelectorAll('.ride')].map((e) => e.style.transform)")
-    page.wait_for_timeout(1300)
-    here = where()
-    page.wait_for_timeout(300)
-    assert where() == here
-    press('1', '1', '1', '1', '1')
-    page.wait_for_selector('.says.on', state='attached', timeout=15000)  # DUPLO went over a colored brick
-    assert page.get_attribute('#pad88 [value="1"]', 'aria-label') == 'Rychleji'
+@pytest.mark.parametrize('part', ['ios', 'privacy', 'sets', 'duplo', 'together', 'features', 'start', 'github'])
+def test_addresses_of_parts_of_the_page_work(browser, url, part):
+    """Articles, the README and the app lead to them."""
+    page = browser.new_page(viewport={'width': 390, 'height': 800}, locale='en-US', reduced_motion='reduce')
+    page.goto(f'{url}#{part}')
+    page.wait_for_load_state('networkidle')
+    page.wait_for_function("(id) => { const b = document.getElementById(id).getBoundingClientRect(); return b.top < 500 && b.bottom > 100; }", arg=part)
+    assert page.evaluate("(id) => document.getElementById(id).open ?? true", part)
     page.close()
 
 
@@ -183,7 +222,7 @@ def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
     page.add_style_tag(content='html{scroll-behavior:auto!important}')
     look = lambda: page.evaluate("""() => {
       const box = (q) => { const b = document.querySelector(q).getBoundingClientRect(); return { x: b.left, y: b.top, right: b.right, w: b.width }; };
-      return { small: box('#home img'), big: box('.corner .home img'), menu: box('nav a'), head: box('header').y };
+      return { small: box('#home img'), big: box('#big'), menu: box('nav a'), head: box('header').y };
     }""")
     page.wait_for_function("document.documentElement.classList.contains('flying')")  # measured with the first frame, until then the big one is seen
     start = look()
@@ -193,9 +232,9 @@ def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
         page.wait_for_timeout(60)
         now = look()
         assert now['menu']['x'] == pytest.approx(start['menu']['x'], abs=1) and now['head'] == 0
-        assert now['small']['y'] > 42 or now['small']['right'] < now['menu']['x'], way
+        assert now['small']['y'] > 42 or now['small']['right'] < now['menu']['x'] + 1, way
     page.evaluate('scrollTo(0, 2000)')
-    page.wait_for_function("document.querySelector('#home img').getBoundingClientRect().width < 95")
+    page.wait_for_function("document.querySelector('#home img').getBoundingClientRect().width < 101")
     page.click('#home')
     page.wait_for_function('scrollY === 0')
     assert page.url == url + 'de/'
@@ -205,7 +244,7 @@ def test_logo_moves_into_the_header_and_leads_home(browser, url, width):
 def test_news_start_with_the_version_of_the_app():
     app, page = ((SITE / name).read_text(encoding='utf-8') for name in ('play/index.html', 'index.html'))
     version = re.search(r"const VERSION = '(\d+\.\d+)", app)[1]
-    listed = re.findall(r'<i>(\d+\.\d+)\.\d+</i>', page[page.index('id="news"'):])
+    listed = re.findall(r'<p><b>(\d+\.\d+)</b>', page[page.index('data-t="nwH"'):])
     assert listed[0] == version and listed == sorted(listed, key=lambda v: [int(n) for n in v.split('.')], reverse=True)
 
 
@@ -218,8 +257,9 @@ def test_readme_shows_the_version_of_the_app():
 def test_listed_sets_have_a_drawing_in_the_app(browser, url):
     page = browser.new_page(locale='en-US')
     page.goto(url)
-    listed = {t for t in page.locator('.line b').all_inner_texts() if t.isdigit()}
-    assert all(a.get_attribute('href').endswith('/' + a.inner_text()) for a in page.locator('a.num').all()) and page.locator('.line a.num').count() == len(listed)
+    listed = set(page.locator('.sets b').all_inner_texts())
+    assert page.locator('.sets a').count() == len(listed) == 16
+    assert all(a.get_attribute('href').endswith('/' + a.locator('b').inner_text()) and a.locator('img').get_attribute('src') == f"/img/sets/{a.locator('b').inner_text()}.svg" for a in page.locator('.sets a').all())
     notes = (SITE / 'llms.txt').read_text(encoding='utf-8')  # the summary for AI assistants knows the same sets and its links work
     assert listed == set(re.findall(r'\b(?:60|71|10)\d{3}\b', notes))
     assert all((SITE / path / 'index.html').exists() for path in re.findall(re.escape(tool.ADDRESS) + r'([\w/-]*)', notes))
@@ -235,72 +275,28 @@ def test_summary_for_ai_assistants_lists_every_article():
     assert not missing, f'add to site/llms.txt: {missing}'
 
 
-def test_control_on_the_page_looks_like_the_app(browser, url):
-    """The website shows the control of the app, so a change of the card has to come to both."""
-    fake = (pathlib.Path(__file__).parent / 'fake_hub.js').read_text(encoding='utf-8').replace('__REMEMBER__', 'false')
-    context = browser.new_context(viewport={'width': 1700, 'height': 900}, locale='cs-CZ')
-    site = context.new_page()
-    site.goto(url)
-    app = browser.new_page(viewport={'width': 500, 'height': 800}, locale='cs-CZ')
-    app.add_init_script(fake + "\nlocalStorage.setItem('vlaky-guide', '1')")
-    app.goto(url + 'play/')
-    app.click('#add')
-    app.locator('#sets .setrow', has_text='60336').click()
-    app.click('#colors .pick:nth-child(2)')
-    app.click('#done')
-    pairs = {'.card': '#card', '.badge': '#card .badge', '.badge svg': '#card .badge svg', '.badge .rails': '#card .rails', '.name': '#card b', '.info': '#card .info',
-             '.lamp': '#light', '.wait': '#wait', '.halt': '#halt', '.back': '#back', '.fwd': '#ahead', 'input': '#speed',
-             **{f'.card > .wind i:nth-child({i})': f'#card .wind i:nth-child({i})' for i in (1, 2, 3)}}
-    style = '''(all) => all.map((s) => { const c = getComputedStyle(document.querySelector(s));
-      return ['height', 'backgroundColor', 'backgroundImage', 'borderRadius', 'opacity'].map((k) => c[k]).join('|'); })'''
-    differ = lambda: [(a, x, y) for (a, b), x, y in zip(pairs.items(), app.evaluate(style, list(pairs)), site.evaluate(style, list(pairs.values()))) if x != y]
-    assert not differ()
-    drawing = "(s) => document.querySelector(s).innerHTML"
-    assert app.evaluate(drawing, '.badge svg') == site.evaluate(drawing, '#card .badge svg')
-    for page, forward, clock in ((app, '.fwd', '.wait'), (site, '#ahead', '#wait')):
-        page.click(forward)
-        page.click(clock)
-    for page, ring in ((app, '.wait .ring'), (site, '#wait .ring')):
-        page.wait_for_selector(ring)
-    pairs['.ring svg'] = '#wait .ring svg'  # the countdown on the button
-    assert not differ()
-    assert app.inner_text('.state') == site.inner_text('#state')
-    app.close()
-    context.close()
-
-
-def test_train_on_the_page(browser, url):
+def test_play_stays_at_hand(browser, url):
     page = browser.new_page(viewport={'width': 390, 'height': 800}, locale='cs-CZ')
     page.goto(url)
-    way = lambda: float(page.evaluate("parseFloat(document.querySelector('.rail').style.backgroundPositionX) || 0"))
+    page.click('#ask [value=denied]')
     assert not page.locator('#bar.on').count()
-    page.locator('#stage').scroll_into_view_if_needed()
-    page.wait_for_selector('#bar.on')  # the button stays at hand while you scroll
-    page.fill('#speed', '90')
-    page.click('#ahead')  # steps of 10 like in the app
-    page.wait_for_timeout(600)
-    assert page.inner_text('#now') == '▶100' and page.is_disabled('#ahead') and way() != 0
-    page.click('#halt')
-    here = way()
-    page.wait_for_function("(x) => parseFloat(document.querySelector('.rail').style.backgroundPositionX) !== x", arg=here)  # it rolls a little like a real train
-    page.wait_for_function("!document.getElementById('halt').classList.contains('go2')", timeout=2500)
-    here = way()
-    page.wait_for_timeout(300)
-    assert way() == here and page.inner_text('#now') == '' and page.is_disabled('#wait')
-    page.click('#back')
-    page.click('#back')
-    page.wait_for_timeout(500)
-    assert page.inner_text('#now') == '◀20' and way() != here
-    page.click('#wait')
-    page.wait_for_function("document.getElementById('state').textContent === 'v zastávce' && /^(10|9)$/.test(document.getElementById('wait').textContent)")
-    page.click('#wait')  # a second tap leaves right away
-    assert page.inner_text('#now') == '◀20'
-    levels = [page.click('#light') or page.get_attribute('#light', 'data-level') for _ in range(3)]
-    assert levels == ['100', '30', '0']
+    page.locator('#features').scroll_into_view_if_needed()
+    page.wait_for_selector('#bar.on')
     page.locator('footer .go').scroll_into_view_if_needed()  # never two of the same buttons on one screen
     page.wait_for_selector('#bar:not(.on)', state='attached')
-    assert page.get_attribute('#author', 'href') == 'https://www.janpnakovic.cz/'
+    page.set_viewport_size({'width': 1366, 'height': 800})
+    page.locator('#features').scroll_into_view_if_needed()
+    page.wait_for_selector('#up.on')
     page.close()
+
+
+def test_footer_has_the_author_and_the_years(browser, url):
+    for path, home in (('', 'https://www.janpnakovic.cz/en/'), ('cs/', 'https://www.janpnakovic.cz/'), ('blog/', 'https://www.janpnakovic.cz/en/'), ('cs/blog/', 'https://www.janpnakovic.cz/')):
+        page = browser.new_page(locale='cs-CZ' if 'cs' in path else 'en-US')
+        page.goto(url + path)
+        assert page.inner_text('.by span').startswith(f'© 2026–{datetime.date.today().year} Jan') and page.locator('.by a').first.get_attribute('href') == home
+        assert page.locator('#privacy summary').is_visible() and page.locator('.by a[href*="github.com"]').is_visible()
+        page.close()
 
 
 def test_every_language_has_its_own_address_and_preview(browser, url):
@@ -315,7 +311,9 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
         assert get('link[rel=canonical]', 'href') == tool.address(code) == get('meta[property="og:url"]')
         assert page.locator('link[hreflang]').count() == len(languages) + 1
         assert page.inner_text('h1') == data['website']['lead'] and page.locator('[data-t]:empty').count() == 0
-        assert page.locator('.line a.num').count() == 16 and data['website']['set_60337'] in page.inner_text('.line')  # the sets are there without scripts too
+        assert page.locator('.sets a').count() == 16 and page.get_attribute('.sets img', 'alt') == data['website']['set_60337']  # the sets are there without scripts too
+        assert {a.get_attribute('lang'): a.get_attribute('href') for a in page.locator('#langs a').all()} == {c: tool.address(c).removeprefix(tool.ADDRESS[:-1]) for c in languages}
+        assert get('#langs [aria-current]', 'lang') == code and page.locator('#langs [aria-current]').count() == 1
         image = get('meta[property="og:image"]')
         assert (SITE / image.removeprefix(tool.ADDRESS)).exists()
     context.close()
@@ -323,7 +321,7 @@ def test_every_language_has_its_own_address_and_preview(browser, url):
     page.goto(url + '?utm_source=x#sets')  # the address follows the language on the screen
     assert page.url == url + 'cs/?utm_source=x#sets'
     page.goto(url + 'de/')  # a shared link wins over the language of the browser
-    assert page.inner_text('#features h2') == 'Funktionen' and page.url == url + 'de/'
+    assert page.inner_text('#features h2') == 'Das kann die App' and page.url == url + 'de/'
     page.close()
 
 
@@ -338,7 +336,7 @@ def test_article(browser, url, lang, other, name):
     page.click('#ask [value=denied]')  # the question covers the footer on a phone
     page.click('#blog2')
     assert page.url == url + blog.PATHS[lang] and page.inner_text('h1') == 'Blog'
-    assert page.evaluate("[...document.querySelectorAll('.card')].map((e) => e.id).sort()") == sorted(blog.LIST)
+    assert page.evaluate("[...document.querySelectorAll('.tiles>li')].map((e) => e.id).sort()") == sorted(blog.LIST)
     page.click(f'#{name} a')
     assert page.url == url + blog.LIST[name][lang]['path']
     page.evaluate("document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; })")
@@ -348,17 +346,19 @@ def test_article(browser, url, lang, other, name):
     assert page.evaluate('document.documentElement.scrollWidth') <= 340
     get = lambda s, a='content': page.get_attribute(s, a)
     here = tool.ADDRESS + blog.LIST[name][lang]['path']
-    assert page.locator('.next .card').count() == 3 and page.locator(f'.next #{name}').count() == 0
+    assert page.locator('.tiles>li').count() == 3 and page.locator(f'.tiles #{name}').count() == 0
     assert get('html', 'lang') == lang and page.title() == page.inner_text('h1').replace('\xa0', ' ') == get('meta[property="og:title"]')
     assert get('link[rel=canonical]', 'href') == here == get('meta[property="og:url"]') and f'<loc>{here}</loc>' in tool.sitemap(tool.load())
     inside = page.evaluate("[...document.querySelectorAll('a')].map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/'))")
     assert all((SITE / h.split('#')[0].strip('/') / 'index.html').exists() for h in inside)
     assert all(h.startswith('/' + blog.PATHS[lang]) for h in inside if h.strip('/').split('/')[-1] in {i[lang]['path'].strip('/').split('/')[-1] for i in blog.LIST.values()})
-    assert page.locator('#lang option:checked').inner_text() == tool.load()[lang]['language']  # the language of this page, as on the home page
+    page.evaluate('scrollTo(0, 0)')
+    page.click('#lang')
+    assert page.inner_text('#langs [aria-current]') == tool.load()[lang]['language']  # the language of this page, as on the home page
     with page.expect_navigation():
-        page.select_option('#lang', '/' + blog.LIST[name][other]['path'])
+        page.click(f'#langs a[lang={other}]')
     assert page.url == url + blog.LIST[name][other]['path']
-    page.click('header .home')
+    page.click('#home')
     page.wait_for_load_state()
     assert page.url == url + ('' if other == 'en' else other + '/') and page.get_attribute('html', 'lang') == other  # the home page keeps it
     page.close()
@@ -400,17 +400,17 @@ def test_home_page_leads_to_the_blog(browser, url):
     for code in ('cs', 'de'):
         page = browser.new_page(viewport={'width': 1366, 'height': 800}, locale=code)
         page.goto(url + code + '/')
-        links = page.evaluate("Object.fromEntries([...document.querySelectorAll('a[data-cs]')].map((a) => [a.id, a.getAttribute('href')]))")
+        links = page.evaluate("[...document.querySelectorAll('a[data-cs]')].map((a) => a.getAttribute('href')).filter((h) => h[0] === '/')")
         lang = 'cs' if code == 'cs' else 'en'
-        assert links['blog'] == links['blog2'] == '/' + blog.PATHS[lang]
-        assert all(links[name] == '/' + blog.LIST[name][lang]['path'] for name in blog.LIST if name in links) and len(links) == 7
+        assert links.count('/' + blog.PATHS[lang]) == 2
+        assert set(links) - {'/' + blog.PATHS[lang]} <= {'/' + item[lang]['path'] for item in blog.LIST.values()} and len(set(links)) == 10
         page.click('header #blog')
         assert page.url == url + blog.PATHS[lang]
         page.close()
 
 
 def test_video_asks_youtube_for_nothing_before_a_click(browser, url):
-    czech, english = '22MZKCF_u28', 'HpzEqhczbP0'
+    czech, english = 'tKTfIgdpsSs', 'Ryf0fMl5lDg'
     context = browser.new_context(viewport={'width': 1366, 'height': 800}, locale='cs-CZ')
     asked = []
     context.route(lambda u: not u.startswith(url), lambda r: (asked.append(r.request.url), r.fulfill(body='', content_type='text/html')))
@@ -423,12 +423,12 @@ def test_video_asks_youtube_for_nothing_before_a_click(browser, url):
     page.wait_for_selector('#screen iframe')
     assert page.locator('#watch').is_hidden()
     assert [u.split('?')[0] for u in asked] == [f'https://www.youtube-nocookie.com/embed/{czech}']
-    page.select_option('#lang', 'en')  # another video, so the picture is back
+    pick(page, 'en')  # another video, so the picture is back
     assert page.locator('#screen iframe').count() == 0 and page.get_attribute('#watch', 'href').endswith(english)
     page.focus('#watch')
     page.keyboard.press('Enter')
     page.wait_for_selector(f'#screen iframe[src*="{english}"]')
-    page.select_option('#lang', 'de')  # the same video goes on
+    pick(page, 'de')  # the same video goes on
     assert page.locator('#screen iframe').count() == 1
     context.close()
     plain = browser.new_context(java_script_enabled=False)  # a link without scripts
@@ -464,7 +464,7 @@ def test_blog_measures_only_with_consent(browser, url, path):
     page.goto(url + path)
     page.wait_for_load_state('networkidle')
     page.evaluate("document.querySelector('a.go').addEventListener('click', (e) => e.preventDefault())")
-    page.click('a.go >> nth=0')
+    page.evaluate("document.querySelector('a.go').click()")
     assert page.evaluate("window.dataLayer.map((a) => [...(a.length ? a : [])]).filter((a) => a[1] === 'open_app').map((a) => a[2].page_language)") == ['cs' if path.startswith('cs/') else 'en']
     page.evaluate("document.cookie = '_ga=1;path=/'")
     page.click('#privacy summary')

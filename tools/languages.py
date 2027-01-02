@@ -1,7 +1,8 @@
 """Puts the texts from translations/*.json into the website and the app.
 
 python tools/languages.py           writes the texts into site/index.html and site/play/index.html
-                                    and makes site/<language>/index.html, the blog and site/sitemap.xml
+                                    and makes site/<language>/index.html, the blog, site/sitemap.xml
+                                    and the phone with the trains of the home page, see tools/demo.py
 python tools/languages.py --check   only checks the files, for tests
 python tools/languages.py --new it Italiano   prepares a file for a new language
 """
@@ -12,6 +13,7 @@ import re
 import sys
 
 import blog
+import demo
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FILES = ROOT / 'translations'
@@ -113,8 +115,14 @@ def translate(page, code, languages):
     text = {**languages['en']['website'], **{k: v for k, v in languages[code]['website'].items() if v}}
     plain = lambda key: html.escape(text[key], quote=False)
     page = page.replace('<html lang="en">', f'<html lang="{code}">', 1)
-    page = re.sub(r'(<a id="\w+" href=")[^"]*(?=" data-en="([^"]*)" data-cs="([^"]*)")', lambda m: m[1] + m[3 if code == 'cs' else 2], page)  # the articles and the video
-    page = re.sub(r'(<dd id="langs">)[^<]*', lambda m: m[1] + ', '.join(d['language'] for d in languages.values()), page)
+    page = re.sub(r'(<a\b[^>]*? href=")[^"]*(?=" data-en="([^"]*)" data-cs="([^"]*)")', lambda m: m[1] + m[3 if code == 'cs' else 2], page)  # the articles and the video
+    page = re.sub(r'(<img\b[^>]*? src=")[^"]*(?=" data-src="([^"]*)")', lambda m: m[1] + m[2].replace('{l}', 'cs' if code == 'cs' else 'en'), page)
+    page = re.sub(r'(<dd id="speaks">)[^<]*', lambda m: m[1] + ', '.join(d['language'] for d in languages.values()), page)
+    links = blog.languages_panel({c: address(c).removeprefix(ADDRESS[:-1]) for c in languages}, code, languages)
+    page = re.sub(r'(<div id="langs">).*?(?=</div>)', lambda m: m[1] + links, page)
+    page = re.sub(r'(<span id="code">)[^<]*', lambda m: m[1] + code.upper(), page)
+    page = re.sub(r'(<span id="years">)[^<]*', lambda m: m[1] + blog.years(), page)
+    page = re.sub(r'(<a id="author" href=")[^"]*', lambda m: m[1] + blog.WORDS['cs' if code == 'cs' else 'en']['author'], page)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-t="(\w+)"[^>]*>)[^<]*(?=</\2>)', lambda m: m[1] + plain(m[3]), page)
     page = re.sub(r'(<(\w+)\b[^>]*\sdata-h="(\w+)"[^>]*>).*?(?=</\2>)', lambda m: m[1] + text[m[3]], page)
     page = re.sub(r'alt="[^"]*"( data-alt="(\w+)")', lambda m: f'alt="{html.escape(text[m[2]])}"{m[1]}', page)
@@ -135,11 +143,11 @@ def sitemap(languages):
 
 
 def make_pages(languages):
-    """A page for every language, the blog and the sitemap. They are not in the repository."""
+    """A page for every language, the blog, the sitemap and the phone with its trains. They are not in the repository."""
     site = PAGES['website'].parent
     files = {site / code / 'index.html': build('website', languages, code) for code in languages if code != 'en'}
     files.update((site / path / 'index.html', text) for path, text in {**blog.pages(languages), **blog.moved()}.items())
-    for path, text in {**files, site / 'sitemap.xml': sitemap(languages)}.items():
+    for path, text in {**files, **demo.files(), site / 'sitemap.xml': sitemap(languages)}.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_text(encoding='utf-8') != text:
             path.write_text(text, encoding='utf-8')

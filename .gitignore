@@ -20,3 +20,4 @@ site/blog/*/
 !site/play/index.html
 !site/join/index.html
 site/sitemap.xml
+site/trains.js

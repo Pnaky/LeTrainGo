@@ -9,15 +9,13 @@
       "path": "duplo-train/",
       "title": "How to control a LEGO DUPLO train from your phone",
       "description": "LEGO® DUPLO trains 10874, 10875, 10427 and 10428 run with the official app or in Chrome with nothing to install. What each can do and how to connect the train.",
-      "card": "Where the old app went, what the new one can do and how to connect the trains 10874, 10875, 10427 and 10428.",
-      "caption": "Our own model of a big-brick steam train, made in 3D for this website."
+      "card": "Where the old app went, what the new one can do and how to connect the trains 10874, 10875, 10427 and 10428."
     },
     "cs": {
       "path": "vlak-duplo/",
       "title": "Jak ovládat vlak LEGO DUPLO z mobilu",
       "description": "Vlaky LEGO® DUPLO 10874, 10875, 10427 a 10428 řídí oficiální aplikace, nebo Le Train Go v Chromu bez instalace. Co která umí a jak vlak připojit krok za krokem.",
-      "card": "Kam zmizela původní aplikace, co dnes umí nová a jak připojit vlaky 10874, 10875, 10427 a 10428.",
-      "caption": "Náš vlastní model parního vlaku z velkých kostek, vytvořený ve 3D pro tento web."
+      "card": "Kam zmizela původní aplikace, co dnes umí nová a jak připojit vlaky 10874, 10875, 10427 a 10428."
     }
   },
   "many": {
@@ -126,16 +124,14 @@
       "title": "From sketch to moving LEGO train in a quarter of an hour, all in a browser",
       "short": "From sketch to moving train in a quarter of an hour",
       "description": "How a web app for driving LEGO® Powered Up trains came together in a day: the first ride half an hour past midnight, a website in five tries and what the AI did.",
-      "card": "Four trains, four remotes. A sketch past midnight, the first ride at 0:32 and a finished app by the evening.",
-      "caption": "The first night, when the interface was still only in Czech. Left: the sketch, with made-up values. Middle: the first version on my phone. Right: the 1:37 version with lights, arrows and station stops, from a test with simulated trains."
+      "card": "Four trains, four remotes. A sketch past midnight, the first ride at 0:32 and a finished app by the evening."
     },
     "cs": {
       "path": "pribeh/",
       "title": "Čtvrt hodiny od náčrtu k jízdě: LEGO vlaky řídím z prohlížeče",
       "short": "Čtvrt hodiny od náčrtu k jízdě",
       "description": "Jak za jeden den vznikla webová aplikace na řízení vlaků LEGO® Powered Up: první jízda půl hodiny po půlnoci, web napopáté a co na tom dělala umělá inteligence.",
-      "card": "Čtyři vlaky, čtyři ovladače. Po půlnoci náčrt, v 0:32 první jízda a večer hotová aplikace.",
-      "caption": "První noc. Vlevo náčrt s ukázkovými hodnotami, uprostřed první verze v mém telefonu, vpravo verze z 1:37 se světly, šipkami a zastávkou. Pravý snímek je z testu se simulovanými vlaky."
+      "card": "Čtyři vlaky, čtyři ovladače. Po půlnoci náčrt, v 0:32 první jízda a večer hotová aplikace."
     }
   },
   "phones": {

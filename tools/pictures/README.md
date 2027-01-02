@@ -1,6 +1,13 @@
 # Pictures of the website
 
-Trains, tracks and scenes are built in Blender from code. All models are our own designs. Do not add real sets, minifigures or logos.
+Two scripts use the finished website, run `python tools/languages.py` before them:
+
+```
+python share.py                  # the link preview site/img/share.jpg, from the home page
+python tiles.py                  # tiles of the blog articles in site/img/tiles
+```
+
+The rest are the 3D pictures, used in the README and in some articles. Trains, tracks and scenes are built in Blender from code. All models are our own designs. Do not add real sets, minifigures or logos.
 
 ```
 pip install bpy opencv-python-headless pillow playwright fonttools brotli scikit-image
@@ -17,7 +24,7 @@ python mixed.py                  # the phone next to the remote control
 python export.py                 # finishes the pictures and saves them to site/img
 python counting.py 28 1 48       # charts of the blog article about the counter; also 29, 30, bricks, then export
 python layers.py                 # train, track and trees of the playable part
-python cards.py                  # share picture and README banner
+python cards.py                  # README banner; its share picture is replaced by share.py
 python logo.py figtree-latin-900-normal.woff2
 ```
 

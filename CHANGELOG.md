@@ -1,5 +1,13 @@
 # Changelog
 
+## Website – 2027-01-02
+
+- **New home page.** At the top two trains cross a viaduct and the phone next to them is the real app with simulated hubs, so anybody can try it without a train. The sky follows the time of day
+- All the functions are on one page as tiles that lead to the articles, together with playing on more phones, DUPLO, the supported sets and the first start
+- **The blog has the same look**, with a picture for every article
+- Languages have their own panel in the header
+- New video on the home page: all the important functions in two minutes
+
 ## 1.12.8 – 2027-01-02
 
 - **The installed app takes the whole screen on Android.** The status bar and the phone's buttons, which were right under *Stop all*, are hidden, a swipe from the edge shows them. Chrome changes an app that is already installed by itself, when the app is closed and the phone is charging on Wi-Fi. To have it at once, remove the app and install it again. In the browser, on an iPhone and on a computer nothing changes
